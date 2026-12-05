@@ -177,3 +177,104 @@
   .pv-banner { padding: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .pv-dot { animation: none; } }
+/* Preview launch page (myMedKitt, my-vertigo-app). Scoped to .hub.pv-launch. */
+.hub.pv-launch { max-width: 1240px; padding-top: 6px; }
+.pv-launch .hub-back { display: inline-flex; align-items: center; min-height: 44px; }
+.pv-launch .hub-page-head { padding: 0 0 8px; margin-top: 0; }
+.pv-launch .hub-page-head .hub-kicker { margin-top: 0; }
+.pv-launch .pv-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 0; }
+.pv-launch .hub-page-head .hub-kicker { font-size: .7rem; }
+.pv-launch .pv-hero h1 { font-size: clamp(2.2rem, 5vw, 4.6rem); }
+.pv-launch .pv-hero .hub-intro { font-size: 1.1rem; line-height: 1.35; margin-top: 4px; }
+.pv-launch .pv-hero h1 { margin-top: 4px; }
+/* the site's release banner stays, slimmer, on the first screen */
+.pv-launch .pv-banner { margin: 0; padding: 8px 12px; gap: 10px; }
+.pv-launch .pv-banner strong { font-size: 1.05rem; line-height: 1.2; }
+.pv-launch .pv-banner span:not(.pv-dot) { margin-top: 1px; font-size: .68rem; }
+.pv-launch .pv-dot { width: 10px; height: 10px; }
+
+/* copper picture frame, built from the site's own frame tokens (frame.css) */
+.pv-launch .pv-frame { padding: 6px; border-radius: 34px; background: linear-gradient(135deg, var(--mf-spec), var(--mf-hi) 18%, var(--mf-warm) 45%, var(--mf-umber) 75%, var(--mf-deep)); box-shadow: var(--shadow-copper, 0 10px 28px rgba(101,53,23,.28)); }
+.pv-launch .pv-frame img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 28px; background: var(--paper); }
+
+/* the site's own form, moved into the hero */
+.pv-launch .pv-notify { margin-top: 2px; padding: 12px 14px 14px; border-color: var(--copper-300); background: var(--copper-50); }
+.pv-launch .pv-notify h3 { font-size: 1.15rem; }
+.pv-launch .pv-notify p { margin-top: 0; font-size: .85rem; line-height: 1.35; }
+.pv-launch .pv-notify .email-signup { margin-top: 8px; }
+.pv-launch .email-signup { display: flex; gap: 8px; flex-wrap: wrap; align-items: stretch; }
+.pv-launch .email-signup-input { flex: 1 1 180px; min-width: 0; min-height: 48px; padding: 0 14px; border: 1px solid var(--copper-300); border-radius: 4px; background: var(--paper); font: 400 1rem var(--font-text); color: var(--ink); }
+.pv-launch .email-signup .cta-primary { min-height: 48px; }
+.pv-launch .email-signup-error { flex-basis: 100%; font-size: .85rem; color: var(--color-danger); }
+.pv-launch .email-signup-success { min-height: 48px; display: flex; align-items: center; font-weight: 600; color: var(--accent-press); }
+
+/* phone first screen: frame is a cropped, large window onto the first screen so the form stays above the fold */
+.pv-launch .pv-hero > .pv-frame { width: min(78vw, 300px); height: min(24vh, 190px); margin: 0 auto; border-radius: 28px; }
+.pv-launch .pv-hero > .pv-frame img { border-radius: 22px; }
+.pv-launch .pv-hero-copy { display: flex; flex-direction: column; }
+@media (max-width: 899px) {
+  /* image sits between pitch and form */
+  .pv-launch .pv-hero { display: flex; flex-direction: column; }
+  .pv-launch .pv-hero-copy { display: contents; }
+  .pv-launch .hub-page-head { order: 1; } .pv-launch .pv-banner { order: 2; } .pv-launch .pv-hero > .pv-frame { order: 3; } .pv-launch .pv-notify { order: 4; }
+}
+@media (min-width: 900px) {
+  .pv-launch .pv-hero { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 64px; align-items: center; margin-top: 16px; }
+  .pv-launch .pv-hero > .pv-frame { width: min(100%, 360px); height: min(64vh, 620px); margin: 0 0 0 auto; border-radius: 40px; }
+  .pv-launch .pv-hero > .pv-frame img { border-radius: 34px; }
+  .pv-launch .pv-banner { max-width: 560px; margin-top: 4px; }
+  .pv-launch .pv-notify { max-width: 560px; margin-top: 14px; padding: 20px 22px 22px; }
+}
+
+/* strip */
+.pv-launch .pv-strip { margin-top: 48px; }
+.pv-launch .pv-readout { font: 500 1rem var(--font-mono); letter-spacing: .06em; color: var(--accent-press); }
+.pv-launch .pv-stage { position: relative; }
+.pv-launch .pv-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; scroll-behavior: smooth; }
+.pv-launch .pv-track::-webkit-scrollbar { display: none; }
+.pv-launch .pv-track:focus-visible { outline: 2px solid var(--accent-press); outline-offset: 4px; }
+.pv-launch .pv-slide { flex: 0 0 100%; margin: 0; padding: 28px 0 8px; scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.pv-launch .pv-frame-sm { width: min(64vw, 260px); aspect-ratio: 390 / 844; padding: 5px; border-radius: 34px; }
+.pv-launch .pv-frame-sm img { border-radius: 29px; }
+.pv-launch .pv-slide figcaption { font: 500 1.35rem/1.3 var(--font-display); letter-spacing: -.01em; text-align: center; max-width: 24ch; color: var(--ink); }
+.pv-launch .pv-arrow { display: none; }
+@media (min-width: 900px) {
+  .pv-launch .pv-slide { flex-direction: row; justify-content: center; gap: 64px; padding: 36px 72px 16px; }
+  .pv-launch .pv-frame-sm { width: 300px; flex: none; }
+  .pv-launch .pv-slide figcaption { font-size: 2.1rem; text-align: left; max-width: 16ch; }
+  .pv-launch .pv-arrow { display: inline-flex; align-items: center; justify-content: center; position: absolute; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border: 1px solid var(--copper-300); border-radius: 50%; background: var(--paper); color: var(--accent-press); font-size: 1.4rem; cursor: pointer; z-index: 2; }
+  .pv-launch .pv-arrow:hover:not(:disabled) { background: var(--copper-50); }
+  .pv-launch .pv-arrow:disabled { opacity: .35; cursor: default; }
+  .pv-launch .pv-prev { left: 0; } .pv-launch .pv-next { right: 0; }
+}
+
+/* What it is: one readable column */
+.pv-launch .hub-project-body { display: block; max-width: var(--content-narrow, 720px); margin-top: 8px; }
+.pv-launch .hub-project-body .hub-actions { margin-top: 18px; }
+
+/* Keep exploring: one large card */
+.pv-launch .pv-explore { grid-template-columns: 1fr; }
+.pv-launch .pv-explore .hub-card { border-right: 0 !important; padding: 36px 32px; border: 1px solid var(--copper-300); border-radius: var(--radius-lg); background: var(--copper-50); }
+.pv-launch .pv-explore .hub-card-title img { width: 72px; height: 72px; }
+.pv-launch .pv-explore .hub-card-title h3 { font-size: clamp(1.9rem, 4vw, 2.8rem); }
+.pv-launch .pv-explore .hub-card > p { font-size: 1.2rem; max-width: 56ch; }
+.pv-launch .pv-explore .hub-card-bottom { font-size: 1rem; }
+
+/* docked bar */
+.pv-bar { position: fixed; left: calc(var(--frame-w, 12px) + 8px); right: calc(var(--frame-w, 12px) + 8px); bottom: calc(var(--frame-w, 12px) + 8px); z-index: 900; display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 14px; background: var(--paper); border: 1px solid var(--copper-300); border-radius: var(--radius-lg); box-shadow: var(--shadow-lift); max-width: 760px; margin: 0 auto; }
+.pv-bar[hidden] { display: none; }
+.pv-bar-label { display: none; font: 600 1rem var(--font-display); white-space: nowrap; color: var(--ink); }
+.pv-bar-form { flex: 1; min-width: 0; }
+.pv-bar .email-signup { display: flex; gap: 8px; flex-wrap: nowrap; }
+.pv-bar .email-signup-input { flex: 1; min-width: 0; min-height: 44px; padding: 0 12px; border: 1px solid var(--copper-300); border-radius: 4px; font: 400 1rem var(--font-text); }
+.pv-bar .email-signup .cta-primary { min-height: 44px; padding: 0 14px; }
+.pv-bar .email-signup-error { position: absolute; left: 14px; bottom: calc(100% + 4px); background: var(--paper); padding: 2px 6px; font-size: .8rem; color: var(--color-danger); }
+.pv-bar .email-signup-success { min-height: 44px; display: flex; align-items: center; font-weight: 600; color: var(--accent-press); }
+.pv-bar-x { flex: none; width: 44px; height: 44px; border: 0; background: transparent; color: var(--ink-2); font-size: 1.6rem; cursor: pointer; border-radius: 50%; }
+.pv-bar-x:hover { background: var(--copper-50); }
+.pv-bar :is(button, input):focus-visible { outline: 2px solid var(--accent-press); outline-offset: 2px; }
+@media (min-width: 720px) { .pv-bar-label { display: block; } }
+@media (prefers-reduced-motion: reduce) { .pv-launch .pv-track { scroll-behavior: auto; } }
+@media (max-width: 899px) { .pv-launch .pv-slide { padding-bottom: 84px; } }
+.pv-launch-myvertigoapp .pv-hero > .pv-frame img { object-position: 50% 42%; }
+

@@ -2,7 +2,7 @@
 
 // Bump this whenever the shell or navigation changes so returning visitors
 // receive the current site instead of a stale service-worker cache.
-const CACHE_NAME = 'kittechsix-v70-pick-a-screen';
+const CACHE_NAME = 'kittechsix-v71-preview-launch-page';
 
 const ASSETS_TO_CACHE = [
   '/',

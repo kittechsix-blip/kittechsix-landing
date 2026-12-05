@@ -57,6 +57,98 @@ export function renderDirectory(parent: HTMLElement, category = 'All projects', 
   search.addEventListener('input', update); available.addEventListener('change', update);
   el.querySelectorAll<HTMLButtonElement>('[data-category]').forEach(b => b.addEventListener('click', () => { selected = b.dataset.category!; sync(); })); sync();
 }
+const LAUNCH_IDS = ['mymedkitt', 'myvertigoapp'];
+const JOINED_HTML = '<div class="email-signup-success">You\'re on the list! ✓</div>';
+const store = {
+  get(area: 'local' | 'session', k: string): string | null { try { return (area === 'local' ? localStorage : sessionStorage).getItem(k); } catch { return null; } },
+  set(area: 'local' | 'session', k: string, v: string): void { try { (area === 'local' ? localStorage : sessionStorage).setItem(k, v); } catch { /* storage unavailable */ } },
+};
+function renderLaunch(parent: HTMLElement, p: Project, shots: { src: string; caption: string }[]): void {
+  const name = esc(p.name);
+  const total = shots.length;
+  const other = PROJECTS.find(x => x.id === LAUNCH_IDS.find(i => i !== p.id));
+  const joinedKey = 'pv-joined:' + p.id;
+  const joined = store.get('local', joinedKey) === '1';
+  const barDismissed = store.get('session', 'pv-bar-dismissed') === '1';
+  const frame = (i: number, cls: string): string => `<div class="pv-frame ${cls}"><img src="${esc(shots[i].src)}" alt="${name}: ${esc(shots[i].caption)}" width="390" height="844"${i ? ' loading="lazy"' : ' fetchpriority="high"'} decoding="async"></div>`;
+  const page = section(parent, `<a class="hub-back" href="#/projects">← All projects</a>
+    <div class="pv-hero"><div class="pv-hero-copy">${header(esc(p.category) + ' / ' + esc(p.status), name, esc(p.summary))}<div class="pv-banner" role="status"><span class="pv-dot" aria-hidden="true"></span><div><strong>${RELEASE_BANNER}</strong><span>${RELEASE_SUB}</span></div></div><div class="pv-notify"><h3>Tell me when it launches</h3><p>One email when ${name} is released. Nothing else.</p><div data-pv-signup></div></div></div>${frame(0, 'pv-frame-hero')}</div>
+    <section class="pv-strip" aria-label="A look inside"><div class="hub-section-label pv-label"><h2>A look inside</h2><span class="pv-readout" aria-live="polite">1 of ${total}</span></div>
+    <div class="pv-stage"><button type="button" class="pv-arrow pv-prev" aria-label="Previous screen" disabled><span aria-hidden="true">←</span></button>
+    <div class="pv-track" role="region" aria-roledescription="carousel" aria-label="Screens from ${name}" tabindex="0">${shots.map((s, i) => `<figure class="pv-slide" data-i="${i}">${frame(i, 'pv-frame-sm')}<figcaption>${esc(s.caption)}</figcaption></figure>`).join('')}</div>
+    <button type="button" class="pv-arrow pv-next" aria-label="Next screen"><span aria-hidden="true">→</span></button></div></section>
+    <div class="hub-project-body"><div><h2>What it is</h2><p>${esc(p.description)}</p><div class="hub-actions">${p.detail ? openLink(p.detail, 'Overview & interactive tour') : ''}</div>${p.category === 'Clinical tools' ? '<p class="hub-note">For clinician education and decision support. Use professional judgment and consult the source material. A project listing is not a clinical validation claim.</p>' : ''}</div></div>
+    ${other ? `<div class="hub-section-label"><h2>Keep exploring</h2></div><div class="hub-grid">${card(other)}</div>` : ''}`, 'pv-launch pv-launch-' + p.id);
+
+  const observers: IntersectionObserver[] = [];
+  let bar: HTMLElement | null = null;
+  let barTimer: number | undefined;
+  const cleanup = (): void => { observers.forEach(o => o.disconnect()); observers.length = 0; if (barTimer) clearTimeout(barTimer); };
+  window.addEventListener('hashchange', cleanup, { once: true });
+
+  const heroSlot = page.querySelector<HTMLElement>('[data-pv-signup]')!;
+  let barSlot: HTMLElement | null = null;
+  const onJoined = (): void => {
+    store.set('local', joinedKey, '1');
+    [heroSlot, barSlot].forEach(s => { if (s && !s.querySelector('.email-signup-success')) s.innerHTML = JOINED_HTML; });
+    if (bar) { const b = bar; barTimer = window.setTimeout(() => { b.remove(); if (bar === b) bar = null; }, 2000); }
+  };
+  if (joined) heroSlot.innerHTML = JOINED_HTML; else renderEmailSignup(heroSlot, 'launch-' + p.id, onJoined);
+
+  // strip
+  const track = page.querySelector<HTMLElement>('.pv-track')!;
+  const readout = page.querySelector<HTMLElement>('.pv-readout')!;
+  const prev = page.querySelector<HTMLButtonElement>('.pv-prev')!;
+  const next = page.querySelector<HTMLButtonElement>('.pv-next')!;
+  const slides = Array.from(page.querySelectorAll<HTMLElement>('.pv-slide'));
+  const viewed = new Set<number>();
+  let cur = 0;
+  let heroIn = true, footerIn = false;
+  const refreshBar = (): void => { if (bar) bar.hidden = !(viewed.size >= 3 && !heroIn && !footerIn); };
+  const go = (i: number): void => {
+    const t = Math.max(0, Math.min(total - 1, i));
+    slides[t].scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', inline: 'start', block: 'nearest' });
+  };
+  prev.addEventListener('click', () => go(cur - 1));
+  next.addEventListener('click', () => go(cur + 1));
+  track.addEventListener('keydown', e => {
+    const k = e.key;
+    if (k === 'ArrowRight') go(cur + 1); else if (k === 'ArrowLeft') go(cur - 1); else if (k === 'Home') go(0); else if (k === 'End') go(total - 1); else return;
+    e.preventDefault();
+  });
+  const slideIO = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (en.intersectionRatio < 0.6) return;
+      cur = Number((en.target as HTMLElement).dataset.i);
+      readout.textContent = `${cur + 1} of ${total}`;
+      viewed.add(cur);
+      prev.disabled = cur === 0; next.disabled = cur === total - 1;
+      refreshBar();
+    });
+  }, { root: track, threshold: [0.6] });
+  slides.forEach(s => slideIO.observe(s));
+  observers.push(slideIO);
+
+  // docked bar
+  if (!joined && !barDismissed) {
+    bar = document.createElement('div');
+    bar.className = 'pv-bar'; bar.hidden = true;
+    bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Launch list');
+    bar.innerHTML = '<span class="pv-bar-label">Tell me when it launches</span><div class="pv-bar-form"></div><button type="button" class="pv-bar-x" aria-label="Dismiss"><span aria-hidden="true">×</span></button>';
+    page.appendChild(bar);
+    barSlot = bar.querySelector<HTMLElement>('.pv-bar-form')!;
+    renderEmailSignup(barSlot, 'launch-' + p.id, onJoined);
+    const b = bar;
+    bar.querySelector('.pv-bar-x')!.addEventListener('click', () => { store.set('session', 'pv-bar-dismissed', '1'); b.remove(); if (bar === b) bar = null; });
+    const heroIO = new IntersectionObserver(es => { heroIn = es[es.length - 1].isIntersecting; refreshBar(); });
+    heroIO.observe(page.querySelector('.pv-notify')!); observers.push(heroIO);
+    // The router renders the footer right after this page, so look it up once that has run.
+    queueMicrotask(() => {
+      const footer = page.isConnected ? parent.querySelector('footer.footer') : null;
+      if (footer) { const fIO = new IntersectionObserver(es => { footerIn = es[es.length - 1].isIntersecting; refreshBar(); }); fIO.observe(footer); observers.push(fIO); }
+    });
+  }
+}
 export function renderProject(parent: HTMLElement, id: string): void {
   const p = PROJECTS.find(x => x.id === id);
   if (!p) { section(parent, header('Project not found', 'Let’s get you back to the collection.', 'That link may have changed.') + '<a class="hub-primary" href="#/projects">Explore projects →</a>'); return; }
@@ -64,6 +156,7 @@ export function renderProject(parent: HTMLElement, id: string): void {
   const peers = PROJECTS.filter(x => x.category === p.category && x.id !== p.id).slice(0,3);
   const preview = isPreview(p.id);
   const shots = PREVIEWS[p.id] ?? [];
+  if (preview && shots.length && LAUNCH_IDS.includes(p.id)) { renderLaunch(parent, p, shots); return; }
   const previewBlock = preview ? `<div class="pv-banner" role="status"><span class="pv-dot" aria-hidden="true"></span><div><strong>${RELEASE_BANNER}</strong><span>${RELEASE_SUB}</span></div></div>` + (shots.length ? `<div class="hub-section-label pv-label"><h2>A look inside</h2><span>${shots.length} screens · swipe</span></div><div class="pv-gallery" role="region" aria-label="Screens from ${esc(p.name)}" tabindex="0">${shots.map(s => `<figure class="pv-shot"><img src="${esc(s.src)}" alt="${esc(p.name)}: ${esc(s.caption)}" width="390" height="844" loading="lazy" decoding="async"><figcaption>${esc(s.caption)}</figcaption></figure>`).join('')}</div>` : '') : '';
   const projectAction = preview ? `<div class="pv-notify"><h3>Tell me when it launches</h3><p>One email when ${esc(p.name)} is released. Nothing else.</p><div data-pv-signup></div></div>` : isOpenableProject(p) && p.url ? openLink(p.url, p.status === 'Available' ? 'Open '+p.name : 'Request access') : `<p class="hub-note">This project is shown as an explanation only. ${reviewLink}</p>`;
   const page = section(parent, `<a class="hub-back" href="#/projects">← All projects</a>` + header(esc(p.category) + ' / ' + esc(p.status), esc(p.name), esc(p.summary)) + previewBlock + `<div class="hub-project-body"><div><h2>What it is</h2><p>${esc(p.description)}</p><div class="hub-actions">${projectAction}${p.detail ? openLink(p.detail, 'Overview & interactive tour') : ''}</div>${p.category === 'Clinical tools' ? '<p class="hub-note">For clinician education and decision support. Use professional judgment and consult the source material. A project listing is not a clinical validation claim.</p>' : ''}</div><aside><span class="hub-kicker">In the collection</span><dl><dt>Area</dt><dd>${esc(p.category)}</dd><dt>Availability</dt><dd>${esc(p.status)}</dd><dt>Catalog reviewed</dt><dd>October 26, 2026</dd></dl></aside></div><div class="hub-section-label"><h2>Keep exploring</h2></div><div class="hub-grid">${peers.map(card).join('')}</div>`);

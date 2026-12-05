@@ -2,7 +2,7 @@
 
 import { supabaseInsert } from '../utils/supabase.js';
 
-export function renderEmailSignup(parent: HTMLElement, source: string = 'landing'): void {
+export function renderEmailSignup(parent: HTMLElement, source: string = 'landing', onSuccess?: () => void): void {
   const wrapper = document.createElement('div');
   wrapper.className = 'email-signup';
   wrapper.id = `email-signup-${source}`;
@@ -41,11 +41,13 @@ export function renderEmailSignup(parent: HTMLElement, source: string = 'landing
       btn.textContent = 'Get Notified';
       if (result.status === 409 || (result.error && result.error.includes('duplicate'))) {
         showSuccess(wrapper);
+        onSuccess?.();
       } else {
         showError(wrapper, 'Something went wrong. Please try again.');
       }
     } else {
       showSuccess(wrapper);
+      onSuccess?.();
     }
   });
 
