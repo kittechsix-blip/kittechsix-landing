@@ -44,11 +44,11 @@ export function renderCircle(parent: HTMLElement): void {
       <h2 id="circle-life-h">An idea's life</h2>
       <p class="circle-sub">Tap a stop, or drag along the track, to follow one idea from first post to shipped.</p>
       <div class="circle-life" data-stage="0">
-        <article class="circle-card" aria-live="polite">
+        <article class="circle-card">
           <div class="circle-card-top"><span class="circle-chip">Sample</span></div>
           <h3>Sample idea: a darker night mode</h3>
           <div class="circle-meter" aria-hidden="true"><i></i></div>
-          <p class="circle-chiprow"><span class="circle-chip circle-chip-stage" data-circle-chip>${STAGES[0][0]}</span><span data-circle-note>${STAGES[0][1]}</span></p>
+          <p class="circle-chiprow" aria-live="polite"><span class="circle-chip circle-chip-stage" data-circle-chip>${STAGES[0][0]}</span><span data-circle-note>${STAGES[0][1]}</span></p>
         </article>
         <div class="circle-track" role="group" aria-label="Idea status, four stops">
           <div class="circle-rail" aria-hidden="true"><i></i></div>
@@ -111,7 +111,7 @@ export function renderCircle(parent: HTMLElement): void {
   stops.forEach((b, k) => b.addEventListener('click', () => setStage(k)));
   let dragging = false;
   // Pointer capture retargets the click to the track, so the stop is chosen here by position.
-  track.addEventListener('pointerdown', e => { dragging = true; setStage(nearest(e.clientX)); try { track.setPointerCapture(e.pointerId); } catch { /* capture unavailable */ } });
+  track.addEventListener('pointerdown', e => { if (e.button !== 0) return; dragging = true; setStage(nearest(e.clientX)); try { track.setPointerCapture(e.pointerId); } catch { /* capture unavailable */ } });
   track.addEventListener('pointermove', e => { if (dragging) setStage(nearest(e.clientX)); });
   const stop = (e: PointerEvent): void => { dragging = false; try { track.releasePointerCapture(e.pointerId); } catch { /* not captured */ } };
   track.addEventListener('pointerup', stop);
