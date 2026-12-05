@@ -2,7 +2,7 @@
 
 // Bump this whenever the shell or navigation changes so returning visitors
 // receive the current site instead of a stale service-worker cache.
-const CACHE_NAME = 'kittechsix-v69-app-previews';
+const CACHE_NAME = 'kittechsix-v70-pick-a-screen';
 
 const ASSETS_TO_CACHE = [
   '/',
@@ -18,6 +18,7 @@ const ASSETS_TO_CACHE = [
   '/styles/home.css',
   '/components/home.js',
   '/components/vertigo-showcase.js',
+  '/components/app-picker.js',
   '/assets/screens/vertigo-v4-lateralize.png',
   '/assets/screens/vertigo-v4-body-map.png',
   '/assets/screens/vertigo-v4-exam-walk.png',
@@ -82,6 +83,20 @@ const ASSETS_TO_CACHE = [
   '/assets/icons/echokitt.png',
   '/assets/icons/myvertigoapp.png',
   '/assets/kittechsix-logo.webp',
+  '/assets/previews/mymedkitt/01-home-specialties.jpg',
+  '/assets/previews/mymedkitt/02-search-results.jpg',
+  '/assets/previews/mymedkitt/03-differential-choices.jpg',
+  '/assets/previews/mymedkitt/04-tree-ecg-first.jpg',
+  '/assets/previews/mymedkitt/05-tree-heart-pathway.jpg',
+  '/assets/previews/mymedkitt/06-calculator-result.jpg',
+  '/assets/previews/mymedkitt/07-drug-card.jpg',
+  '/assets/previews/myvertigoapp/01-launcher.jpg',
+  '/assets/previews/myvertigoapp/02-epley-maneuver-drawing.jpg',
+  '/assets/previews/myvertigoapp/03-inner-ear-3d.jpg',
+  '/assets/previews/myvertigoapp/04-hints-nystagmus-step.jpg',
+  '/assets/previews/myvertigoapp/05-lateralize-sick-ear.jpg',
+  '/assets/previews/myvertigoapp/06-ask-the-workup.jpg',
+  '/assets/previews/myvertigoapp/07-vertigo-map.jpg',
 ];
 
 // Use 'any' to work around ServiceWorkerGlobalScope typing

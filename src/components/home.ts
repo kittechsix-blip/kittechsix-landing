@@ -1,4 +1,3 @@
-import { mountVertigoShowcase } from './vertigo-showcase.js';
 // Home — the KittechSix front door.
 //
 // Andy's own copper logo powers up at the centre of a dark, framed stage
@@ -10,12 +9,27 @@ import { WORK_APPS } from '../data/app-registry.js';
 import { releaseUrl, previewHref } from '../data/release.js';
 import { SOCIAL_ICONS } from './footer.js';
 import { supabaseInsert } from '../utils/supabase.js';
+import { pickerMarkup, mountPickers, type PickerCfg } from './app-picker.js';
 
 // Flagship links go to the on-site preview until each app launches (data/release.ts).
 const MYMEDKITT_URL = releaseUrl('mymedkitt') ?? previewHref('mymedkitt');
 const VERTIGO_URL = releaseUrl('myvertigoapp') ?? previewHref('myvertigoapp');
 const linkAttrs = (href: string): string => href.startsWith('http') ? ' target="_blank" rel="noopener"' : '';
 const verb = (id: string): string => releaseUrl(id) ? 'Open' : 'Preview';
+
+// The two flagship instruments (markup + behaviour live in app-picker.ts).
+const PICKERS: PickerCfg[] = [
+  { id: 'mymedkitt', previewKey: 'mymedkitt', name: 'myMedKitt', iconSrc: WORK_APPS.mymedkitt.iconSrc,
+    desc: '350+ emergency consults as step-by-step decision trees. Paint the burn, get the TBSA, then the resuscitation fluid.',
+    href: MYMEDKITT_URL, linkAttrs: linkAttrs(MYMEDKITT_URL), verb: verb('mymedkitt'), signupSource: 'launch-mymedkitt',
+    demo: { src: 'assets/screens/mymedkitt-burn-tbsa.mp4', poster: 'assets/screens/mymedkitt-burn-tbsa.jpg', caption: 'Paint the burn, get the TBSA, then the resuscitation fluid.',
+      ariaLabel: 'myMedKitt burn calculator demo: the anterior neck and chest and both surfaces of the right arm fill to 19% TBSA, followed by Parkland and Dell Seton results for an 80 kg example.' } },
+  { id: 'myvertigoapp', previewKey: 'myvertigoapp', name: 'my-vertigo-app', iconSrc: 'assets/icons/myvertigoapp.png',
+    desc: 'The dizzy patient, from bedside exam to disposition. Explore the redesigned safety layouts and visual nystagmus teaching tools.',
+    href: VERTIGO_URL, linkAttrs: linkAttrs(VERTIGO_URL), verb: verb('myvertigoapp'), signupSource: 'launch-myvertigoapp',
+    demo: { src: 'assets/screens/vertigo-hints-demo-v4.mp4', poster: 'assets/screens/vertigo-hints-demo-v4.png', caption: 'HINTS \u2192 Lateralize \u2192 choose the fast beat \u2192 watch the eyes and affected ear.',
+      ariaLabel: 'Recorded HINTS walkthrough: open Lateralize, choose left-beating nystagmus, then watch the face demonstrate slow drift and fast reset with the right ear marked affected.' } },
+];
 
 // Featured clinical tools and lectures, in display order.
 const MORE_TOOLS = FEATURED_CLINICAL_TOOL_IDS;
@@ -123,16 +137,7 @@ export function renderHome(parent: HTMLElement): void {
       <h2 id="kx-tools-h">Two tools, built for the bedside.</h2>
       <p>Designed by a practicing emergency physician, for the moments when the answer has to be fast and right.</p>
     </div>
-    <div class="kx-apps">
-      <article class="kx-app">
-        <div class="kx-phone"><video src="assets/screens/mymedkitt-burn-tbsa.mp4" poster="assets/screens/mymedkitt-burn-tbsa.jpg" width="390" height="844" autoplay muted loop playsinline preload="metadata" aria-label="myMedKitt burn calculator demo: the anterior neck and chest and both surfaces of the right arm fill to 19% TBSA, followed by Parkland and Dell Seton results for an 80 kg example."></video></div>
-        <div class="kx-meta"><h3><img src="${esc(WORK_APPS.mymedkitt.iconSrc)}" alt="" width="30" height="30">myMedKitt</h3><p>350+ emergency consults as step-by-step decision trees. Paint the burn, get the TBSA, then the resuscitation fluid.</p><a class="kx-go" href="${MYMEDKITT_URL}"${linkAttrs(MYMEDKITT_URL)}>${verb('mymedkitt')} myMedKitt →</a></div>
-      </article>
-      <article class="kx-app">
-        <div class="kx-vt-showcase" data-vertigo-showcase></div>
-        <div class="kx-meta"><h3><img src="assets/icons/myvertigoapp.png" alt="" width="30" height="30">my-vertigo-app</h3><p>The dizzy patient, from bedside exam to disposition. Explore the redesigned safety layouts and visual nystagmus teaching tools.</p><a class="kx-go" href="${VERTIGO_URL}"${linkAttrs(VERTIGO_URL)}>${verb('myvertigoapp')} my-vertigo-app →</a></div>
-      </article>
-    </div>
+    <div class="kx-pick">${PICKERS.map(pickerMarkup).join('')}</div>
     <p class="kx-note">Educational decision support for licensed clinicians. Not FDA cleared. Not a substitute for clinical judgment.</p>
   </section>
 
@@ -198,8 +203,7 @@ export function renderHome(parent: HTMLElement): void {
     };
     window.setTimeout(repeatShow, 6500 + showDuration);
   }
-  const vertigoShowcase = root.querySelector<HTMLElement>('[data-vertigo-showcase]');
-  if (vertigoShowcase) mountVertigoShowcase(vertigoShowcase);
+  mountPickers(root);
 
   // The Lateralize demo loops silently; honour reduced-motion by leaving it on the poster frame.
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
