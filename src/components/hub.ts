@@ -21,8 +21,8 @@ function card(p: Project): string {
 function section(parent: HTMLElement, content: string, extra = ''): HTMLElement {
   const el = document.createElement('section'); el.className = 'hub ' + extra; el.innerHTML = content; parent.appendChild(el); return el;
 }
-function header(kicker: string, title: string, desc: string): string {
-  return `<header class="hub-page-head"><p class="hub-kicker">${kicker}</p><h1>${title}</h1><p class="hub-intro">${desc}</p></header>`;
+function header(kicker: string, title: string, desc: string, cls = ''): string {
+  return `<header class="hub-page-head${cls ? ' ' + cls : ''}"><p class="hub-kicker">${kicker}</p><h1>${title}</h1><p class="hub-intro">${desc}</p></header>`;
 }
 export function renderHub(parent: HTMLElement): void {
   document.title = 'Kittech-Six — Andy Kitlowski’s building collection';
@@ -72,9 +72,9 @@ function renderLaunch(parent: HTMLElement, p: Project, shots: { src: string; cap
   const barDismissed = store.get('session', 'pv-bar-dismissed') === '1';
   const frame = (i: number, cls: string): string => `<div class="pv-frame ${cls}"><img src="${esc(shots[i].src)}" alt="${name}: ${esc(shots[i].caption)}" width="390" height="844"${i ? ' loading="lazy"' : ' fetchpriority="high"'} decoding="async"></div>`;
   const page = section(parent, `<a class="hub-back" href="#/projects">← All projects</a>
-    <div class="pv-hero"><div class="pv-hero-copy">${header(esc(p.category) + ' / ' + esc(p.status), name, esc(p.summary))}<div class="pv-banner" role="status"><span class="pv-dot" aria-hidden="true"></span><div><strong>${RELEASE_BANNER}</strong><span>${RELEASE_SUB}</span></div></div><div class="pv-notify"><h3>Tell me when it launches</h3><p>One email when ${name} is released. Nothing else.</p><div data-pv-signup></div></div></div>${frame(0, 'pv-frame-hero')}</div>
+    <div class="pv-hero"><div class="pv-hero-copy">${header(esc(p.category) + ' / ' + esc(p.status), name, esc(p.summary), 'umber-plate')}<div class="pv-banner" role="status"><span class="pv-dot" aria-hidden="true"></span><div><strong>${RELEASE_BANNER}</strong><span>${RELEASE_SUB}</span></div></div><div class="pv-notify frame-box"><h3>Tell me when it launches</h3><p>One email when ${name} is released. Nothing else.</p><div data-pv-signup></div></div></div>${frame(0, 'pv-frame-hero')}</div>
     <section class="pv-strip" aria-label="A look inside"><div class="hub-section-label pv-label"><h2>A look inside</h2><span class="pv-readout" aria-live="polite">1 of ${total}</span></div>
-    <div class="pv-stage"><button type="button" class="pv-arrow pv-prev" aria-label="Previous screen" disabled><span aria-hidden="true">←</span></button>
+    <div class="pv-stage frame-box"><button type="button" class="pv-arrow pv-prev" aria-label="Previous screen" disabled><span aria-hidden="true">←</span></button>
     <div class="pv-track" role="region" aria-roledescription="carousel" aria-label="Screens from ${name}" tabindex="0">${shots.map((s, i) => `<figure class="pv-slide" data-i="${i}">${frame(i, 'pv-frame-sm')}<figcaption>${esc(s.caption)}</figcaption></figure>`).join('')}</div>
     <button type="button" class="pv-arrow pv-next" aria-label="Next screen"><span aria-hidden="true">→</span></button></div></section>
     <div class="hub-project-body"><div><h2>What it is</h2><p>${esc(p.description)}</p><div class="hub-actions">${p.detail ? openLink(p.detail, 'Overview & interactive tour') : ''}</div>${p.category === 'Clinical tools' ? '<p class="hub-note">For clinician education and decision support. Use professional judgment and consult the source material. A project listing is not a clinical validation claim.</p>' : ''}</div></div>

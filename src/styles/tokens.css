@@ -118,6 +118,34 @@
   --shadow-dialog: 0 8px 24px rgba(0,0,0,0.08); /* dialogs only */
   --font-sans: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
 
+  /* ===== v4 "FRAMED" RECIPE TOKENS (owner-approved 2026-12-05, a10) =====
+     Used by the warm-paper surfaces only: the home page below the hero and the
+     myMedKitt / my-vertigo-app launch pages. Values are the kittech-brand v4 recipes. */
+  --mat:          #FAF4EB;                 /* warm mat behind paper cards; same value as --paper-warm */
+  --card-edge:    #E7D6C4;                 /* unframed paper card edge */
+  --card-row:     #EFE3D4;                 /* hairline rows inside a paper card */
+  --cream:        var(--mf-spec);          /* cream type on the umber plate (frame.css stock) */
+  --plate-top:    #9C4430;                 /* raised umber plate ramp */
+  --plate-mid:    #8A3324;
+  --plate-bot:    #6E271A;
+  --key-bot:      #722A1C;                 /* raised umber key ramp: plate-top, plate-mid, key-bot */
+  --key-hover-top:#8E3D2B;
+  --key-hover-mid:#7A2D1F;
+  --key-hover-bot:#66251A;
+  --stock-top:    #C98B57;                 /* milled-umber .frame-box stock, light from above */
+  --stock-right:  #6A3618;
+  --stock-bottom: #43210D;
+  --stock-left:   #9A5A2E;
+  --stock-edge:   #1E0D04;
+  --kx-stage:     #0C0B0A;                 /* the home hero's dark stage */
+  --lift-card:    0 1px 2px rgba(36,16,4,.06), 0 12px 32px -18px rgba(36,16,4,.25);
+  --lift-frame:   0 0 0 1px var(--stock-edge), inset 0 0 0 1px rgba(255,226,198,.6), inset 0 4px 12px -4px rgba(36,16,4,.3), 0 12px 26px -12px rgba(36,16,4,.55), 0 2px 5px rgba(36,16,4,.16);
+  --lift-plate:   inset 0 1px 0 rgba(255,233,210,.45), inset 0 -1px 0 rgba(30,8,3,.7), 0 1px 0 rgba(255,233,210,.25), 0 8px 18px -8px rgba(36,16,4,.6);
+  --lift-key:     inset 0 1px 0 rgba(255,233,210,.4), inset 0 -1px 0 rgba(30,8,3,.45), 0 1px 0 rgba(30,8,3,.25), 0 3px 6px -2px rgba(36,16,4,.35);
+  --lift-key-paper: 0 1px 2px rgba(36,16,4,.08);
+  --lift-phone:   0 0 0 1px rgba(36,16,4,.4), 0 16px 28px -16px rgba(36,16,4,.6);
+  --ease-press:   cubic-bezier(.23, 1, .32, 1);
+
   /* ===== LEGACY ALIASES (keep existing components working during migration) ===== */
   --color-white:      var(--bg-white);
   --color-near-black: var(--ink-900);

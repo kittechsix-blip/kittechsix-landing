@@ -132,7 +132,7 @@ export function renderHome(parent: HTMLElement): void {
   </section>
 
   <section class="kx-band" id="kx-tools" aria-labelledby="kx-tools-h">
-    <div class="kx-head">
+    <div class="kx-head umber-plate">
       <span class="kx-kick">BUILT ON SHIFT</span>
       <h2 id="kx-tools-h">Two tools, built for the bedside.</h2>
       <p>Designed by a practicing emergency physician, for the moments when the answer has to be fast and right.</p>
@@ -160,7 +160,7 @@ export function renderHome(parent: HTMLElement): void {
       <h2 id="kx-build-h">Stay in the loop.</h2>
       <p>Almost every tool here started as a question from a colleague on shift. Join the circle to hear when something ships.</p>
     </div>
-    <div class="kx-circle">
+    <div class="kx-circle frame-box">
       <div><h3>Join the Educator Circle</h3><p>For residents, attendings and educators who teach with technology. One email when something ships, early access, and first say on what gets built next. Nothing else.</p></div>
       <form id="kx-circle" novalidate>
         <input type="email" name="email" required autocomplete="email" placeholder="you@hospital.org" aria-label="Email">

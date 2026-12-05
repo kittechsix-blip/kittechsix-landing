@@ -337,3 +337,81 @@
 @media (prefers-reduced-motion: reduce) {
   .circle, .circle * { transition: none !important; }
 }
+
+/* ==========================================================================
+   Warm paper: the myMedKitt and my-vertigo-app launch pages (owner-approved 2026-12-05, a10).
+   Scoped to .hub.pv-launch (only renderLaunch makes it), so Projects, Learn, the other app previews and the
+   nav, dock and footer keep today's look. Recipes (.frame-box, .umber-plate, raised keys) are in global.css.
+   ========================================================================== */
+body:has(.pv-launch) { background: var(--mat); }
+/* Copper on these two pages points to umber. The re-point is on the page section, not the body, so the nav and dock keep their copper. */
+.hub.pv-launch { --accent: var(--color-primary); --accent-hover: var(--color-primary-light); --accent-press: var(--color-primary-dark); }
+.hub.pv-launch :is(a, button, input, textarea):focus-visible { outline: 2px solid var(--color-primary-dark); outline-offset: 3px; border-radius: 4px; }
+.hub.pv-launch .hub-kicker { display: none; }
+.hub.pv-launch .hub-back { color: var(--color-primary); font-weight: 600; }
+
+/* The plate */
+.hub.pv-launch .hub-page-head { padding: 34px 32px 32px; margin: 4px 0 8px; }
+.hub.pv-launch .hub-page-head h1 { margin-top: 0; color: var(--paper); text-shadow: 0 1px 1px rgba(30, 8, 3, .35); font: 500 clamp(2.4rem, 5vw, 4rem)/1.08 var(--font-display); letter-spacing: -.02em; }
+.hub.pv-launch .pv-hero .hub-intro { margin-top: 14px; font: 400 1.35rem/1.45 var(--font-reading); color: var(--cream); }
+
+/* Status banner: a paper card with a still umber dot. The wording is unchanged and always shown. */
+.hub.pv-launch .pv-banner { background: var(--paper); border: 1px solid var(--card-edge); border-radius: 6px; box-shadow: var(--lift-card); padding: 12px 16px; }
+.hub.pv-launch .pv-banner strong { color: var(--ink); }
+.hub.pv-launch .pv-banner span:not(.pv-dot) { font: 400 .95rem/1.4 var(--font-text); letter-spacing: 0; text-transform: none; color: var(--ink-3); }
+.hub.pv-launch .pv-dot { background: var(--color-primary); box-shadow: none; animation: none; }
+
+/* Hero phone: same milled frame, without the copper glow */
+.hub.pv-launch .pv-frame { box-shadow: var(--lift-phone); }
+
+/* Screens: one framed box */
+.hub.pv-launch .hub-section-label { border-bottom-color: var(--card-edge); }
+.hub.pv-launch .hub-section-label > span, .hub.pv-launch .pv-readout { color: var(--ink-3); }
+.hub.pv-launch .pv-readout { font: 500 1rem var(--font-text); letter-spacing: 0; }
+.hub.pv-launch .pv-stage { margin-top: 20px; padding: 6px 20px 14px; }
+.hub.pv-launch .pv-slide figcaption { color: var(--ink); }
+.hub.pv-launch .pv-arrow { border: 1.5px solid var(--ink); background: var(--paper); color: var(--ink); box-shadow: var(--lift-key-paper); }
+.hub.pv-launch .pv-arrow:hover:not(:disabled) { background: var(--mat); }
+
+/* Launch list: a framed box with a raised key */
+.hub.pv-launch .pv-notify { padding: 20px 20px 22px; }
+.hub.pv-launch .pv-notify h3 { color: var(--ink); }
+.hub.pv-launch .pv-notify p { font: 400 1.1rem/1.45 var(--font-reading); color: var(--ink-2); }
+.hub.pv-launch .email-signup-input { padding: 12px 14px; border: 1.5px solid var(--ink-3); background: var(--paper); color: var(--ink); }
+.hub.pv-launch .email-signup-input::placeholder { color: var(--ink-3); opacity: 1; }
+.hub.pv-launch .email-signup .cta-primary { flex: 0 0 auto; }
+.hub.pv-launch .email-signup-success { color: var(--ink); padding: 12px 14px; background: var(--mat); border: 1px solid var(--color-primary); border-radius: 4px; }
+.hub.pv-launch .email-signup-error { color: var(--ink); }
+
+/* What it is: a paper card; the overview link is a raised paper key */
+.hub.pv-launch .hub-project-body { border-top: 0; padding: 4px 0 24px; }
+.hub.pv-launch .hub-project-body > div { background: var(--paper); border: 1px solid var(--card-edge); border-radius: 6px; box-shadow: var(--lift-card); padding: 28px; }
+.hub.pv-launch .hub-project-body > div > p:not(.hub-note) { font: 400 1.25rem/1.55 var(--font-reading); color: var(--ink-2); margin-top: 14px; }
+.hub.pv-launch .hub-note { color: var(--ink-3); }
+.hub.pv-launch .hub-actions .hub-link { align-self: flex-start; }
+
+/* Keep exploring: a separate paper card on the mat */
+.hub.pv-launch .pv-explore .hub-card { background: var(--paper); border: 1px solid var(--card-edge); border-radius: 6px; box-shadow: var(--lift-card); padding: 28px 28px 24px; }
+.hub.pv-launch .hub-card-top { justify-content: flex-end; margin-bottom: 8px; }
+.hub.pv-launch .hub-card p { color: var(--ink-2); }
+.hub.pv-launch .hub-status { color: var(--ink-3); }
+
+/* The docked signup bar */
+.hub.pv-launch .pv-bar { border-color: var(--card-edge); box-shadow: var(--lift-card); }
+.hub.pv-launch .pv-bar .email-signup-input { border: 1.5px solid var(--ink-3); }
+.hub.pv-launch .pv-bar .email-signup .cta-primary { min-height: 44px; padding: 10px 16px; }
+.hub.pv-launch .pv-bar-x:hover { background: var(--mat); }
+
+@media (min-width: 900px) {
+  /* the plate, the status card and the signup box share one column width */
+  .hub.pv-launch .pv-hero .hub-page-head { max-width: 560px; }
+  .hub.pv-launch .pv-notify { padding: 20px 22px 22px; }
+}
+@media (max-width: 720px) {
+  .hub.pv-launch .hub-page-head { padding: 26px 20px 24px; }
+  .hub.pv-launch .pv-stage { padding: 4px 12px 10px; }
+  .hub.pv-launch .pv-notify { padding: 16px 14px 18px; }
+  .hub.pv-launch .hub-project-body > div { padding: 22px 18px; }
+  .hub.pv-launch .pv-explore .hub-card { padding: 22px 18px 20px; }
+  .hub.pv-launch .email-signup .cta-primary { flex: 1 1 100%; }
+}

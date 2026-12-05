@@ -39,7 +39,7 @@ export function pickerMarkup(cfg: PickerCfg): string {
   const chips = shots.map((s, i) =>
     `<button type="button" class="kx-pick-chip" data-pick-chip="${i}" aria-pressed="${i === 0}">${esc(chipName(s.src))}</button>`).join('');
   const first = shots[0];
-  return `<article class="kx-pick-app" data-pick-app="${esc(cfg.id)}" data-preview-key="${esc(cfg.previewKey)}" data-signup="${esc(cfg.signupSource)}" data-demo-src="${esc(cfg.demo.src)}" data-demo-caption="${esc(cfg.demo.caption)}">
+  return `<article class="kx-pick-app frame-box" data-pick-app="${esc(cfg.id)}" data-preview-key="${esc(cfg.previewKey)}" data-signup="${esc(cfg.signupSource)}" data-demo-src="${esc(cfg.demo.src)}" data-demo-caption="${esc(cfg.demo.caption)}">
     <div class="kx-pick-id"><h3><img src="${esc(cfg.iconSrc)}" alt="" width="30" height="30">${esc(cfg.name)}</h3><p>${esc(cfg.desc)}</p></div>
     <div class="kx-pick-chips">
       <span class="kx-pick-kick">Pick a screen</span>

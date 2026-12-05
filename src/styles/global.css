@@ -504,3 +504,94 @@ button {
 .signal-danger { background: var(--color-danger-bg); border-left: 4px solid var(--color-danger); }
 .signal-danger-full { background: var(--color-danger); color: white; }
 .signal-safe-full { background: var(--color-safe); color: white; }
+
+/* ============================================================================
+   v4 "FRAMED" RECIPES (owner-approved 2026-12-05, a10). Shared by the warm-paper
+   surfaces: the home page below the hero and the myMedKitt / my-vertigo-app
+   launch pages. Layout for each page lives in home.css and hub.css.
+   ========================================================================== */
+
+/* Category box: milled-umber frame, light from above. Never nested. */
+.frame-box {
+  --box-b: 6px;
+  position: relative;
+  border: var(--box-b) solid;
+  border-color: var(--stock-top) var(--stock-right) var(--stock-bottom) var(--stock-left);
+  border-radius: 4px;
+  background: var(--paper);
+  outline: 1px solid rgba(255, 233, 210, .5);
+  outline-offset: calc(var(--box-b) * -.55);
+  box-shadow: var(--lift-frame);
+}
+@media (max-width: 860px) { .frame-box { --box-b: 5px; } }
+
+/* One raised umber plate per page. */
+.umber-plate {
+  color: var(--paper);
+  background:
+    linear-gradient(to bottom, rgba(255, 233, 210, .18), rgba(255, 233, 210, 0) 40%),
+    linear-gradient(to bottom, var(--plate-top) 0%, var(--plate-mid) 48%, var(--plate-bot) 100%);
+  border-radius: 6px;
+  box-shadow: var(--lift-plate);
+}
+
+/* Raised keys. Selectors are page-scoped on purpose: the dark home hero, the nav, the dock and every
+   other page keep their own buttons. Primary = raised umber. Neutral = paper with a 1.5px ink edge. */
+.kx-band .kx-go.kx-pick-go,
+.kx-band .kx-circle .kx-btn,
+.kx-band .kx-pick-chip[aria-pressed=true],
+.kx-band .kx-pick-ask .cta-primary,
+.pv-launch .email-signup .cta-primary {
+  background: linear-gradient(to bottom, var(--plate-top) 0%, var(--plate-mid) 55%, var(--key-bot) 100%);
+  color: var(--paper);
+  text-shadow: 0 1px 1px rgba(30, 8, 3, .35);
+  border: 0;
+  box-shadow: var(--lift-key);
+}
+.kx-band .kx-go:not(.kx-pick-go),
+.kx-band .kx-pick-chip:not([aria-pressed=true]),
+.pv-launch .hub-actions .hub-link {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  box-shadow: var(--lift-key-paper);
+  text-shadow: none;
+}
+.kx-band .kx-go,
+.kx-band .kx-circle .kx-btn,
+.kx-band .kx-pick-chip,
+.kx-band .kx-pick-ask .cta-primary,
+.pv-launch .email-signup .cta-primary,
+.pv-launch .hub-actions .hub-link {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; margin-top: 0; padding: 12px 22px;
+  border-radius: 4px;
+  font: 600 15px/1.2 var(--font-text);
+  letter-spacing: 0; text-decoration: none; cursor: pointer;
+  transition: background-color .15s ease, box-shadow 120ms var(--ease-press), transform 120ms var(--ease-press), filter .15s ease;
+}
+.kx-band .kx-pick-chip { min-height: 44px; padding: 10px 14px; font-size: 14px; }
+.kx-band .kx-go.kx-pick-go:hover,
+.kx-band .kx-circle .kx-btn:hover,
+.kx-band .kx-pick-chip[aria-pressed=true]:hover,
+.kx-band .kx-pick-ask .cta-primary:hover,
+.pv-launch .email-signup .cta-primary:hover {
+  filter: none;
+  background: linear-gradient(to bottom, var(--key-hover-top) 0%, var(--key-hover-mid) 55%, var(--key-hover-bot) 100%);
+}
+.kx-band .kx-go:not(.kx-pick-go):hover,
+.kx-band .kx-pick-chip:not([aria-pressed=true]):hover,
+.pv-launch .hub-actions .hub-link:hover { background: var(--mat); color: var(--ink); border-color: var(--ink); }
+.kx-band .kx-go:active,
+.kx-band .kx-circle .kx-btn:active,
+.kx-band .kx-pick-chip:active,
+.kx-band .kx-pick-ask .cta-primary:active,
+.pv-launch .email-signup .cta-primary:active,
+.pv-launch .hub-actions .hub-link:active { transform: translateY(1px) scale(.98); filter: brightness(.94); }
+.kx-band .kx-circle .kx-btn:disabled,
+.kx-band .kx-pick-ask .cta-primary:disabled,
+.pv-launch .email-signup .cta-primary:disabled { opacity: .6; transform: none; filter: none; cursor: default; }
+@media (prefers-reduced-motion: reduce) {
+  .kx-band .kx-go, .kx-band .kx-circle .kx-btn, .kx-band .kx-pick-chip, .kx-band .kx-pick-ask .cta-primary,
+  .pv-launch .email-signup .cta-primary, .pv-launch .hub-actions .hub-link { transition: none; }
+}
