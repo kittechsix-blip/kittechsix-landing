@@ -257,6 +257,9 @@ body.kx-body { background: #0C0B0A; }
 .kx-status.ok { padding: 12px 14px; border-radius: 12px; background: rgba(201, 132, 76, .12); border: 1px solid rgba(201, 132, 76, .4); }
 .kx-circle { max-width: 1080px; margin: 28px auto 0; display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: center; border: 1px solid rgba(201, 132, 76, .35); border-radius: 22px; padding: 28px 32px; background: linear-gradient(120deg, rgba(201, 132, 76, .1), rgba(12, 11, 10, .3) 70%); }
 .kx-circle h3 { font-size: 24px; }
+.kx-circle-link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 18px; color: var(--kx-cu-hi); font-size: 15px; text-decoration: none; }
+.kx-circle-link:hover, .kx-circle-link:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+.kx-circle-link:focus-visible { outline: 2px solid var(--kx-cu-hi); outline-offset: 3px; border-radius: 4px; }
 .kx-circle p { color: var(--kx-dim); margin-top: 8px; font-size: 15px; }
 .kx-circle form { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 12px; }
 .kx-circle form input[type=email] { margin: 0; }

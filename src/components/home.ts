@@ -169,6 +169,7 @@ export function renderHome(parent: HTMLElement): void {
         <p class="kx-status" role="status"></p>
       </form>
     </div>
+    <a class="kx-circle-link" href="#/circle">The Circle: a forum for people who use myMedKitt and my-vertigo-app, coming soon <span aria-hidden="true">→</span></a>
   </section>
 
   <section class="kx-band" id="kx-about" aria-labelledby="kx-about-h">

@@ -17,6 +17,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Learn', ordinal: '02', overlayLabel: 'Lectures & learning', route: '/learn' },
   { label: 'How I build', ordinal: '03', overlayLabel: 'How I build', route: '/how-i-build' },
   { label: 'About', ordinal: '04', overlayLabel: 'About Andy', route: '/about' },
+  { label: 'The Circle', ordinal: '05', overlayLabel: 'The Circle', route: '/circle' },
 ];
 
 /** Clinical legacy detail routes still belong to Projects. */

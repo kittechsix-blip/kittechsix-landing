@@ -2,7 +2,7 @@
 
 // Bump this whenever the shell or navigation changes so returning visitors
 // receive the current site instead of a stale service-worker cache.
-const CACHE_NAME = 'kittechsix-v71-preview-launch-page';
+const CACHE_NAME = 'kittechsix-v72-the-circle';
 
 const ASSETS_TO_CACHE = [
   '/',
@@ -29,6 +29,7 @@ const ASSETS_TO_CACHE = [
   '/styles/frame.css',
   '/styles/hub.css',
   '/components/hub.js',
+  '/components/circle.js',
   '/styles/featured.css',
   '/styles/showcase.css',
   '/styles/demo.css',
