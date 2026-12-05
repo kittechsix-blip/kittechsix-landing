@@ -13,6 +13,7 @@ import { renderWorkDetail } from './components/work-detail.js';
 import { renderLegalPage } from './components/legal-page.js';
 import { setupScrollAnimations } from './utils/intersection.js';
 import { mountFrameSheen } from './components/frame.js';
+import { syncDock } from './components/dock.js';
 
 function mount(): HTMLElement | null {
   const app = document.getElementById('app');
@@ -31,6 +32,7 @@ function page(render: (app: HTMLElement) => void): void {
   renderFooter(app);
   window.scrollTo(0, 0);
   requestAnimationFrame(() => setupScrollAnimations());
+  syncDock();
 }
 
 router.on('/', () => {
@@ -39,6 +41,7 @@ router.on('/', () => {
   document.body.style.overflow = '';
   renderHome(app);
   window.scrollTo(0, 0);
+  syncDock();
 });
 router.on('/collection', () => page(renderHub));
 router.on('/projects', () => page(renderDirectory));

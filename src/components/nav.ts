@@ -2,6 +2,7 @@
 
 import { router } from '../utils/router.js';
 import { releaseUrl, previewHref } from '../data/release.js';
+import { doorGroupHtml } from './dock.js';
 
 
 interface NavItem {
@@ -109,7 +110,7 @@ export function renderNav(parent: HTMLElement): void {
         ${links}
       </div>
 
-      <a class="nav-product-cta" ${ctaAttrs()}>${releaseUrl('mymedkitt') ? 'Open' : 'Preview'} myMedKitt <span aria-hidden="true">${releaseUrl('mymedkitt') ? '↗' : '→'}</span></a>
+      <div class="nav-doors">${doorGroupHtml()}</div>
 
       <button class="nav-hamburger" id="nav-hamburger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nav-overlay">
         <span></span><span></span>

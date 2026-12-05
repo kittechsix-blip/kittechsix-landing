@@ -93,25 +93,20 @@
 .nav-links a.active::after { transform: scaleX(1); transform-origin: left; }
 .nav-links a.active::after { background: var(--accent); height: 3px; }
 
-.nav-product-cta {
-  justify-self: end;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 38px;
-  padding: 0 16px;
-  border: 1px solid currentColor;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 600;
-  transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
-}
+.nav-doors { display: none; }
 
-.nav-product-cta:hover {
-  color: #fff;
-  background: var(--ink-900);
-  border-color: var(--ink-900);
+.k6-door, .k6-key { font-family: var(--font-text); }
+.nav-doors .k6-door {
+  position: relative; display: flex; align-items: center; gap: 8px; min-height: 44px; min-width: 0;
+  padding: 4px 10px 4px 6px; border: 1px solid var(--hairline); border-radius: 6px;
+  color: var(--ink); text-decoration: none; transition: background 180ms ease;
 }
+.nav-doors .k6-door img { flex: none; width: 28px; height: 28px; border-radius: 7px; object-fit: cover; }
+.nav-doors .k6-door span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 600; }
+.nav-doors .k6-door:hover { background: var(--paper-warm); }
+.nav-doors .k6-door[aria-current="page"] { background: var(--paper-warm); border-color: var(--accent); }
+.nav-doors .k6-door[aria-current="page"]::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 3px; height: 2px; border-radius: 2px; background: var(--accent); }
+.nav-doors .k6-key { min-height: 44px; }
 
 .nav-hamburger {
   display: none;
@@ -204,7 +199,7 @@
 
 @media (max-width: 640px) {
   .nav-content { padding-inline: 18px; gap: 10px; }
-  .nav-logo-by, .nav-product-cta { display: none; }
+  .nav-logo-by { display: none; }
   .nav-logo-glyph { width: 28px; height: 28px; }
   .nav-logo-mark { font-size: 15px; }
 }
@@ -217,3 +212,11 @@
 .nav-links a { font-size: 14px; }
 .nav-logo-by { font-size: 12px; letter-spacing: .09em; }
 @media (max-width: 1200px) { .nav-links { display: none; } .nav-hamburger { display: flex; } .nav-content { grid-template-columns: 1fr auto auto; } }
+
+/* Two doors + launch list in the header at 768px and up. */
+@media (min-width: 768px) {
+  .nav-doors { display: flex; gap: 8px; justify-self: end; align-items: center; }
+  .nav-content { grid-template-columns: minmax(200px, 1fr) auto auto; }
+}
+@media (min-width: 768px) and (max-width: 1200px) { .nav-content { grid-template-columns: 1fr auto auto; } }
+@media (min-width: 768px) and (max-width: 1000px) { .nav-doors .k6-door span { font-size: 12px; } .nav-logo-by { display: none; } }

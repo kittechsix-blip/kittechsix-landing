@@ -8,7 +8,7 @@
 
 body.kx-body { background: #0C0B0A; }
 
-.kx {
+.kx, body.kx-body .k6-dock, body.kx-body .k6-sheet {
   --kx-ink: #0C0B0A;
   --kx-paper: #F4EEE7;
   --kx-dim: #A89C90;
@@ -20,6 +20,10 @@ body.kx-body { background: #0C0B0A; }
   font: 400 17px/1.55 var(--font-text);
   letter-spacing: 0;
 }
+/* The hero's fireworks wordmark reaches past the right edge mid-animation. Clip it here so phones
+   keep a device-width layout viewport: otherwise fixed elements (the copper frame, the dock) are
+   placed against a wider, taller viewport and fall off screen. The hero's own pixels are unchanged. */
+.kx { overflow-x: clip; }
 .kx a { color: inherit; }
 .kx :focus-visible { outline: 2px solid var(--kx-cu-hi); outline-offset: 3px; border-radius: 4px; }
 
@@ -32,9 +36,9 @@ body.kx-body { background: #0C0B0A; }
 .kx-nav button, .kx-nav a { color: inherit; font-size: inherit; letter-spacing: inherit; min-height: 44px; display: inline-flex; align-items: center; }
 .kx-nav button:hover, .kx-nav a:hover { color: var(--kx-paper); }
 .kx-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 0 20px; border-radius: 999px; font: 600 14px var(--font-text); letter-spacing: .02em; cursor: pointer; }
-.kx-btn-cu, .kx-pick-ask .cta-primary { background: linear-gradient(135deg, #E1A26A, #B8733E 55%, #8E5227); color: #140B05; box-shadow: 0 10px 30px -12px rgba(201, 132, 76, .7); }
-.kx-btn-cu:hover, .kx-pick-ask .cta-primary:hover { filter: brightness(1.08); }
-.kx-btn-cu:disabled, .kx-pick-ask .cta-primary:disabled { opacity: .6; cursor: default; }
+.kx-btn-cu, .kx-pick-ask .cta-primary, body.kx-body .k6-key, body.kx-body .k6-sheet .cta-primary { background: linear-gradient(135deg, #E1A26A, #B8733E 55%, #8E5227); color: #140B05; box-shadow: 0 10px 30px -12px rgba(201, 132, 76, .7); }
+.kx-btn-cu:hover, .kx-pick-ask .cta-primary:hover, body.kx-body .k6-key:hover, body.kx-body .k6-sheet .cta-primary:hover { filter: brightness(1.08); }
+.kx-btn-cu:disabled, .kx-pick-ask .cta-primary:disabled, body.kx-body .k6-sheet .cta-primary:disabled { opacity: .6; cursor: default; }
 .kx-btn-ghost { border: 1px solid rgba(244, 238, 231, .28); color: var(--kx-paper); }
 .kx-btn-ghost:hover { border-color: var(--kx-cu); }
 
