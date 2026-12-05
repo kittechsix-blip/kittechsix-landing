@@ -78,7 +78,7 @@ function renderLaunch(parent: HTMLElement, p: Project, shots: { src: string; cap
     <div class="pv-track" role="region" aria-roledescription="carousel" aria-label="Screens from ${name}" tabindex="0">${shots.map((s, i) => `<figure class="pv-slide" data-i="${i}">${frame(i, 'pv-frame-sm')}<figcaption>${esc(s.caption)}</figcaption></figure>`).join('')}</div>
     <button type="button" class="pv-arrow pv-next" aria-label="Next screen"><span aria-hidden="true">→</span></button></div></section>
     <div class="hub-project-body"><div><h2>What it is</h2><p>${esc(p.description)}</p><div class="hub-actions">${p.detail ? openLink(p.detail, 'Overview & interactive tour') : ''}</div>${p.category === 'Clinical tools' ? '<p class="hub-note">For clinician education and decision support. Use professional judgment and consult the source material. A project listing is not a clinical validation claim.</p>' : ''}</div></div>
-    ${other ? `<div class="hub-section-label"><h2>Keep exploring</h2></div><div class="hub-grid">${card(other)}</div>` : ''}`, 'pv-launch pv-launch-' + p.id);
+    ${other ? `<div class="hub-section-label"><h2>Keep exploring</h2></div><div class="hub-grid pv-explore">${card(other)}</div>` : ''}`, 'pv-launch pv-launch-' + p.id);
 
   const observers: IntersectionObserver[] = [];
   let bar: HTMLElement | null = null;
@@ -86,12 +86,14 @@ function renderLaunch(parent: HTMLElement, p: Project, shots: { src: string; cap
   const cleanup = (): void => { observers.forEach(o => o.disconnect()); observers.length = 0; if (barTimer) clearTimeout(barTimer); };
   window.addEventListener('hashchange', cleanup, { once: true });
 
+  // Remove the bar without dropping keyboard focus to <body>.
+  const dropBar = (b: HTMLElement): void => { if (b.contains(document.activeElement)) track.focus({ preventScroll: true }); b.remove(); if (bar === b) bar = null; };
   const heroSlot = page.querySelector<HTMLElement>('[data-pv-signup]')!;
   let barSlot: HTMLElement | null = null;
   const onJoined = (): void => {
     store.set('local', joinedKey, '1');
     [heroSlot, barSlot].forEach(s => { if (s && !s.querySelector('.email-signup-success')) s.innerHTML = JOINED_HTML; });
-    if (bar) { const b = bar; barTimer = window.setTimeout(() => { b.remove(); if (bar === b) bar = null; }, 2000); }
+    if (bar) { const b = bar; barTimer = window.setTimeout(() => dropBar(b), 2000); }
   };
   if (joined) heroSlot.innerHTML = JOINED_HTML; else renderEmailSignup(heroSlot, 'launch-' + p.id, onJoined);
 
@@ -133,13 +135,14 @@ function renderLaunch(parent: HTMLElement, p: Project, shots: { src: string; cap
   if (!joined && !barDismissed) {
     bar = document.createElement('div');
     bar.className = 'pv-bar'; bar.hidden = true;
-    bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Launch list');
-    bar.innerHTML = '<span class="pv-bar-label">Tell me when it launches</span><div class="pv-bar-form"></div><button type="button" class="pv-bar-x" aria-label="Dismiss"><span aria-hidden="true">×</span></button>';
+    bar.setAttribute('role', 'region'); bar.setAttribute('aria-labelledby', 'pv-bar-label-' + p.id);
+    bar.innerHTML = '<span class="pv-bar-label" id="pv-bar-label-' + p.id + '">Tell me when it launches</span><div class="pv-bar-form"></div><button type="button" class="pv-bar-x" aria-label="Dismiss"><span aria-hidden="true">×</span></button>';
     page.appendChild(bar);
     barSlot = bar.querySelector<HTMLElement>('.pv-bar-form')!;
     renderEmailSignup(barSlot, 'launch-' + p.id, onJoined);
+    barSlot.querySelector('.email-signup')?.removeAttribute('id'); // the hero form already carries this id
     const b = bar;
-    bar.querySelector('.pv-bar-x')!.addEventListener('click', () => { store.set('session', 'pv-bar-dismissed', '1'); b.remove(); if (bar === b) bar = null; });
+    bar.querySelector('.pv-bar-x')!.addEventListener('click', () => { store.set('session', 'pv-bar-dismissed', '1'); dropBar(b); });
     const heroIO = new IntersectionObserver(es => { heroIn = es[es.length - 1].isIntersecting; refreshBar(); });
     heroIO.observe(page.querySelector('.pv-notify')!); observers.push(heroIO);
     // The router renders the footer right after this page, so look it up once that has run.

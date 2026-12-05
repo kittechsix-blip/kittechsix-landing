@@ -194,7 +194,7 @@
 .pv-launch .pv-dot { width: 10px; height: 10px; }
 
 /* copper picture frame, built from the site's own frame tokens (frame.css) */
-.pv-launch .pv-frame { padding: 6px; border-radius: 34px; background: linear-gradient(135deg, var(--mf-spec), var(--mf-hi) 18%, var(--mf-warm) 45%, var(--mf-umber) 75%, var(--mf-deep)); box-shadow: var(--shadow-copper, 0 10px 28px rgba(101,53,23,.28)); }
+.pv-launch .pv-frame { padding: 6px; border-radius: 34px; background: linear-gradient(135deg, var(--mf-spec), var(--mf-hi) 18%, var(--mf-warm) 45%, var(--mf-umber) 75%, var(--mf-deep)); box-shadow: var(--shadow-copper); }
 .pv-launch .pv-frame img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 28px; background: var(--paper); }
 
 /* the site's own form, moved into the hero */
