@@ -161,6 +161,7 @@ function pick(id: string, keepFocus: boolean): void {
   if (!host) return;
   host.innerHTML = '';
   renderEmailSignup(host, 'launch-' + app.id);
+  host.querySelector('.email-signup')?.removeAttribute('id'); // the preview page's own form already carries this id
   const input = host.querySelector<HTMLInputElement>('.email-signup-input');
   if (input) {
     if (carry) input.value = carry;
