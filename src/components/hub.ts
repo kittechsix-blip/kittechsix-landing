@@ -24,10 +24,16 @@ function section(parent: HTMLElement, content: string, extra = ''): HTMLElement 
 function header(kicker: string, title: string, desc: string, cls = ''): string {
   return `<header class="hub-page-head${cls ? ' ' + cls : ''}"><p class="hub-kicker">${kicker}</p><h1>${title}</h1><p class="hub-intro">${desc}</p></header>`;
 }
+const CHOOSE_APPS = [['mymedkitt', 'myMedKitt'], ['myvertigoapp', 'my-vertigo-app']] as const;
+function choosePanel(id: string): string {
+  const shot = PREVIEWS[id]?.[0], name = CHOOSE_APPS.find(a => a[0] === id)?.[1];
+  return shot && name ? `<figure><img src="${esc(shot.src)}" alt="${esc(shot.caption)}" width="390" height="844" decoding="async"><figcaption>${esc(shot.caption)}</figcaption></figure><a class="hub-choose-link" href="#/projects/${esc(id)}">Preview ${esc(name)}</a>` : '';
+}
 export function renderHub(parent: HTMLElement): void {
   document.title = 'Kittech-Six — Andy Kitlowski’s building collection';
   const el = section(parent, `
     <div class="hub-edition"><span>Andy Kitlowski, MD · Austin, Texas</span><span>A working collection / September 2026</span></div>
+    <section class="hub-choose" aria-labelledby="hub-choose-title"><h2 id="hub-choose-title">Choose an app by its screens</h2><div class="hub-choose-choices" role="group" aria-label="Apps">${CHOOSE_APPS.map(([id, name], i) => `<button type="button" data-choose="${esc(id)}" aria-pressed="${i === 0}">${esc(name)}</button>`).join('')}</div><div class="hub-choose-panel" aria-live="polite">${choosePanel(CHOOSE_APPS[0][0])}</div></section>
     <header class="hub-cover"><div><p class="hub-kicker">Medicine. Teaching. Making things.</p><h1>Clinical tools and teaching materials</h1><p class="hub-intro">I build clinical apps and teach emergency medicine. You can browse the apps, lectures and workflows here.</p><a class="hub-primary" href="#/projects">Explore the collection <span aria-hidden="true">↗</span></a></div><aside class="hub-author"><img src="assets/andy-kitlowski-profile-20260909.jpg" alt="Andy Kitlowski, emergency physician and builder" width="320" height="380"><div><span class="hub-kicker">The person behind the projects</span><p>From the bedside<br>to the build.</p><a href="#/about">Meet Andy →</a></div></aside></header>
     <div class="hub-start"><a href="#/projects/category/Clinical%20tools"><span>01 / Find something useful</span><strong>Clinical tools for the bedside</strong><span aria-hidden="true">↗</span></a><a href="#/learn"><span>02 / Learn something</span><strong>Lectures & guided learning</strong><span aria-hidden="true">↗</span></a></div>
     <div class="hub-section-label"><h2>A few places to start</h2><a href="#/projects">All ${PROJECTS.length} projects →</a></div><div class="hub-grid">${['mymedkitt','myvertigoapp','acidbase','mystroke-kitt','electrokitt','echokitt'].map(id => card(PROJECTS.find(p => p.id === id)!)).join('')}</div>
@@ -35,6 +41,8 @@ export function renderHub(parent: HTMLElement): void {
     <div class="hub-section-label"><h2>Find your next useful thing</h2><span>${PROJECTS.length} projects</span></div><form class="hub-home-search"><label for="home-search">Search the collection</label><div><input id="home-search" name="q" type="search" placeholder="Try lectures, ultrasound, or a clinical topic"><button class="hub-primary" type="submit">Search →</button></div></form>
   `, 'hub-home');
   el.querySelector('form')!.addEventListener('submit', e => { e.preventDefault(); const q = el.querySelector<HTMLInputElement>('input')!.value.trim(); location.hash = '/projects/search/' + encodeURIComponent(q || 'all'); });
+  const choose = el.querySelectorAll<HTMLButtonElement>('[data-choose]');
+  choose.forEach(b => b.addEventListener('click', () => { choose.forEach(o => o.setAttribute('aria-pressed', String(o === b))); el.querySelector('.hub-choose-panel')!.innerHTML = choosePanel(b.dataset.choose!); }));
 }
 function compareBox(): string {
   const items = ([['mymedkitt', 'myMedKitt'], ['myvertigoapp', 'my-vertigo-app']] as const).map(([id, name]) =>
