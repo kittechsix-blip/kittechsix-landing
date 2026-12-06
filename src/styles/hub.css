@@ -168,7 +168,7 @@
 .pv-shot { flex: 0 0 240px; margin: 0; scroll-snap-align: start; }
 .pv-shot img { display: block; width: 100%; height: auto; aspect-ratio: 390 / 844; object-fit: cover; border-radius: 28px; border: 6px solid var(--ink); background: var(--paper); box-shadow: var(--shadow-lift); }
 .pv-shot figcaption { margin-top: 12px; font: 400 .9rem/1.45 var(--font-text); color: var(--ink-2); }
-.pv-notify { margin-top: 22px; padding: 22px; border: 1px solid var(--border-soft); border-radius: var(--radius-lg); background: var(--paper); }
+.pv-notify:not(.frame-box) { margin-top: 22px; padding: 22px; border: 1px solid var(--border-soft); border-radius: var(--radius-lg); background: var(--paper); }
 .pv-notify h3 { font-size: 1.25rem; }
 .pv-notify p { margin-top: 6px; color: var(--ink-3); font-size: .95rem; }
 .pv-notify .email-signup { margin-top: 14px; }
@@ -198,7 +198,7 @@
 .pv-launch .pv-frame img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 28px; background: var(--paper); }
 
 /* the site's own form, moved into the hero */
-.pv-launch .pv-notify { margin-top: 2px; padding: 12px 14px 14px; border-color: var(--copper-300); background: var(--copper-50); }
+.pv-launch .pv-notify { margin-top: 2px; padding: 12px 14px 14px; }
 .pv-launch .pv-notify h3 { font-size: 1.15rem; }
 .pv-launch .pv-notify p { margin-top: 0; font-size: .85rem; line-height: 1.35; }
 .pv-launch .pv-notify .email-signup { margin-top: 8px; }
@@ -413,5 +413,5 @@ body:has(.pv-launch) { background: var(--mat); }
   .hub.pv-launch .pv-notify { padding: 16px 14px 18px; }
   .hub.pv-launch .hub-project-body > div { padding: 22px 18px; }
   .hub.pv-launch .pv-explore .hub-card { padding: 22px 18px 20px; }
-  .hub.pv-launch .email-signup .cta-primary { flex: 1 1 100%; }
+  .hub.pv-launch .pv-notify .email-signup .cta-primary { flex: 1 1 100%; }
 }
