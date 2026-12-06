@@ -1,3 +1,5 @@
+import { contactSheet } from './contact-sheet.js';
+import { consultPreviewSearch } from './consult-preview-search.js';
 import { PROJECTS, CATEGORIES, FEATURED_CLINICAL_TOOL_IDS, FEATURED_LEARNING_IDS, isOpenableProject, isPreview, orderFeaturedProjects, type Project } from '../data/studio-catalog.js';
 import { RELEASE_BANNER, RELEASE_SUB, previewHref } from '../data/release.js';
 import { PREVIEWS } from '../data/previews.js';
@@ -34,6 +36,7 @@ export function renderHub(parent: HTMLElement): void {
     <div class="hub-process-tease"><span class="hub-kicker">The work behind the work</span><h2>A problem. A prototype.<br>A better way to do it.</h2><div><p>The apps are only part of the story. The reusable skills, teaching systems, and automation that produce them belong here too.</p><a class="hub-link" href="#/how-i-build">See how I build →</a></div></div>
     <div class="hub-section-label"><h2>Find your next useful thing</h2><span>${PROJECTS.length} projects</span></div><form class="hub-home-search"><label for="home-search">Search the collection</label><div><input id="home-search" name="q" type="search" placeholder="Try lectures, ultrasound, or a clinical topic"><button class="hub-primary" type="submit">Search →</button></div></form>
   `, 'hub-home');
+  el.querySelector('.hub-cover')!.after(contactSheet());
   el.querySelector('form')!.addEventListener('submit', e => { e.preventDefault(); const q = el.querySelector<HTMLInputElement>('input')!.value.trim(); location.hash = '/projects/search/' + encodeURIComponent(q || 'all'); });
 }
 export function renderDirectory(parent: HTMLElement, category = 'All projects', initial = ''): void {
@@ -88,6 +91,7 @@ function renderLaunch(parent: HTMLElement, p: Project, shots: { src: string; cap
 
   // Remove the bar without dropping keyboard focus to <body>.
   const dropBar = (b: HTMLElement): void => { if (b.contains(document.activeElement)) track.focus({ preventScroll: true }); b.remove(); if (bar === b) bar = null; };
+  if (p.id === 'mymedkitt') page.querySelector('.pv-hero')!.after(consultPreviewSearch());
   const heroSlot = page.querySelector<HTMLElement>('[data-pv-signup]')!;
   let barSlot: HTMLElement | null = null;
   const onJoined = (): void => {

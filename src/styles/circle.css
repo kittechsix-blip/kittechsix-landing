@@ -1,0 +1,6 @@
+
+[data-request-preview] { display:grid; gap:.75rem; max-width:38rem; }
+[data-request-preview] textarea { min-height:6rem; width:100%; font:inherit; }
+[data-request-preview] button, .circle-ballot button { min-height:44px; width:fit-content; font:inherit; }
+.circle-ballot { display:grid; gap:.5rem; margin-block:1rem; }
+[data-request-preview] output, .circle-ballot output { overflow-wrap:anywhere; }

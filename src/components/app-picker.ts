@@ -1,3 +1,4 @@
+import { mountConsultPhone } from './consult-phone.js';
 // App picker — one playable instrument per flagship app on the home page.
 // Pick a screen, see the real screenshot and its real caption. After two different
 // screens are tapped, the launch-list signup slides in. Styles: styles/home.css (kx-pick-).
@@ -57,6 +58,11 @@ export function pickerMarkup(cfg: PickerCfg): string {
 }
 
 function mountOne(app: HTMLElement): void {
+  if (app.dataset.pickApp === 'mymedkitt') {
+    mountConsultPhone(app);
+    renderEmailSignup(app.querySelector<HTMLElement>('[data-pick-signup]')!, app.dataset.signup ?? 'landing');
+    return;
+  }
   const shots = PREVIEWS[app.dataset.previewKey ?? ''] ?? [];
   const demoSrc = app.dataset.demoSrc ?? '';
   const demoCaption = app.dataset.demoCaption ?? '';

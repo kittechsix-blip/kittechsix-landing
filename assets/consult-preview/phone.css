@@ -1,0 +1,3 @@
+/* Written for the kittech-six.org preview. Not app code. */
+html, body, #main-content { overscroll-behavior: contain; }
+html, body { margin: 0; }

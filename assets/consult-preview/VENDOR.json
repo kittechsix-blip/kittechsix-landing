@@ -1,0 +1,436 @@
+{
+ "pinnedCommit": "eff0fc3d4e17116446f39766d36bd3ef8e23f2b3",
+ "sourceRepo": "myMedKitt (local clone, read only through git show/archive)",
+ "kinds": {
+  "verbatim": "byte for byte from docs/<source>",
+  "stub": "written for the preview, no behaviour",
+  "host": "written for the preview (index.html, host.js, allow-list.js, phone.css)"
+ },
+ "totalBytes": 1242759,
+ "fileCount": 63,
+ "images": [
+  {
+   "path": "assets/medkitt-header-logo.png",
+   "licence": "none stated in the app (the myMedKitt logo, owner artwork; not a clinical image)",
+   "credit": "none stated in the app"
+  }
+ ],
+ "imagesNote": "The vendored consults (svt, chest-pain-hub, gallbladder) contain no images. CSS icons are inline SVG data URIs inside style.css.",
+ "files": [
+  {
+   "path": "allow-list.js",
+   "sha256": "96f72fbca49659a05095aecc8bccca1f900e508b7f320f15dbc1f724fa9ddd5a",
+   "kind": "host",
+   "bytes": 1285
+  },
+  {
+   "path": "assets/medkitt-header-logo.png",
+   "sha256": "181e8684e3bebc74dd0129424b78fe885e86887440e67adb950e5354e4da94c0",
+   "kind": "verbatim",
+   "source": "docs/assets/medkitt-header-logo.png",
+   "bytes": 14841
+  },
+  {
+   "path": "components/answer-lines.js",
+   "sha256": "f7cc1f4a5df9d87bcdda842e64ff662f7ca5ec5122b7180d92ea533a076fa5bd",
+   "kind": "verbatim",
+   "source": "docs/components/answer-lines.js",
+   "bytes": 11623
+  },
+  {
+   "path": "components/button-3d.js",
+   "sha256": "3ae259f19b986ce708a282c67b5c31bf9207d1aabbaca271f0f2ad4d8505e059",
+   "kind": "verbatim",
+   "source": "docs/components/button-3d.js",
+   "bytes": 3993
+  },
+  {
+   "path": "components/card-nav.js",
+   "sha256": "d267fac7075acb2456d8248c68d4560058571123d7202a8e687e83aa7566e477",
+   "kind": "verbatim",
+   "source": "docs/components/card-nav.js",
+   "bytes": 7975
+  },
+  {
+   "path": "components/card-typeset.js",
+   "sha256": "72233f51ce87e76c69ac69128ea981357c25723f1df2c8c8f78de8985fcd77ba",
+   "kind": "verbatim",
+   "source": "docs/components/card-typeset.js",
+   "bytes": 9801
+  },
+  {
+   "path": "components/consult-flow.js",
+   "sha256": "27fc3be1a68053d9ced559d0bab9f3836967015d12b2e0366e4165b633f8beb8",
+   "kind": "verbatim",
+   "source": "docs/components/consult-flow.js",
+   "bytes": 59091
+  },
+  {
+   "path": "components/contextual-toolbar.js",
+   "sha256": "c743f83c7acb166a4ec93417d39de90758970638eac48c101526c618275c6d7c",
+   "kind": "stub",
+   "bytes": 153
+  },
+  {
+   "path": "components/critical-actions.js",
+   "sha256": "93e657d0f681d691451357e0c3887c3c66aa87bbe4604173d4e56343f82e6457",
+   "kind": "stub",
+   "bytes": 112
+  },
+  {
+   "path": "components/cut-scale.js",
+   "sha256": "7aafb9b14bfa60b8363d931d390235716c4ec9a59c6d0f751c8209fdfda139a1",
+   "kind": "verbatim",
+   "source": "docs/components/cut-scale.js",
+   "bytes": 24360
+  },
+  {
+   "path": "components/dashboard.js",
+   "sha256": "08db743d1176204e9adfc1249efdf06aea5be5efdb89334b6f0373e7a78a0c54",
+   "kind": "stub",
+   "bytes": 101
+  },
+  {
+   "path": "components/decision-card.js",
+   "sha256": "8ca24da8f1a8854397e04fa2a61de3e8406b853e2260bb75990a17d76bd193f1",
+   "kind": "verbatim",
+   "source": "docs/components/decision-card.js",
+   "bytes": 35526
+  },
+  {
+   "path": "components/detail-chapters.js",
+   "sha256": "e21d53f1bb49105c7ceb7fab9508aabf0cb56224a5f62a81db717800844889ab",
+   "kind": "verbatim",
+   "source": "docs/components/detail-chapters.js",
+   "bytes": 3183
+  },
+  {
+   "path": "components/drug-store.js",
+   "sha256": "a754461eca260bcf8baf521cbfa0f912e517ca3991e69a4d910594bdf74384ea",
+   "kind": "stub",
+   "bytes": 179
+  },
+  {
+   "path": "components/info-page.js",
+   "sha256": "c76c277cda44c40fce7d41831e1025182493118d8fd756d31367dd09e2faa3d8",
+   "kind": "stub",
+   "bytes": 159
+  },
+  {
+   "path": "components/mse-summary-modal.js",
+   "sha256": "8ee21508e4d918d26ca15d405ec23a489ceef398ac849d6b8bf83768508c008d",
+   "kind": "stub",
+   "bytes": 104
+  },
+  {
+   "path": "components/pathway-outline.js",
+   "sha256": "ed46ecab2b2309aa3c6507306023cb65d7d8567e6e2962649c2b15473c83d80b",
+   "kind": "stub",
+   "bytes": 270
+  },
+  {
+   "path": "components/pipe-tables.js",
+   "sha256": "5e5861d921c7f76a41f860f0ff74b0ec49ae6a812bbb2d2637d17e93c139ea42",
+   "kind": "verbatim",
+   "source": "docs/components/pipe-tables.js",
+   "bytes": 9387
+  },
+  {
+   "path": "components/rapid-card.js",
+   "sha256": "47cc60c20d5e7bb172ace419231230bf259121ea65edd06ead0c89c5c0f7ae52",
+   "kind": "stub",
+   "bytes": 134
+  },
+  {
+   "path": "components/reference-table.js",
+   "sha256": "652964ad500c50ed5269c93ce7faeff9e3f119a97a13250e12d48460333cd9e3",
+   "kind": "verbatim",
+   "source": "docs/components/reference-table.js",
+   "bytes": 15537
+  },
+  {
+   "path": "components/search-kind.js",
+   "sha256": "71f775cdfcbd6635f978fb8a478d71aa2f006bf849019412afb302a5edbcabb6",
+   "kind": "verbatim",
+   "source": "docs/components/search-kind.js",
+   "bytes": 1417
+  },
+  {
+   "path": "components/search-landing-ui.js",
+   "sha256": "ccb5d983f59c39081420ce824f3dc39593efbb6d86a572e5bd7146378a0f8b17",
+   "kind": "stub",
+   "bytes": 100
+  },
+  {
+   "path": "components/step-rail.js",
+   "sha256": "16f088241b22278bcccc5cda2811f06751564b2c8449ae84bc453e223951c1ec",
+   "kind": "verbatim",
+   "source": "docs/components/step-rail.js",
+   "bytes": 2840
+  },
+  {
+   "path": "components/text-renderer.js",
+   "sha256": "74bddc77f5f8b96c7b907748ee77e812ccff8daf22ccee2e66b40c37d5733e06",
+   "kind": "verbatim",
+   "source": "docs/components/text-renderer.js",
+   "bytes": 19441
+  },
+  {
+   "path": "components/toast.js",
+   "sha256": "06440101c71f322630bc16f68250961604a56ce07d4eb1cd9bd7c9db3cd99f1b",
+   "kind": "stub",
+   "bytes": 94
+  },
+  {
+   "path": "components/tool-icons.js",
+   "sha256": "aa798feb2fb8e73bd756a932ece897c15df698b921d5f4a21aadb193c924abba",
+   "kind": "verbatim",
+   "source": "docs/components/tool-icons.js",
+   "bytes": 16073
+  },
+  {
+   "path": "data/categories.js",
+   "sha256": "77ca55bb40857543334fbca2270a2d9978828fb06007ad31c04affd5f7e52dbd",
+   "kind": "verbatim",
+   "source": "docs/data/categories.js",
+   "bytes": 201781
+  },
+  {
+   "path": "data/dose-calc-optout.js",
+   "sha256": "04225425ceea0a120d7281953ed2b427c09ba58891a49ef40e55419f7b424b82",
+   "kind": "verbatim",
+   "source": "docs/data/dose-calc-optout.js",
+   "bytes": 750
+  },
+  {
+   "path": "data/drug-store.js",
+   "sha256": "deacc89224c39551816ac5bd0050d8094499d3be4c5da60ecd4f818f100f743f",
+   "kind": "stub",
+   "bytes": 115
+  },
+  {
+   "path": "data/feature-flags.js",
+   "sha256": "8ec3232fcd1be04034c8e3a003e282cb977b6ee8660faee9fcc213c515044536",
+   "kind": "verbatim",
+   "source": "docs/data/feature-flags.js",
+   "bytes": 1851
+  },
+  {
+   "path": "data/trees/chest-pain-hub.js",
+   "sha256": "9126a1234e1a3cea6a06a39cfb021a34360c738a34a94f2ecc60abf745afacd1",
+   "kind": "verbatim",
+   "source": "docs/data/trees/chest-pain-hub.js",
+   "bytes": 33141
+  },
+  {
+   "path": "data/trees/gallbladder.js",
+   "sha256": "6a50c29207adfd273fab3d5608aaf5aae1c8d5e3a9572a98fc93c3c826c12e55",
+   "kind": "verbatim",
+   "source": "docs/data/trees/gallbladder.js",
+   "bytes": 38579
+  },
+  {
+   "path": "data/trees/svt.js",
+   "sha256": "2185c6d39a2096dd0b8beefbd40744d23d301c388a6529b349b03348c220983d",
+   "kind": "verbatim",
+   "source": "docs/data/trees/svt.js",
+   "bytes": 26639
+  },
+  {
+   "path": "fonts/EBGaramond-400.woff2",
+   "sha256": "68fd4b247dde89984ee835d99953d235e4927be2b1b732ad81173b519869cee8",
+   "kind": "verbatim",
+   "source": "docs/fonts/EBGaramond-400.woff2",
+   "bytes": 44172
+  },
+  {
+   "path": "fonts/EBGaramond-400i.woff2",
+   "sha256": "078bb1c082255b93ded45a05e4009221edb4727f64a77d4f19c9d4715d02e297",
+   "kind": "verbatim",
+   "source": "docs/fonts/EBGaramond-400i.woff2",
+   "bytes": 25412
+  },
+  {
+   "path": "fonts/HankenGrotesk.woff2",
+   "sha256": "1f21c6eaa0000f3329cfcfac966b43d5bebf5aa610303e33294ac31bc6f4bb59",
+   "kind": "verbatim",
+   "source": "docs/fonts/HankenGrotesk.woff2",
+   "bytes": 34664
+  },
+  {
+   "path": "fonts/IBMPlexMono-400.woff2",
+   "sha256": "c36f509c0a8f9f85f29cb44bc8701d8a9e0b14c499e77a884f789ead7093a7ac",
+   "kind": "verbatim",
+   "source": "docs/fonts/IBMPlexMono-400.woff2",
+   "bytes": 10052
+  },
+  {
+   "path": "fonts/IBMPlexMono-500.woff2",
+   "sha256": "a76f53ca6612e7b3828eec2311098675b7f9849ae4169a8bcef6302aec02a6c0",
+   "kind": "verbatim",
+   "source": "docs/fonts/IBMPlexMono-500.woff2",
+   "bytes": 10060
+  },
+  {
+   "path": "fonts/PlayfairDisplay.woff2",
+   "sha256": "5d91eb5d522a03081946c44c8ca17c902230dfed5f0f9b5014262135d47b15b2",
+   "kind": "verbatim",
+   "source": "docs/fonts/PlayfairDisplay.woff2",
+   "bytes": 38460
+  },
+  {
+   "path": "host.js",
+   "sha256": "7b70343635e1752ad16593f8d482ec0a320b44c55e9882024e22bf7c187f0b32",
+   "kind": "host",
+   "bytes": 5462
+  },
+  {
+   "path": "index.html",
+   "sha256": "ef04fe6119f5bb607cf12a34e36204c24b235f9683b393572e5c652adf73b4f7",
+   "kind": "host",
+   "bytes": 665
+  },
+  {
+   "path": "phone.css",
+   "sha256": "29133efb553b350ddbd14db68cd7b3fe3e1ac79820abbff4a733a1ada0057a5d",
+   "kind": "host",
+   "bytes": 147
+  },
+  {
+   "path": "services/cache-db.js",
+   "sha256": "91f2b6a2886fde6f326cf3914f02e5e8fffd99b3c582edf6e7dc5bc782d4b07f",
+   "kind": "stub",
+   "bytes": 369
+  },
+  {
+   "path": "services/category-service.js",
+   "sha256": "9d66d4d405e3a23de0dd74c12aef7fbfb4cc9b063c342c603399018a55efc690",
+   "kind": "verbatim",
+   "source": "docs/services/category-service.js",
+   "bytes": 8220
+  },
+  {
+   "path": "services/consult-flow-controller.js",
+   "sha256": "3b8074a905c4a067c412c8f29bd6171df37bdccdc8b39a15ff932917302ee2d6",
+   "kind": "verbatim",
+   "source": "docs/services/consult-flow-controller.js",
+   "bytes": 11697
+  },
+  {
+   "path": "services/consult-history.js",
+   "sha256": "bee5d15f97f12111063c480390c7c567706230af9425b19aa67f14b2019b2998",
+   "kind": "stub",
+   "bytes": 375
+  },
+  {
+   "path": "services/consult-usage.js",
+   "sha256": "a5438c631cc01a4669452a6ac49381d23c038b50f8640c9eb1326974db3a9d13",
+   "kind": "stub",
+   "bytes": 102
+  },
+  {
+   "path": "services/forward-steps.js",
+   "sha256": "1b07432423ae521ade245d60a5367b1e3dd53bb194aa306bc98fcc7f0181bbff",
+   "kind": "verbatim",
+   "source": "docs/services/forward-steps.js",
+   "bytes": 3781
+  },
+  {
+   "path": "services/kittmd-analytics.js",
+   "sha256": "b10720f6fc6ad7932884a5f12ddd24fba46f6832f1acfdd57c107d7ff8dd710f",
+   "kind": "stub",
+   "bytes": 168
+  },
+  {
+   "path": "services/open-consults.js",
+   "sha256": "de6b9413ee31b4e82a336434cdd867e75406a523de266d219c60e5b01724ea42",
+   "kind": "verbatim",
+   "source": "docs/services/open-consults.js",
+   "bytes": 13332
+  },
+  {
+   "path": "services/pins.js",
+   "sha256": "43fc7678194666aa4b8431038613f4d5ae6cf14b14ec8bbf967a691b54b3975e",
+   "kind": "stub",
+   "bytes": 124
+  },
+  {
+   "path": "services/rapid-service.js",
+   "sha256": "cac9d7e9047f1993101435e7f70a6aa89a9201f99ba9fb911efbab212a9b3255",
+   "kind": "stub",
+   "bytes": 94
+  },
+  {
+   "path": "services/result-plate.js",
+   "sha256": "e9f889c9dbbc45917b1e5788afeac46b84a3b9608210898c917939abdb76e569",
+   "kind": "verbatim",
+   "source": "docs/services/result-plate.js",
+   "bytes": 953
+  },
+  {
+   "path": "services/router.js",
+   "sha256": "3759e6bfc2448a81810613b39c63e3d835e0764efe43a31da57cf2bfbc5717de",
+   "kind": "stub",
+   "bytes": 129
+  },
+  {
+   "path": "services/search-asked.js",
+   "sha256": "4ff21bfe887bc540bd16539898d88a7031c42537cab666a4503888b77d336735",
+   "kind": "stub",
+   "bytes": 102
+  },
+  {
+   "path": "services/search-landing.js",
+   "sha256": "0cd6baef48571aa4e02dc8970689624236e29d1615ca04cfbd41a1702f507053",
+   "kind": "stub",
+   "bytes": 176
+  },
+  {
+   "path": "services/section-rail.js",
+   "sha256": "8e10998881f2c61922cc111baf5bf639db977dd7fac99e8e29f3c57872592a79",
+   "kind": "verbatim",
+   "source": "docs/services/section-rail.js",
+   "bytes": 1672
+  },
+  {
+   "path": "services/storage.js",
+   "sha256": "123041307a10574e7055235db46ea743a5cad3c91170cc6e6f15daeb900b8f22",
+   "kind": "verbatim",
+   "source": "docs/services/storage.js",
+   "bytes": 888
+  },
+  {
+   "path": "services/supabase.js",
+   "sha256": "f5654d58e838ba20d945a6d0f018e869d26d4f5ad432fe17378eca895fede17d",
+   "kind": "stub",
+   "bytes": 141
+  },
+  {
+   "path": "services/swipe-gesture.js",
+   "sha256": "20acdd171233e3fac3ca8b8a7afbe1d2525c3cf3d65f1380cdbfb5f8e1efd870",
+   "kind": "verbatim",
+   "source": "docs/services/swipe-gesture.js",
+   "bytes": 2453
+  },
+  {
+   "path": "services/tree-engine.js",
+   "sha256": "f8ce2541defba0d6feba2935d7ae1a6455d587bd6bed1bf193f6eec62919de13",
+   "kind": "verbatim",
+   "source": "docs/services/tree-engine.js",
+   "bytes": 12323
+  },
+  {
+   "path": "services/tree-service.js",
+   "sha256": "b03e55996ac320e4e71ba2fda4dd48b2f589177ddcc7e8aa819d0cbc935c07b0",
+   "kind": "stub",
+   "bytes": 118
+  },
+  {
+   "path": "style.css",
+   "sha256": "1e31f6dd8694a55e402f02f2df2742f9c8ca33fa453f9e5e02e1ec69880584d8",
+   "kind": "verbatim",
+   "source": "docs/style.css",
+   "bytes": 475813
+  }
+ ]
+}

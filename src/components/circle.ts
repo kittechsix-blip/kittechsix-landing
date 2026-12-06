@@ -10,10 +10,10 @@ const ROOMS: ReadonlyArray<readonly [string, string, boolean]> = [
   ['Living with Vertigo', 'A separate room for people who live with vertigo, kept apart from the clinician rooms.', true],
 ];
 const STAGES: ReadonlyArray<readonly [string, string]> = [
-  ['Open', 'Posted in Ideas. Members can discuss it.'],
-  ['Planned', 'Accepted. It has a place in the queue.'],
-  ['Building', 'Work has started.'],
-  ['Shipped', 'Released. It moves to the Shipped shelf.'],
+  ['Open', 'The request is ready for discussion.'],
+  ['Planned', 'The request has a place in the queue.'],
+  ['Building', 'Work on the calculator has started.'],
+  ['Shipped', 'The calculator is available in the app.'],
 ];
 const RULES: readonly string[] = [
   'No patient-identifying information, ever.',
@@ -40,13 +40,24 @@ export function renderCircle(parent: HTMLElement): void {
       <p class="circle-tags"><span>Every thread is tagged with one of two apps:</span><span class="circle-tag">myMedKitt</span><span class="circle-tag">my-vertigo-app</span></p>
     </section>
 
+    <section class="circle-band" aria-labelledby="circle-request-h">
+      <h2 id="circle-request-h">Request clinical content</h2>
+      <p>Examples from myMedKitt include Eclampsia, Burns Management and Tracheostomy Emergencies.</p>
+      <form data-request-preview><label for="circle-request-topic">Content request</label>
+        <textarea id="circle-request-topic" maxlength="300" required aria-describedby="circle-request-hint"></textarea>
+        <p id="circle-request-hint">Use a topic or tool name. Leave out patient details. Your sample request stays on this page.</p>
+        <button type="submit">Preview request</button><output aria-live="polite"></output>
+      </form>
+    </section>
     <section class="circle-band" aria-labelledby="circle-life-h">
-      <h2 id="circle-life-h">An idea's life</h2>
+      <h2 id="circle-life-h">Follow a content request</h2>
       <p class="circle-sub">Tap a stop, or drag along the track, to follow one idea from first post to shipped.</p>
       <div class="circle-life" data-stage="0">
         <article class="circle-card">
-          <div class="circle-card-top"><span class="circle-chip">Sample</span></div>
-          <h3>Sample idea: a darker night mode</h3>
+          <div class="circle-card-top"><span class="circle-chip">Sample request</span></div>
+          <h3>Ventilator settings calculator</h3>
+          <div class="circle-ballot"><button type="button" data-request-vote aria-pressed="false">Vote for this request</button>
+            <small>Votes in this preview stay on this page.</small><output aria-live="polite"></output></div>
           <div class="circle-meter" aria-hidden="true"><i></i></div>
           <p class="circle-chiprow" aria-live="polite"><span class="circle-chip circle-chip-stage" data-circle-chip>${STAGES[0][0]}</span><span data-circle-note>${STAGES[0][1]}</span></p>
         </article>
@@ -78,6 +89,21 @@ export function renderCircle(parent: HTMLElement): void {
     </section>
   `;
   parent.appendChild(el);
+
+  const form = el.querySelector<HTMLFormElement>('[data-request-preview]')!;
+  form.onsubmit = event => {
+    event.preventDefault();
+    const field = form.querySelector('textarea')!;
+    form.querySelector('output')!.textContent = field.value.trim() ? 'Sample request: ' + field.value.trim() : '';
+    if (!field.value.trim()) field.focus();
+  };
+  const vote = el.querySelector<HTMLButtonElement>('[data-request-vote]')!;
+  vote.onclick = () => {
+    const voted = vote.getAttribute('aria-pressed') !== 'true';
+    vote.setAttribute('aria-pressed', String(voted));
+    vote.textContent = voted ? 'Undo vote' : 'Vote for this request';
+    vote.parentElement!.querySelector('output')!.textContent = voted ? 'Your sample vote is counted.' : 'Your sample vote was removed.';
+  };
 
   const invite = el.querySelector<HTMLElement>('#circle-invite')!;
   const slot = el.querySelector<HTMLElement>('[data-circle-slot]')!;
