@@ -6,8 +6,8 @@
   "stub": "written for the preview, no behaviour",
   "host": "written for the preview (index.html, host.js, allow-list.js, phone.css)"
  },
- "totalBytes": 1242759,
- "fileCount": 63,
+ "totalBytes": 1170424,
+ "fileCount": 61,
  "images": [
   {
    "path": "assets/medkitt-header-logo.png",
@@ -19,9 +19,10 @@
  "files": [
   {
    "path": "allow-list.js",
-   "sha256": "96f72fbca49659a05095aecc8bccca1f900e508b7f320f15dbc1f724fa9ddd5a",
+   "sha256": "a448d5a032d269643c758fda9379d1d13bcf27a7c3ad774290fda4f7d647188c",
    "kind": "host",
-   "bytes": 1285
+   "bytes": 670,
+   "note": "Single-consult allowlist for the site preview."
   },
   {
    "path": "assets/medkitt-header-logo.png",
@@ -214,20 +215,6 @@
    "kind": "verbatim",
    "source": "docs/data/feature-flags.js",
    "bytes": 1851
-  },
-  {
-   "path": "data/trees/chest-pain-hub.js",
-   "sha256": "9126a1234e1a3cea6a06a39cfb021a34360c738a34a94f2ecc60abf745afacd1",
-   "kind": "verbatim",
-   "source": "docs/data/trees/chest-pain-hub.js",
-   "bytes": 33141
-  },
-  {
-   "path": "data/trees/gallbladder.js",
-   "sha256": "6a50c29207adfd273fab3d5608aaf5aae1c8d5e3a9572a98fc93c3c826c12e55",
-   "kind": "verbatim",
-   "source": "docs/data/trees/gallbladder.js",
-   "bytes": 38579
   },
   {
    "path": "data/trees/svt.js",
