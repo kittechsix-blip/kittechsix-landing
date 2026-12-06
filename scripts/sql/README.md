@@ -21,13 +21,18 @@ review," and the board reads only what the public SELECT policy returns.
 After it runs, approve suggestions in **Dashboard → Table Editor → landing_suggestions →
 approved**. Pre-existing rows are grandfathered as approved.
 
-## Circle owner notifications (prepared, NOT activated)
+## Circle owner notifications (activated December 6, 2026)
 
 Both Circle forms POST `/api/circle-request`. Enrollment atomically preserves any
 existing mailing-list membership and creates one private Circle notification per
 normalized email. No historical subscriber reads or backfill occur.
 
-### Activation
+Production release `042ca4f` is live. The migration and capability digest were
+applied, server secrets provisioned, and a synthetic Circle-page request reached
+the owner inbox. Repeating the same request on the home form produced success
+without a second email. No historical requests were read or backfilled.
+
+### Installation reference
 
 1. Run `node scripts/sql/test-circle-notifications.mjs` and execute the generated
    SQL in the signed-in SQL editor. This uses isolated synthetic tables and rolls
