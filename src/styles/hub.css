@@ -359,7 +359,6 @@
 .circle-chip-soon, .circle-chip-stage { background: var(--copper-50); border-color: var(--copper-100); color: var(--copper-900); }
 .circle-doors { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 20px; }
 .circle-door { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-width: 0; padding: 22px 20px; background: var(--paper-warm); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); box-shadow: inset 0 0 0 4px var(--paper-warm), inset 0 0 0 5px var(--hairline); overflow-wrap: anywhere; }
-.circle-door-pt { border-style: dashed; border-color: var(--accent); }
 .circle-door h3 { font-size: 1.3rem; }
 .circle-door p { color: var(--ink-2); font-size: .95rem; }
 .circle-num { font: 400 .75rem/1.5 var(--font-mono); letter-spacing: .09em; color: var(--accent-press); }

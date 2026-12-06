@@ -2,12 +2,12 @@
 
 import { renderEmailSignup } from './email-signup.js';
 
-const ROOMS: ReadonlyArray<readonly [string, string, boolean]> = [
-  ['Cases and Medicine', 'Talk through cases and the medicine behind them, colleague to colleague.', false],
-  ['Using the Apps', 'How you use the apps at work, and where they get in your way.', false],
-  ['Ideas', 'What the apps should do next. Every idea shows where it stands.', false],
-  ['Content Requests', 'Ask for a consult, a calculator or a topic to be added.', false],
-  ['Living with Vertigo', 'A separate room for people who live with vertigo, kept apart from the clinician rooms.', true],
+const ROOMS: ReadonlyArray<readonly [string, string]> = [
+  ['Cases and Medicine', 'Talk through cases and the medicine behind them, colleague to colleague.'],
+  ['Using the Apps', 'How you use the apps at work, and where they get in your way.'],
+  ['Ideas', 'What the apps should do next. Every idea shows where it stands.'],
+  ['Content Requests', 'Ask for a consult, a calculator or a topic to be added.'],
+  ['Vertigo content', 'Discuss vertigo assessment, bedside examination, and clinical teaching resources for emergency physicians.'],
 ];
 const STAGES: ReadonlyArray<readonly [string, string]> = [
   ['Open', 'The request is ready for discussion.'],
@@ -28,7 +28,7 @@ export function renderCircle(parent: HTMLElement): void {
   el.className = 'hub circle';
   el.setAttribute('data-circle', '');
   el.innerHTML = `
-    <header class="hub-page-head"><p class="hub-kicker">The Circle</p><h1>A place to talk shop. Opening soon.</h1><p class="hub-intro">The Circle is a forum for people who use myMedKitt and my-vertigo-app. Talk about cases and medicine, how you use the apps, ideas, and the content you want added.</p></header>
+    <header class="hub-page-head"><p class="hub-kicker">The Circle</p><h1>A place to talk shop. Opening soon.</h1><p class="hub-intro">The Circle is a forum for clinicians who use myMedKitt and my-vertigo-app. Talk about cases and medicine, how you use the apps, ideas, and the content you want added.</p></header>
     <p class="circle-stage"><span class="circle-chip circle-chip-soon">Not open yet</span><span>Opening in stages: first me, then invited people, then everyone.</span></p>
     <section class="circle-finder" aria-labelledby="circle-finder-h">
       <h2 id="circle-finder-h">Choose a Circle room</h2>
@@ -46,7 +46,7 @@ export function renderCircle(parent: HTMLElement): void {
     <section class="circle-band" aria-labelledby="circle-rooms-h">
       <h2 id="circle-rooms-h">Five rooms</h2>
       <ul class="circle-doors">
-        ${ROOMS.map(([n, l, p], i) => `<li class="circle-door${p ? ' circle-door-pt' : ''}"><span class="circle-num" aria-hidden="true">0${i + 1}</span><h3>${n}</h3><p>${l}</p>${p ? '<span class="circle-chip">For patients</span>' : ''}</li>`).join('')}
+        ${ROOMS.map(([n, l], i) => `<li class="circle-door"><span class="circle-num" aria-hidden="true">0${i + 1}</span><h3>${n}</h3><p>${l}</p></li>`).join('')}
       </ul>
       <p class="circle-tags"><span>Every thread is tagged with one of two apps:</span><span class="circle-tag">myMedKitt</span><span class="circle-tag">my-vertigo-app</span></p>
     </section>

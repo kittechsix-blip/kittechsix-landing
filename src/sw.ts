@@ -2,7 +2,7 @@
 
 // Bump this whenever the shell or navigation changes so returning visitors
 // receive the current site instead of a stale service-worker cache.
-const CACHE_NAME = 'kittechsix-v83-reviewed-batches';
+const CACHE_NAME = 'kittechsix-v84-vertigo-content';
 
 const ASSETS_TO_CACHE = [
   '/',
