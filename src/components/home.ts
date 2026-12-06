@@ -134,7 +134,7 @@ export function renderHome(parent: HTMLElement): void {
   <section class="kx-band" id="kx-tools" aria-labelledby="kx-tools-h">
     <div class="kx-head umber-plate">
       <span class="kx-kick">BUILT ON SHIFT</span>
-      <h2 id="kx-tools-h">Two tools, built for the bedside.</h2>
+      <h2 id="kx-tools-h">My clinical apps</h2>
       <p>Designed by a practicing emergency physician, for the moments when the answer has to be fast and right.</p>
     </div>
     <div class="kx-pick">${PICKERS.map(pickerMarkup).join('')}</div>
@@ -144,7 +144,7 @@ export function renderHome(parent: HTMLElement): void {
   <section class="kx-band kx-lab" id="kx-lab" aria-labelledby="kx-lab-h">
     <div class="kx-head">
       <span class="kx-kick">MORE FROM THE LAB</span>
-      <h2 id="kx-lab-h">Every tool and lecture, one tap away.</h2>
+      <h2 id="kx-lab-h">Tools and lectures</h2>
       <p>The featured clinical tools and lectures I teach from, in the order I want them seen. Everything else is explained in Browse every project.</p>
     </div>
     <div class="kx-shelves">
@@ -157,7 +157,7 @@ export function renderHome(parent: HTMLElement): void {
   <section class="kx-band kx-room" id="kx-build" aria-labelledby="kx-build-h">
     <div class="kx-head">
       <span class="kx-kick">EDUCATOR CIRCLE</span>
-      <h2 id="kx-build-h">Stay in the loop.</h2>
+      <h2 id="kx-build-h">Educator Circle</h2>
       <p>Almost every tool here started as a question from a colleague on shift. Join the circle to hear when something ships.</p>
     </div>
     <div class="kx-circle frame-box">

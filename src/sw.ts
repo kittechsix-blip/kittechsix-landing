@@ -2,7 +2,7 @@
 
 // Bump this whenever the shell or navigation changes so returning visitors
 // receive the current site instead of a stale service-worker cache.
-const CACHE_NAME = 'kittechsix-v74-warm-paper';
+const CACHE_NAME = 'kittechsix-v75-own-words';
 
 const ASSETS_TO_CACHE = [
   '/',
