@@ -20,3 +20,57 @@ review," and the board reads only what the public SELECT policy returns.
 
 After it runs, approve suggestions in **Dashboard → Table Editor → landing_suggestions →
 approved**. Pre-existing rows are grandfathered as approved.
+
+## Circle owner notifications (prepared, NOT activated)
+
+Both Circle forms POST `/api/circle-request`. Enrollment atomically preserves any
+existing mailing-list membership and creates one private Circle notification per
+normalized email. No historical subscriber reads or backfill occur.
+
+### Activation
+
+1. Run `node scripts/sql/test-circle-notifications.mjs` and execute the generated
+   SQL in the signed-in SQL editor. This uses isolated synthetic tables and rolls
+   back the entire transaction, including its test role. It checks state transitions,
+   restricted permissions and rate limits, not actual concurrent sessions.
+2. Apply the reviewed `2026-12-06-circle-notifications.sql` once. Its dedicated
+   NOLOGIN/NOBYPASSRLS role can insert only Circle memberships, never read the
+   subscriber table. The private queue is protected from public table access.
+3. Generate a random 256-bit `CIRCLE_QUEUE_SECRET`. Store only its SHA-256 digest
+   in `circle_private.config`; save the raw secret only in Vercel Production Secret
+   environment settings. Also configure a random `CRON_SECRET` and the site's
+   public `SUPABASE_ANON_KEY`. Never use the shared service-role or JWT signing key.
+4. Cloudflare Email Sending domain `kittech-six.org` and destination are verified.
+   The email-only API token is already saved as `CLOUDFLARE_EMAIL_API_TOKEN` in
+   Vercel production. Sender is `circle@kittech-six.org`.
+5. Deploy and verify synthetic submissions through both forms and actual owner
+   delivery before declaring activation complete. No historical backfill is authorized.
+
+### Reliability
+
+Each new request sends immediately when mail credentials are available. If mail
+is unconfigured, persistence still succeeds and the job remains pending.
+Authenticated recovery runs daily at 12:00 UTC, within the Hobby daily-cron limit.
+A crash before dispatch can therefore delay email until the next daily run.
+The worker claims ONE job immediately before each provider request, processes up
+ to 30 within a 30-second claim window, and has a 60-second function limit.
+
+Cloudflare has no documented idempotency guarantee for this endpoint. Never blindly
+retry after a timeout: the provider may have accepted the message. Stale sending
+jobs become `review` after ten minutes. Provider bounces/suppression also require
+manual review. The recovery endpoint reports counts only and returns 503 if any
+pending, sending or review work remains. Inspect Vercel cron execution status and
+Cloudflare delivery receipts; an independent outbound monitoring alert is not yet
+configured. `accepted` is provider acceptance, not proof of inbox delivery.
+
+To resolve a review job, check its provider receipt and the owner's inbox before
+any explicitly approved manual resend. Do not reset uncertain jobs automatically.
+The signup cap is 30 new Circle requests/hour, with an identical 429/Retry-After
+response for all addresses when full. Repeated requests otherwise return the same
+202 response as new ones. Browser Origin checking is not an anti-bot guarantee.
+
+Rotate the queue capability by replacing the Vercel secret and matching digest
+in a coordinated maintenance window. Never log either credential or applicant data.
+
+Tests: `node --test tests/circle-notifications.test.mjs`, `bunx tsc --noEmit`,
+`bun run build`, and the separate rollback-only database fixture.

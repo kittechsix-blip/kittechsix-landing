@@ -54,5 +54,19 @@
         }
       ]
     }
-  ]
+  ],
+  "crons": [
+    {
+      "path": "/api/circle-notifications",
+      "schedule": "0 12 * * *"
+    }
+  ],
+  "functions": {
+    "api/circle-notifications.mjs": {
+      "maxDuration": 60
+    },
+    "api/circle-request.mjs": {
+      "maxDuration": 30
+    }
+  }
 }

@@ -8,7 +8,7 @@ import { PROJECTS, FEATURED_CLINICAL_TOOL_IDS, FEATURED_LEARNING_IDS, type Proje
 import { WORK_APPS } from '../data/app-registry.js';
 import { releaseUrl, previewHref } from '../data/release.js';
 import { SOCIAL_ICONS } from './footer.js';
-import { supabaseInsert } from '../utils/supabase.js';
+import { requestCircle } from '../utils/circle-request.js';
 import { pickerMarkup, mountPickers, type PickerCfg } from './app-picker.js';
 
 // Flagship links go to the on-site preview until each app launches (data/release.ts).
@@ -244,12 +244,12 @@ function mountCircleForm(root: HTMLElement): void {
     const email = String(data.get('email') ?? '').trim();
     const btn = form.querySelector<HTMLButtonElement>('button[type=submit]');
     if (btn) btn.disabled = true;
-    const result = await supabaseInsert('landing_emails', { email, source: 'educator-circle' });
+    const result = await requestCircle(email);
     if (btn) btn.disabled = false;
-    // A duplicate address means they're already in, which is success from their side.
-    if (!result.error || result.status === 409) {
+    // The server returns the same saved response for first and repeat requests.
+    if (!result.error) {
       form.reset();
-      setStatus(form, 'You’re in the circle. I’ll write when something ships.', true);
+      setStatus(form, 'Your Circle request is saved. I’ll be in touch.', true);
     } else {
       setStatus(form, 'That didn’t go through. Please check the address and try again.', false);
     }

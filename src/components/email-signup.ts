@@ -1,6 +1,7 @@
 // Email Signup — reusable inline component
 
 import { supabaseInsert } from '../utils/supabase.js';
+import { requestCircle } from '../utils/circle-request.js';
 
 export function renderEmailSignup(parent: HTMLElement, source: string = 'landing', onSuccess?: () => void): void {
   const wrapper = document.createElement('div');
@@ -34,7 +35,7 @@ export function renderEmailSignup(parent: HTMLElement, source: string = 'landing
     btn.disabled = true;
     btn.textContent = 'Submitting...';
 
-    const result = await supabaseInsert('landing_emails', { email, source });
+    const result = source === 'educator-circle' ? await requestCircle(email) : await supabaseInsert('landing_emails', { email, source });
 
     if (result.error) {
       btn.disabled = false;
