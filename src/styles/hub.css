@@ -492,3 +492,9 @@ body:has(.pv-launch) { background: var(--mat); }
 .hub-teach-reveal { background: var(--paper); color: var(--ink); }
 .hub-teach-link { background: var(--color-primary); color: var(--paper); }
 .hub-teach select:focus-visible, .hub-teach-reveal:focus-visible, .hub-teach-link:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.preview-screen-index { margin-block:2rem; }
+.preview-screen-index figure { margin:1rem 0; }
+.preview-screen-index img { display:block; max-height:65dvh; max-width:100%; width:auto; }
+.preview-screen-index button, .preview-screen-index input { min-height:44px; max-width:100%; font:inherit; }
+.preview-screen-index [aria-pressed=true] { font-weight:bold; }
