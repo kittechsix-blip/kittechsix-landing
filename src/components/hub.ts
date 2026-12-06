@@ -1,4 +1,3 @@
-import { screenIndex } from './preview-screen-index.js';
 import { contactSheet } from './contact-sheet.js';
 import { consultPreviewSearch } from './consult-preview-search.js';
 import { PROJECTS, CATEGORIES, FEATURED_CLINICAL_TOOL_IDS, FEATURED_LEARNING_IDS, isOpenableProject, isPreview, orderFeaturedProjects, type Project } from '../data/studio-catalog.js';
@@ -107,7 +106,6 @@ function renderLaunch(parent: HTMLElement, p: Project, shots: { src: string; cap
 
   // Remove the bar without dropping keyboard focus to <body>.
   const dropBar = (b: HTMLElement): void => { if (b.contains(document.activeElement)) track.focus({ preventScroll: true }); b.remove(); if (bar === b) bar = null; };
-  if (p.id === 'myvertigoapp') page.querySelector('.pv-hero')!.after(screenIndex(shots));
   if (p.id === 'mymedkitt') page.querySelector('.pv-hero')!.after(consultPreviewSearch());
   const heroSlot = page.querySelector<HTMLElement>('[data-pv-signup]')!;
   let barSlot: HTMLElement | null = null;
