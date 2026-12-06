@@ -2,7 +2,7 @@
 
 // Bump this whenever the shell or navigation changes so returning visitors
 // receive the current site instead of a stale service-worker cache.
-const CACHE_NAME = 'kittechsix-v81-c02-screen-index';
+const CACHE_NAME = 'kittechsix-v82-header-spacing';
 
 const ASSETS_TO_CACHE = [
   '/',
