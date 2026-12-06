@@ -30,6 +30,17 @@ export function renderCircle(parent: HTMLElement): void {
   el.innerHTML = `
     <header class="hub-page-head"><p class="hub-kicker">The Circle</p><h1>A place to talk shop. Opening soon.</h1><p class="hub-intro">The Circle is a forum for people who use myMedKitt and my-vertigo-app. Talk about cases and medicine, how you use the apps, ideas, and the content you want added.</p></header>
     <p class="circle-stage"><span class="circle-chip circle-chip-soon">Not open yet</span><span>Opening in stages: first me, then invited people, then everyone.</span></p>
+    <section class="circle-finder" aria-labelledby="circle-finder-h">
+      <h2 id="circle-finder-h">Choose a Circle room</h2>
+      <div class="circle-finder-choices" role="group" aria-label="Rooms">
+        ${ROOMS.map(([n], i) => `<button type="button" class="circle-finder-choice" data-room="${i}" aria-pressed="${i === 0}">${n}</button>`).join('')}
+      </div>
+      <div class="circle-finder-panel" aria-live="polite">
+        <h3 data-finder-name>${ROOMS[0]![0]}</h3>
+        <p data-finder-desc>${ROOMS[0]![1]}</p>
+        <button type="button" class="circle-finder-join" data-finder-join>Join the Circle invitation list</button>
+      </div>
+    </section>
     <button type="button" class="hub-primary circle-cta" data-circle-scroll>Be invited first</button>
 
     <section class="circle-band" aria-labelledby="circle-rooms-h">
@@ -83,11 +94,22 @@ export function renderCircle(parent: HTMLElement): void {
   const slot = el.querySelector<HTMLElement>('[data-circle-slot]')!;
   renderEmailSignup(slot, 'educator-circle');
 
-  el.querySelector<HTMLButtonElement>('[data-circle-scroll]')!.addEventListener('click', () => {
+  const goInvite = (): void => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     invite.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
     slot.querySelector<HTMLInputElement>('input')?.focus({ preventScroll: true });
-  });
+  };
+  el.querySelector<HTMLButtonElement>('[data-circle-scroll]')!.addEventListener('click', goInvite);
+  el.querySelector<HTMLButtonElement>('[data-finder-join]')!.addEventListener('click', goInvite);
+
+  const choices = Array.from(el.querySelectorAll<HTMLButtonElement>('.circle-finder-choice'));
+  const fName = el.querySelector<HTMLElement>('[data-finder-name]')!;
+  const fDesc = el.querySelector<HTMLElement>('[data-finder-desc]')!;
+  choices.forEach((b, i) => b.addEventListener('click', () => {
+    choices.forEach(c => c.setAttribute('aria-pressed', String(c === b)));
+    fName.textContent = ROOMS[i]![0];
+    fDesc.textContent = ROOMS[i]![1];
+  }));
 
   const life = el.querySelector<HTMLElement>('.circle-life')!;
   const track = life.querySelector<HTMLElement>('.circle-track')!;

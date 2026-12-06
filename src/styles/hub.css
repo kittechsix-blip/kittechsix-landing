@@ -302,6 +302,14 @@
 .circle h1 { overflow-wrap: anywhere; }
 .circle-stage { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 28px; color: var(--ink-2); }
 .circle-cta { margin-top: 20px; }
+.circle-finder { margin-top: 28px; padding: clamp(18px, 4vw, 48px); background: var(--paper-warm); border: 1px solid var(--hairline); border-top: 4px solid var(--accent); border-radius: var(--radius-md); min-width: 0; overflow-wrap: anywhere; }
+.circle-finder h2 { margin-bottom: 16px; }
+.circle-finder-choices { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+.circle-finder-choice, .circle-finder-join { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; max-width: 100%; padding: 8px 16px; background: var(--paper); border: 1px solid var(--accent); border-radius: var(--radius-sm); color: var(--ink); font: 500 1rem/1.3 var(--font-text); cursor: pointer; }
+.circle-finder-choice[aria-pressed="true"] { background: var(--color-primary); border-color: var(--color-primary); color: var(--paper); }
+.circle-finder-choice:focus-visible, .circle-finder-join:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.circle-finder-panel h3 { font-size: 1.3rem; }
+.circle-finder-panel p { color: var(--ink-2); margin: 8px 0 16px; max-width: 66ch; }
 .circle-band { margin-top: 64px; padding-top: 28px; border-top: 1px solid var(--ink); min-width: 0; }
 .circle-band h2 { margin-bottom: 20px; }
 .circle-sub { color: var(--ink-2); max-width: 640px; margin-bottom: 24px; }
