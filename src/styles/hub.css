@@ -251,6 +251,20 @@
   .pv-launch .pv-notify { max-width: 560px; margin-top: 14px; padding: 20px 22px 22px; }
 }
 
+/* find a screen by name */
+.pv-launch .pv-find { margin-top: 48px; padding: clamp(18px, 4vw, 48px); color: var(--ink); background: var(--paper-warm); border: 1px solid var(--hairline); border-top: 4px solid var(--accent); border-radius: var(--radius-md); font-family: var(--font-text); overflow-wrap: anywhere; }
+.pv-launch .pv-find h2 { font: 500 clamp(28px, 4vw, 48px)/1.08 var(--font-display); margin: 0 0 16px; }
+.pv-launch .pv-find label { display: block; }
+.pv-launch .pv-find input { display: block; margin: 8px 0; width: 100%; min-height: 44px; padding: 10px; color: var(--ink); background: var(--paper); border: 1px solid var(--meta); font: inherit; box-sizing: border-box; }
+.pv-launch .pv-find p { max-width: 66ch; line-height: 1.5; }
+.pv-launch .pv-find figure { margin: 12px 0; }
+.pv-launch .pv-find img { display: block; max-width: 100%; height: min(46vh, 385px); width: auto; object-fit: contain; }
+.pv-launch .pv-find figcaption { padding: 8px 0; font-family: var(--font-reading); font-size: 1.15rem; }
+.pv-launch .pv-find-choices { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+.pv-launch .pv-find-choices button, .pv-launch .pv-find-join { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; max-width: 100%; padding: 8px 16px; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--accent-dark); border-radius: var(--radius-sm); cursor: pointer; text-align: left; }
+.pv-launch .pv-find-choices button[aria-pressed="true"], .pv-launch .pv-find-join { color: var(--paper); background: var(--color-primary); }
+.pv-launch .pv-find input:focus-visible, .pv-launch .pv-find button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
 /* strip */
 .pv-launch .pv-strip { margin-top: 48px; }
 .pv-launch .pv-readout { font: 500 1rem var(--font-mono); letter-spacing: .06em; color: var(--accent-press); }

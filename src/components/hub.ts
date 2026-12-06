@@ -84,9 +84,11 @@ function renderLaunch(parent: HTMLElement, p: Project, shots: { src: string; cap
   const joined = store.get('local', joinedKey) === '1';
   const barDismissed = store.get('session', 'pv-bar-dismissed') === '1';
   const frame = (i: number, cls: string): string => `<div class="pv-frame ${cls}"><img src="${esc(shots[i].src)}" alt="${name}: ${esc(shots[i].caption)}" width="390" height="844"${i ? ' loading="lazy"' : ' fetchpriority="high"'} decoding="async"></div>`;
+  const findBox = p.id === 'myvertigoapp' ? '<section class="pv-find" aria-labelledby="pv-find-h"><h2 id="pv-find-h">Find a screen by name</h2><label for="pv-find-q">Find a screen</label><input id="pv-find-q" type="search" autocomplete="off"><p>Your search stays on this page.</p><div class="pv-find-panel" aria-live="polite"></div><div class="pv-find-choices" role="group" aria-label="Matching screens"></div></section>' : '';
   const page = section(parent, `<a class="hub-back" href="#/projects">← All projects</a>
     <nav class="pv-jump" aria-labelledby="pv-jump-h"><p class="pv-jump-h" id="pv-jump-h">Jump to a part of the preview</p><div class="pv-jump-row"><button type="button" data-jump="strip">Browse screens</button><button type="button" data-jump="about">Read about the app</button><button type="button" data-jump="signup">Join the launch list</button></div></nav>
     <div class="pv-hero"><div class="pv-hero-copy">${header(esc(p.category) + ' / ' + esc(p.status), name, esc(p.summary), 'umber-plate')}<div class="pv-banner" role="status"><span class="pv-dot" aria-hidden="true"></span><div><strong>${RELEASE_BANNER}</strong><span>${RELEASE_SUB}</span></div></div><div class="pv-notify frame-box"><h3>Tell me when it launches</h3><p>One email when ${name} is released. Nothing else.</p><div data-pv-signup></div></div></div>${frame(0, 'pv-frame-hero')}</div>
+    ${findBox}
     <section class="pv-strip" aria-label="A look inside"><div class="hub-section-label pv-label"><h2>A look inside</h2><span class="pv-readout" aria-live="polite">1 of ${total}</span></div>
     <div class="pv-stage frame-box"><button type="button" class="pv-arrow pv-prev" aria-label="Previous screen" disabled><span aria-hidden="true">←</span></button>
     <div class="pv-track" role="region" aria-roledescription="carousel" aria-label="Screens from ${name}" tabindex="0">${shots.map((s, i) => `<figure class="pv-slide" data-i="${i}">${frame(i, 'pv-frame-sm')}<figcaption>${esc(s.caption)}</figcaption></figure>`).join('')}</div>
@@ -117,13 +119,45 @@ function renderLaunch(parent: HTMLElement, p: Project, shots: { src: string; cap
     : k === 'about' ? page.querySelector<HTMLElement>('.hub-project-body')
     : k === 'signup' ? heroSlot.querySelector<HTMLElement>('input') ?? page.querySelector<HTMLElement>('.pv-notify')
     : null;
-  page.querySelectorAll<HTMLButtonElement>('[data-jump]').forEach(b => b.addEventListener('click', () => {
-    const t = jumpTarget(b.dataset.jump);
-    if (!t) return;
+  const jumpTo = (t: HTMLElement): void => {
     if (!t.matches('input, button, a[href], [tabindex]')) t.setAttribute('tabindex', '-1');
     t.focus({ preventScroll: true });
     t.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
+  page.querySelectorAll<HTMLButtonElement>('[data-jump]').forEach(b => b.addEventListener('click', () => {
+    const t = jumpTarget(b.dataset.jump);
+    if (t) jumpTo(t);
   }));
+
+  // find a screen by name (nothing typed is stored or sent)
+  const find = page.querySelector<HTMLElement>('.pv-find');
+  if (find) {
+    const q = find.querySelector<HTMLInputElement>('#pv-find-q')!;
+    const panel = find.querySelector<HTMLElement>('.pv-find-panel')!;
+    const choices = find.querySelector<HTMLElement>('.pv-find-choices')!;
+    const show = (i: number): void => {
+      panel.innerHTML = `<figure><img src="${esc(shots[i].src)}" alt="${name}: ${esc(shots[i].caption)}" width="390" height="844" decoding="async"><figcaption>${esc(shots[i].caption)}</figcaption></figure><button type="button" class="pv-find-join">Join the ${name} launch list</button>`;
+      choices.querySelectorAll<HTMLButtonElement>('[data-find]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.find === String(i))));
+    };
+    const render = (): void => {
+      const query = q.value.trim().toLowerCase();
+      const hits = shots.map((s, i) => ({ s, i })).filter(({ s }) => s.caption.toLowerCase().includes(query));
+      if (!hits.length) { panel.innerHTML = '<p>No matching screens.</p>'; choices.innerHTML = ''; return; }
+      choices.innerHTML = hits.map(({ s, i }) => `<button type="button" data-find="${i}" aria-pressed="false">${esc(s.caption)}</button>`).join('');
+      show(hits[0].i);
+    };
+    choices.addEventListener('click', e => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-find]');
+      if (b) show(Number(b.dataset.find));
+    });
+    panel.addEventListener('click', e => {
+      if (!(e.target as HTMLElement).closest('.pv-find-join')) return;
+      const t = jumpTarget('signup');
+      if (t) jumpTo(t);
+    });
+    q.addEventListener('input', render);
+    render();
+  }
 
   // strip
   const track = page.querySelector<HTMLElement>('.pv-track')!;
