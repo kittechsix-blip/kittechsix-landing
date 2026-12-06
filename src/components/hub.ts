@@ -169,7 +169,39 @@ export function renderProject(parent: HTMLElement, id: string): void {
 export function renderLearning(parent: HTMLElement): void {
   document.title = 'Lectures & Learning — Kittech-Six';
   const learning = orderFeaturedProjects(PROJECTS.filter(p => p.category === 'Lectures & learning'), FEATURED_LEARNING_IDS);
-  section(parent, header('The teaching collection', 'Lectures and guided practice', 'Case-based lectures, procedural learning, and courses for people who want to build with AI.') + `<div class="hub-section-label"><h2>Lectures & learning tools</h2><span>Featured teaching first, then the rest of the collection</span></div><div class="hub-grid">${learning.map(card).join('')}</div><p class="hub-note hub-access-note">The featured lectures and courses above can be opened. Other teaching projects are available here as explanations only. ${reviewLink}</p>`);
+  const teachNames: Record<string, string> = { mymedkitt: 'myMedKitt', myvertigoapp: 'my-vertigo-app' };
+  const teachOpts: { id: string; name: string; i: number; label: string }[] = [];
+  for (const id of ['mymedkitt', 'myvertigoapp']) {
+    (PREVIEWS[id] ?? []).forEach((_, i) => teachOpts.push({ id, name: teachNames[id], i, label: `${teachNames[id]} · Screen ${i + 1}` }));
+  }
+  const first = teachOpts[0];
+  const firstShot = first ? PREVIEWS[first.id][first.i] : undefined;
+  const teachBlock = first && firstShot ? `<section class="hub-teach" aria-labelledby="hub-teach-title"><h2 id="hub-teach-title">Prepare a teaching session</h2><label class="hub-teach-label" for="hub-teach-screen">Screen for discussion</label><select id="hub-teach-screen">${teachOpts.map(o => `<option value="${esc(o.id)}:${o.i}">${esc(o.label)}</option>`).join('')}</select><figure class="hub-teach-shot"><img src="${esc(firstShot.src)}" alt="${esc(first.label)}" width="390" height="844" decoding="async"><figcaption id="hub-teach-caption" hidden>${esc(firstShot.caption)}</figcaption></figure><div class="hub-teach-actions"><button type="button" class="hub-teach-reveal" aria-expanded="false" aria-controls="hub-teach-caption">Reveal caption</button><a class="hub-teach-link" href="${esc(previewHref(first.id))}">Preview ${esc(first.name)}</a></div></section>` : '';
+  const page = section(parent, header('The teaching collection', 'Lectures and guided practice', 'Case-based lectures, procedural learning, and courses for people who want to build with AI.') + teachBlock + `<div class="hub-section-label"><h2>Lectures & learning tools</h2><span>Featured teaching first, then the rest of the collection</span></div><div class="hub-grid">${learning.map(card).join('')}</div><p class="hub-note hub-access-note">The featured lectures and courses above can be opened. Other teaching projects are available here as explanations only. ${reviewLink}</p>`);
+  const sel = page.querySelector<HTMLSelectElement>('#hub-teach-screen');
+  const img = page.querySelector<HTMLImageElement>('.hub-teach-shot img');
+  const cap = page.querySelector<HTMLElement>('#hub-teach-caption');
+  const btn = page.querySelector<HTMLButtonElement>('.hub-teach-reveal');
+  const link = page.querySelector<HTMLAnchorElement>('.hub-teach-link');
+  if (sel && img && cap && btn && link) {
+    const setCaption = (show: boolean): void => {
+      cap.hidden = !show;
+      btn.textContent = show ? 'Hide caption' : 'Reveal caption';
+      btn.setAttribute('aria-expanded', String(show));
+    };
+    sel.addEventListener('change', () => {
+      const [id, idx] = sel.value.split(':');
+      const shot = (PREVIEWS[id] ?? [])[Number(idx)];
+      if (!shot) return;
+      img.src = shot.src;
+      img.alt = sel.options[sel.selectedIndex].textContent ?? '';
+      cap.textContent = shot.caption;
+      link.href = previewHref(id);
+      link.textContent = `Preview ${teachNames[id] ?? id}`;
+      setCaption(false);
+    });
+    btn.addEventListener('click', () => setCaption(!!cap.hidden));
+  }
 }
 export function renderProcess(parent: HTMLElement): void {
   document.title = 'How I Build — Kittech-Six';
