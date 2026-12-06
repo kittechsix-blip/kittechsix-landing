@@ -243,6 +243,24 @@
 
 /* strip */
 .pv-launch .pv-strip { margin-top: 48px; }
+
+/* teaching view */
+.pv-launch .pv-teach { max-width: var(--content-max); margin: 48px auto var(--space-4); padding: clamp(18px, 4vw, 48px); color: var(--ink); background: var(--paper-warm); border: 1px solid var(--hairline); border-top: 4px solid var(--accent); border-radius: var(--radius-md); font-family: var(--font-text); overflow-wrap: anywhere; }
+.pv-launch .pv-teach h2, .pv-launch .pv-teach-dialog h2 { font: 500 clamp(28px, 4vw, 48px)/1.08 var(--font-display); margin: 0 0 16px; }
+.pv-launch .pv-teach figure { margin: 12px 0; }
+.pv-launch .pv-teach img { display: block; max-width: 100%; height: min(46vh, 385px); width: auto; object-fit: contain; }
+.pv-launch .pv-teach figcaption { padding: 8px 0; font-family: var(--font-reading); font-size: 1.15rem; }
+.pv-launch .pv-teach-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+.pv-launch .pv-teach :is(button, a), .pv-launch .pv-teach-dialog button { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 44px; max-width: 100%; padding: 8px 16px; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--accent-dark); border-radius: var(--radius-sm); cursor: pointer; text-decoration: none; }
+.pv-launch .pv-teach .pv-teach-join { color: var(--paper); background: var(--color-primary); }
+.pv-launch .pv-teach :focus-visible, .pv-launch .pv-teach-dialog :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.pv-launch .pv-teach-dialog { max-width: min(94vw, 820px); max-height: 90vh; overflow: auto; box-sizing: border-box; background: var(--paper-warm); color: var(--ink); padding: 16px; border: 2px solid var(--accent); }
+.pv-launch .pv-teach-dialog::backdrop { background: color-mix(in srgb, var(--ink) 60%, transparent); }
+.pv-launch .pv-teach-dialog figure { margin: 12px 0; }
+.pv-launch .pv-teach-dialog img { display: block; max-width: 100%; height: 55vh; width: auto; object-fit: contain; margin: auto; }
+.pv-launch .pv-teach-dialog figcaption { padding: 8px 0; font-family: var(--font-reading); font-size: 1.15rem; text-align: center; }
+.pv-launch .pv-teach-dialog button:disabled { opacity: .5; cursor: default; }
+.pv-launch .pv-teach-nav { display: flex; justify-content: space-between; gap: 8px; }
 .pv-launch .pv-readout { font: 500 1rem var(--font-mono); letter-spacing: .06em; color: var(--accent-press); }
 .pv-launch .pv-stage { position: relative; }
 .pv-launch .pv-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; scroll-behavior: smooth; }

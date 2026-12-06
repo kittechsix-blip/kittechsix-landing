@@ -82,6 +82,7 @@ function renderLaunch(parent: HTMLElement, p: Project, shots: { src: string; cap
   const page = section(parent, `<a class="hub-back" href="#/projects">← All projects</a>
     <nav class="pv-jump" aria-labelledby="pv-jump-h"><p class="pv-jump-h" id="pv-jump-h">Jump to a part of the preview</p><div class="pv-jump-row"><button type="button" data-jump="strip">Browse screens</button><button type="button" data-jump="about">Read about the app</button><button type="button" data-jump="signup">Join the launch list</button></div></nav>
     <div class="pv-hero"><div class="pv-hero-copy">${header(esc(p.category) + ' / ' + esc(p.status), name, esc(p.summary), 'umber-plate')}<div class="pv-banner" role="status"><span class="pv-dot" aria-hidden="true"></span><div><strong>${RELEASE_BANNER}</strong><span>${RELEASE_SUB}</span></div></div><div class="pv-notify frame-box"><h3>Tell me when it launches</h3><p>One email when ${name} is released. Nothing else.</p><div data-pv-signup></div></div></div>${frame(0, 'pv-frame-hero')}</div>
+    ${p.id === 'mymedkitt' ? `<section class="pv-teach" aria-label="Project a screen for teaching"><h2>Project a screen for teaching</h2><figure><img src="${esc(shots[0].src)}" alt="${name}: ${esc(shots[0].caption)}" width="390" height="844" loading="lazy" decoding="async"><figcaption>${esc(shots[0].caption)}</figcaption></figure><div class="pv-teach-actions"><button type="button" class="pv-teach-open">Open teaching view</button><a class="pv-teach-join" href="#/projects/mymedkitt">Join the ${name} launch list</a></div></section>` : ''}
     <section class="pv-strip" aria-label="A look inside"><div class="hub-section-label pv-label"><h2>A look inside</h2><span class="pv-readout" aria-live="polite">1 of ${total}</span></div>
     <div class="pv-stage frame-box"><button type="button" class="pv-arrow pv-prev" aria-label="Previous screen" disabled><span aria-hidden="true">←</span></button>
     <div class="pv-track" role="region" aria-roledescription="carousel" aria-label="Screens from ${name}" tabindex="0">${shots.map((s, i) => `<figure class="pv-slide" data-i="${i}">${frame(i, 'pv-frame-sm')}<figcaption>${esc(s.caption)}</figcaption></figure>`).join('')}</div>
@@ -120,6 +121,58 @@ function renderLaunch(parent: HTMLElement, p: Project, shots: { src: string; cap
     t.focus({ preventScroll: true });
     t.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }));
+  // teaching view (mymedkitt only)
+  const teach = page.querySelector<HTMLElement>('.pv-teach');
+  if (teach) {
+    const openBtn = teach.querySelector<HTMLButtonElement>('.pv-teach-open')!;
+    teach.querySelector<HTMLAnchorElement>('.pv-teach-join')!.addEventListener('click', e => {
+      e.preventDefault();
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      heroSlot.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+      heroSlot.querySelector<HTMLInputElement>('.email-signup-input')?.focus({ preventScroll: true });
+    });
+    openBtn.addEventListener('click', () => {
+      let idx = 0;
+      const dlg = document.createElement('dialog');
+      dlg.className = 'pv-teach-dialog';
+      dlg.setAttribute('aria-label', 'Preview screens');
+      const mkBtn = (label: string): HTMLButtonElement => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; return b; };
+      const closeBtn = mkBtn('Close');
+      const prev = mkBtn('Previous');
+      const next = mkBtn('Next');
+      const fig = document.createElement('figure');
+      const img = document.createElement('img');
+      img.width = 390; img.height = 844; img.decoding = 'async';
+      const cap = document.createElement('figcaption');
+      fig.append(img, cap);
+      const frameEl = document.createElement('div');
+      frameEl.className = 'pv-teach-frame';
+      frameEl.append(fig);
+      const nav = document.createElement('div');
+      nav.className = 'pv-teach-nav';
+      nav.append(prev, next);
+      const update = (): void => {
+        img.src = shots[idx].src;
+        img.alt = `${p.name}: ${shots[idx].caption}`;
+        cap.textContent = shots[idx].caption;
+        prev.disabled = idx === 0;
+        next.disabled = idx === total - 1;
+      };
+      const step = (d: number): void => { idx = Math.min(total - 1, Math.max(0, idx + d)); update(); };
+      prev.addEventListener('click', () => step(-1));
+      next.addEventListener('click', () => step(1));
+      closeBtn.addEventListener('click', () => dlg.close());
+      dlg.addEventListener('keydown', e => {
+        if (e.key === 'ArrowLeft' && !prev.disabled) { e.preventDefault(); step(-1); }
+        else if (e.key === 'ArrowRight' && !next.disabled) { e.preventDefault(); step(1); }
+      });
+      dlg.addEventListener('close', () => { dlg.remove(); openBtn.focus(); });
+      dlg.append(closeBtn, frameEl, nav);
+      update();
+      teach.append(dlg);
+      dlg.showModal();
+    });
+  }
 
   // strip
   const track = page.querySelector<HTMLElement>('.pv-track')!;
