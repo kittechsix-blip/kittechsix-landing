@@ -39,10 +39,15 @@ export function renderHub(parent: HTMLElement): void {
   el.querySelector('.hub-cover')!.after(contactSheet());
   el.querySelector('form')!.addEventListener('submit', e => { e.preventDefault(); const q = el.querySelector<HTMLInputElement>('input')!.value.trim(); location.hash = '/projects/search/' + encodeURIComponent(q || 'all'); });
 }
+function compareBox(): string {
+  const items = ([['mymedkitt', 'myMedKitt'], ['myvertigoapp', 'my-vertigo-app']] as const).map(([id, name]) =>
+    `<article><h3>${esc(name)}</h3><p>${esc(PROJECTS.find(p => p.id === id)!.summary)}</p><p class="hub-compare-count">${PREVIEWS[id]?.length ?? 0} preview screens</p><a class="hub-compare-link" href="#/projects/${esc(id)}">Preview ${esc(name)}</a></article>`).join('');
+  return `<section class="hub-compare" aria-labelledby="hub-compare-title"><h2 id="hub-compare-title">Compare the two previews</h2><div class="hub-compare-grid">${items}</div></section>`;
+}
 export function renderDirectory(parent: HTMLElement, category = 'All projects', initial = ''): void {
   document.title = 'Projects — Kittech-Six';
   const el = section(parent, header('The complete collection', 'Find something useful.', 'Clinical tools, everyday experiments, teaching projects, and the systems that connect them. Explore the work or preview a featured app.') + `
-    <div class="hub-controls"><label for="project-search">Search projects</label><input id="project-search" type="search" placeholder="Search by name, problem, or topic" value="${esc(initial === 'all' ? '' : initial)}"><div class="hub-filters" role="group" aria-label="Project categories">${CATEGORIES.map(c => `<button type="button" data-category="${esc(c)}" aria-pressed="${c === category}">${esc(c)}</button>`).join('')}</div><div class="hub-resultbar"><span id="result-count" role="status" aria-live="polite"></span><label class="hub-checkbox"><input type="checkbox" id="available-only"> Available to open</label></div></div><div class="hub-grid" id="project-results"></div><p class="hub-note">Clinical projects are for clinician education and decision support. Development and access labels describe availability, not clinical validation.</p><p class="hub-note hub-access-note">Clinical tools shown in this section are the featured set. Other apps and projects remain available in Browse every project as explanations only. ${reviewLink}</p>`);
+    ${category === 'All projects' && !initial ? compareBox() : ''}<div class="hub-controls"><label for="project-search">Search projects</label><input id="project-search" type="search" placeholder="Search by name, problem, or topic" value="${esc(initial === 'all' ? '' : initial)}"><div class="hub-filters" role="group" aria-label="Project categories">${CATEGORIES.map(c => `<button type="button" data-category="${esc(c)}" aria-pressed="${c === category}">${esc(c)}</button>`).join('')}</div><div class="hub-resultbar"><span id="result-count" role="status" aria-live="polite"></span><label class="hub-checkbox"><input type="checkbox" id="available-only"> Available to open</label></div></div><div class="hub-grid" id="project-results"></div><p class="hub-note">Clinical projects are for clinician education and decision support. Development and access labels describe availability, not clinical validation.</p><p class="hub-note hub-access-note">Clinical tools shown in this section are the featured set. Other apps and projects remain available in Browse every project as explanations only. ${reviewLink}</p>`);
   let selected = CATEGORIES.includes(category) ? category : 'All projects';
   const search = el.querySelector<HTMLInputElement>('#project-search')!;
   const available = el.querySelector<HTMLInputElement>('#available-only')!;
@@ -75,6 +80,7 @@ function renderLaunch(parent: HTMLElement, p: Project, shots: { src: string; cap
   const barDismissed = store.get('session', 'pv-bar-dismissed') === '1';
   const frame = (i: number, cls: string): string => `<div class="pv-frame ${cls}"><img src="${esc(shots[i].src)}" alt="${name}: ${esc(shots[i].caption)}" width="390" height="844"${i ? ' loading="lazy"' : ' fetchpriority="high"'} decoding="async"></div>`;
   const page = section(parent, `<a class="hub-back" href="#/projects">← All projects</a>
+    <nav class="pv-jump" aria-labelledby="pv-jump-h"><p class="pv-jump-h" id="pv-jump-h">Jump to a part of the preview</p><div class="pv-jump-row"><button type="button" data-jump="strip">Browse screens</button><button type="button" data-jump="about">Read about the app</button><button type="button" data-jump="signup">Join the launch list</button></div></nav>
     <div class="pv-hero"><div class="pv-hero-copy">${header(esc(p.category) + ' / ' + esc(p.status), name, esc(p.summary), 'umber-plate')}<div class="pv-banner" role="status"><span class="pv-dot" aria-hidden="true"></span><div><strong>${RELEASE_BANNER}</strong><span>${RELEASE_SUB}</span></div></div><div class="pv-notify frame-box"><h3>Tell me when it launches</h3><p>One email when ${name} is released. Nothing else.</p><div data-pv-signup></div></div></div>${frame(0, 'pv-frame-hero')}</div>
     <section class="pv-strip" aria-label="A look inside"><div class="hub-section-label pv-label"><h2>A look inside</h2><span class="pv-readout" aria-live="polite">1 of ${total}</span></div>
     <div class="pv-stage frame-box"><button type="button" class="pv-arrow pv-prev" aria-label="Previous screen" disabled><span aria-hidden="true">←</span></button>
@@ -100,6 +106,20 @@ function renderLaunch(parent: HTMLElement, p: Project, shots: { src: string; cap
     if (bar) { const b = bar; barTimer = window.setTimeout(() => dropBar(b), 2000); }
   };
   if (joined) heroSlot.innerHTML = JOINED_HTML; else renderEmailSignup(heroSlot, 'launch-' + p.id, onJoined);
+
+  // jump links: focus the destination on this page, then bring it into view
+  const jumpTarget = (k: string | undefined): HTMLElement | null =>
+    k === 'strip' ? page.querySelector<HTMLElement>('.pv-strip')
+    : k === 'about' ? page.querySelector<HTMLElement>('.hub-project-body')
+    : k === 'signup' ? heroSlot.querySelector<HTMLElement>('input') ?? page.querySelector<HTMLElement>('.pv-notify')
+    : null;
+  page.querySelectorAll<HTMLButtonElement>('[data-jump]').forEach(b => b.addEventListener('click', () => {
+    const t = jumpTarget(b.dataset.jump);
+    if (!t) return;
+    if (!t.matches('input, button, a[href], [tabindex]')) t.setAttribute('tabindex', '-1');
+    t.focus({ preventScroll: true });
+    t.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }));
 
   // strip
   const track = page.querySelector<HTMLElement>('.pv-track')!;
@@ -173,7 +193,39 @@ export function renderProject(parent: HTMLElement, id: string): void {
 export function renderLearning(parent: HTMLElement): void {
   document.title = 'Lectures & Learning — Kittech-Six';
   const learning = orderFeaturedProjects(PROJECTS.filter(p => p.category === 'Lectures & learning'), FEATURED_LEARNING_IDS);
-  section(parent, header('The teaching collection', 'Lectures and guided practice', 'Case-based lectures, procedural learning, and courses for people who want to build with AI.') + `<div class="hub-section-label"><h2>Lectures & learning tools</h2><span>Featured teaching first, then the rest of the collection</span></div><div class="hub-grid">${learning.map(card).join('')}</div><p class="hub-note hub-access-note">The featured lectures and courses above can be opened. Other teaching projects are available here as explanations only. ${reviewLink}</p>`);
+  const teachNames: Record<string, string> = { mymedkitt: 'myMedKitt', myvertigoapp: 'my-vertigo-app' };
+  const teachOpts: { id: string; name: string; i: number; label: string }[] = [];
+  for (const id of ['mymedkitt', 'myvertigoapp']) {
+    (PREVIEWS[id] ?? []).forEach((_, i) => teachOpts.push({ id, name: teachNames[id], i, label: `${teachNames[id]} · Screen ${i + 1}` }));
+  }
+  const first = teachOpts[0];
+  const firstShot = first ? PREVIEWS[first.id][first.i] : undefined;
+  const teachBlock = first && firstShot ? `<section class="hub-teach" aria-labelledby="hub-teach-title"><h2 id="hub-teach-title">Prepare a teaching session</h2><label class="hub-teach-label" for="hub-teach-screen">Screen for discussion</label><select id="hub-teach-screen">${teachOpts.map(o => `<option value="${esc(o.id)}:${o.i}">${esc(o.label)}</option>`).join('')}</select><figure class="hub-teach-shot"><img src="${esc(firstShot.src)}" alt="${esc(first.label)}" width="390" height="844" decoding="async"><figcaption id="hub-teach-caption" hidden>${esc(firstShot.caption)}</figcaption></figure><div class="hub-teach-actions"><button type="button" class="hub-teach-reveal" aria-expanded="false" aria-controls="hub-teach-caption">Reveal caption</button><a class="hub-teach-link" href="${esc(previewHref(first.id))}">Preview ${esc(first.name)}</a></div></section>` : '';
+  const page = section(parent, header('The teaching collection', 'Lectures and guided practice', 'Case-based lectures, procedural learning, and courses for people who want to build with AI.') + teachBlock + `<div class="hub-section-label"><h2>Lectures & learning tools</h2><span>Featured teaching first, then the rest of the collection</span></div><div class="hub-grid">${learning.map(card).join('')}</div><p class="hub-note hub-access-note">The featured lectures and courses above can be opened. Other teaching projects are available here as explanations only. ${reviewLink}</p>`);
+  const sel = page.querySelector<HTMLSelectElement>('#hub-teach-screen');
+  const img = page.querySelector<HTMLImageElement>('.hub-teach-shot img');
+  const cap = page.querySelector<HTMLElement>('#hub-teach-caption');
+  const btn = page.querySelector<HTMLButtonElement>('.hub-teach-reveal');
+  const link = page.querySelector<HTMLAnchorElement>('.hub-teach-link');
+  if (sel && img && cap && btn && link) {
+    const setCaption = (show: boolean): void => {
+      cap.hidden = !show;
+      btn.textContent = show ? 'Hide caption' : 'Reveal caption';
+      btn.setAttribute('aria-expanded', String(show));
+    };
+    sel.addEventListener('change', () => {
+      const [id, idx] = sel.value.split(':');
+      const shot = (PREVIEWS[id] ?? [])[Number(idx)];
+      if (!shot) return;
+      img.src = shot.src;
+      img.alt = sel.options[sel.selectedIndex].textContent ?? '';
+      cap.textContent = shot.caption;
+      link.href = previewHref(id);
+      link.textContent = `Preview ${teachNames[id] ?? id}`;
+      setCaption(false);
+    });
+    btn.addEventListener('click', () => setCaption(!!cap.hidden));
+  }
 }
 export function renderProcess(parent: HTMLElement): void {
   document.title = 'How I Build — Kittech-Six';
