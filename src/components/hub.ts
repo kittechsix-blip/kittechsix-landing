@@ -77,6 +77,7 @@ function renderLaunch(parent: HTMLElement, p: Project, shots: { src: string; cap
   const barDismissed = store.get('session', 'pv-bar-dismissed') === '1';
   const frame = (i: number, cls: string): string => `<div class="pv-frame ${cls}"><img src="${esc(shots[i].src)}" alt="${name}: ${esc(shots[i].caption)}" width="390" height="844"${i ? ' loading="lazy"' : ' fetchpriority="high"'} decoding="async"></div>`;
   const page = section(parent, `<a class="hub-back" href="#/projects">← All projects</a>
+    <nav class="pv-jump" aria-labelledby="pv-jump-h"><h2 id="pv-jump-h">Jump to a part of the preview</h2><div class="pv-jump-row"><button type="button" data-jump="strip">Browse screens</button><button type="button" data-jump="about">Read about the app</button><button type="button" data-jump="signup">Join the launch list</button></div></nav>
     <div class="pv-hero"><div class="pv-hero-copy">${header(esc(p.category) + ' / ' + esc(p.status), name, esc(p.summary), 'umber-plate')}<div class="pv-banner" role="status"><span class="pv-dot" aria-hidden="true"></span><div><strong>${RELEASE_BANNER}</strong><span>${RELEASE_SUB}</span></div></div><div class="pv-notify frame-box"><h3>Tell me when it launches</h3><p>One email when ${name} is released. Nothing else.</p><div data-pv-signup></div></div></div>${frame(0, 'pv-frame-hero')}</div>
     <section class="pv-strip" aria-label="A look inside"><div class="hub-section-label pv-label"><h2>A look inside</h2><span class="pv-readout" aria-live="polite">1 of ${total}</span></div>
     <div class="pv-stage frame-box"><button type="button" class="pv-arrow pv-prev" aria-label="Previous screen" disabled><span aria-hidden="true">←</span></button>
@@ -101,6 +102,20 @@ function renderLaunch(parent: HTMLElement, p: Project, shots: { src: string; cap
     if (bar) { const b = bar; barTimer = window.setTimeout(() => dropBar(b), 2000); }
   };
   if (joined) heroSlot.innerHTML = JOINED_HTML; else renderEmailSignup(heroSlot, 'launch-' + p.id, onJoined);
+
+  // jump links: focus the destination on this page, then bring it into view
+  const jumpTarget = (k: string | undefined): HTMLElement | null =>
+    k === 'strip' ? page.querySelector<HTMLElement>('.pv-strip')
+    : k === 'about' ? page.querySelector<HTMLElement>('.hub-project-body')
+    : k === 'signup' ? heroSlot.querySelector<HTMLElement>('input') ?? heroSlot
+    : null;
+  page.querySelectorAll<HTMLButtonElement>('[data-jump]').forEach(b => b.addEventListener('click', () => {
+    const t = jumpTarget(b.dataset.jump);
+    if (!t) return;
+    if (!t.matches('input, button, a[href], [tabindex]')) t.setAttribute('tabindex', '-1');
+    t.focus({ preventScroll: true });
+    t.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }));
 
   // strip
   const track = page.querySelector<HTMLElement>('.pv-track')!;
