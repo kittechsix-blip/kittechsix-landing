@@ -19,7 +19,7 @@
   margin: 0 auto;
   padding: 0 clamp(20px, 4vw, 64px);
   display: grid;
-  grid-template-columns: minmax(250px, 1fr) auto minmax(250px, 1fr);
+  grid-template-columns: 1fr auto auto;
   align-items: center;
   gap: 32px;
 }
@@ -58,13 +58,14 @@
 }
 
 .nav-links {
-  display: flex;
+  display: none;
   align-items: center;
   gap: 30px;
 }
 
 .nav-links a {
   position: relative;
+  white-space: nowrap;
   padding: 8px 0;
   font-size: 12px;
   font-weight: 600;
@@ -109,7 +110,7 @@
 .nav-doors .k6-key { min-height: 44px; }
 
 .nav-hamburger {
-  display: none;
+  display: flex;
   justify-self: end;
   width: 44px;
   height: 44px;
@@ -191,12 +192,6 @@
   font-weight: 700;
 }
 
-@media (max-width: 1040px) {
-  .nav-content { grid-template-columns: 1fr auto auto; }
-  .nav-links { display: none; }
-  .nav-hamburger { display: flex; }
-}
-
 @media (max-width: 640px) {
   .nav-content { padding-inline: 18px; gap: 10px; }
   .nav-logo-by { display: none; }
@@ -211,12 +206,17 @@
 /* Collection navigation stays readable as destinations expand. */
 .nav-links a { font-size: 14px; }
 .nav-logo-by { font-size: 12px; letter-spacing: .09em; }
-@media (max-width: 1200px) { .nav-links { display: none; } .nav-hamburger { display: flex; } .nav-content { grid-template-columns: 1fr auto auto; } }
 
 /* Two doors + launch list in the header at 768px and up. */
 @media (min-width: 768px) {
   .nav-doors { display: flex; gap: 8px; justify-self: end; align-items: center; }
-  .nav-content { grid-template-columns: minmax(200px, 1fr) auto auto; }
 }
-@media (min-width: 768px) and (max-width: 1200px) { .nav-content { grid-template-columns: 1fr auto auto; } }
 @media (min-width: 768px) and (max-width: 1000px) { .nav-doors .k6-door span { font-size: 12px; } .nav-logo-by { display: none; } }
+
+/* Include the frame, padding and both 32px gaps before exposing full navigation.
+   Intrinsic track minimums keep the collection name out of the Projects link. */
+@media (min-width: 1320px) {
+  .nav-content { grid-template-columns: minmax(max-content, 1fr) max-content max-content; }
+  .nav-links { display: flex; }
+  .nav-hamburger { display: none; }
+}
