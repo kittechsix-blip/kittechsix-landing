@@ -25,7 +25,7 @@ function clientIp(req) {
   return first || 'unknown';
 }
 async function circleRequest(svc, req, res) {
-  if (!svc.configured || !svc.requestConfigured) return res.status(503).json({error: 'unavailable'});
+  if (!svc.configured || !svc.requestConfigured) { console.error('circle-request: not configured'); return res.status(503).json({error: 'unavailable'}); }
   const body = req.body && typeof req.body === 'object' ? req.body : {};
   // Honeypot: a bot that fills it gets the normal answer and nothing is stored or checked.
   if (typeof body.website === 'string' && body.website !== '') return res.status(202).json({saved: true});
@@ -34,14 +34,14 @@ async function circleRequest(svc, req, res) {
   const token = typeof body.turnstile === 'string' ? body.turnstile : '';
   if (!token || token.length > 2048) return res.status(400).json({error: 'human_check_failed'});
   let human;
-  try { human = await svc.verifyHuman(token); } catch { return res.status(503).json({error: 'unavailable'}); }
-  if (!human) return res.status(400).json({error: 'human_check_failed'});
+  try { human = await svc.verifyHuman(token); } catch (e) { console.error('circle-request: human check unavailable:', e?.message); return res.status(503).json({error: 'unavailable'}); }
+  if (!human) { console.error('circle-request: human check rejected'); return res.status(400).json({error: 'human_check_failed'}); }
   let status;
   // The raw address goes only into the keyed hash; the store receives the hash.
-  try { status = await svc.submit({...clean, ip_hash: svc.ipHash(clientIp(req))}); } catch { return res.status(503).json({error: 'unavailable'}); }
+  try { status = await svc.submit({...clean, ip_hash: svc.ipHash(clientIp(req))}); } catch (e) { console.error('circle-request: store unavailable:', e?.message); return res.status(503).json({error: 'unavailable'}); }
   if (status === 'ip_limited') { res.setHeader('Retry-After', '3600'); return res.status(429).json({error: 'try_later'}); }
   // new, duplicate and cooldown are indistinguishable to the caller.
-  if (status === 'new' && svc.mailConfigured) { try { await circleDispatch(svc, 'confirm'); } catch { /* the daily run picks up unsent mail */ } }
+  if (status === 'new' && svc.mailConfigured) { try { await circleDispatch(svc, 'confirm'); } catch (e) { console.error('circle-request: confirm mail not sent now:', e?.message); /* the daily run picks up unsent mail */ } }
   return res.status(202).json({saved: true});
 }
 // createHandler(legacy) keeps the original email-only behaviour. With a second argument, the new flow handles
