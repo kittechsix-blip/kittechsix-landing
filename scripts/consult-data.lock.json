@@ -5,7 +5,8 @@
   },
   "allowlistSha256": "793759a8931244314a697655d6e32d6081f72d9044f14ad6c8e8347fd6cd97a1",
   "generated": {
-    "src/data/medicine-changes.ts": "d70914e21e27722da4e232f0524c401abbe9f3b2bc252c66a3e0922740dd761c"
+    "src/data/medicine-changes.ts": "d70914e21e27722da4e232f0524c401abbe9f3b2bc252c66a3e0922740dd761c",
+    "src/data/svt-step.ts": "17efda95ab3deddeba148f0e2f625f1e69da73d7c7884f9a537a94d7b80f3304"
   },
   "entries": [
     {
@@ -20,5 +21,12 @@
       "node": "staph-tss-abx-narrow",
       "afterLineSha256": "a3a8eab6fe3bb286ff3c6aaf7edc196fedd331cdf6d8b2eb3935007eb4d92658"
     }
-  ]
+  ],
+  "svtAllowlistSha256": "7a275c0ef6112bb7637673b68e6c8608cf69ef6d690d9920cfa7be3376412a35",
+  "svt": {
+    "commit": "feb05f6e086890d049439a482b5ddff63ca68514",
+    "file": "src/data/trees/svt.ts",
+    "node": "svt-valsalva",
+    "bodySha256": "b9bdca17e0b308522b0afd12f68944640a45a22676ea3a751e92845df49f62a7"
+  }
 }

@@ -81,6 +81,6 @@ if (writeIfChanged(FLAGS, flagsClean)) console.log(`consult-data: rewrote ${FLAG
 
 export function saveLock(patch) {
   Object.assign(lock, patch, { hidden: Object.fromEntries(hiddenIds.map((id) => [id, hiddenTitles[id] || ''])) });
-  const text = JSON.stringify({ note: 'Written by the consult-data build scripts when myMedKitt is present. hidden: consults myMedKitt hides (ids and titles), used to keep them out of every shipped file when myMedKitt is not on the build machine. generated and entries: checksums and provenance for the committed medicine-changes data.', hidden: lock.hidden, allowlistSha256: lock.allowlistSha256, generated: lock.generated, entries: lock.entries }, null, 2) + '\n';
+  const text = JSON.stringify({ note: 'Written by the consult-data build scripts when myMedKitt is present. hidden: consults myMedKitt hides (ids and titles), used to keep them out of every shipped file when myMedKitt is not on the build machine. generated and entries: checksums and provenance for the committed medicine-changes data.', hidden: lock.hidden, allowlistSha256: lock.allowlistSha256, generated: lock.generated, entries: lock.entries, svtAllowlistSha256: lock.svtAllowlistSha256, svt: lock.svt }, null, 2) + '\n';
   if (available) writeIfChanged(LOCK, text);
 }

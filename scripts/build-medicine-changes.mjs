@@ -133,7 +133,7 @@ if (available) {
   const { data, prov } = extract();
   const text = changesText(data);
   const changed = writeIfChanged(OUT_CHANGES, text);
-  lock.generated = { [OUT_CHANGES]: sha256(text) };
+  lock.generated = { ...lock.generated, [OUT_CHANGES]: sha256(text) };
   lock.allowlistSha256 = sha256(allowText);
   lock.entries = prov;
   mode = `read from myMedKitt origin/main ${originSha.slice(0, 8)}; ${changed ? 'REGENERATED ' + OUT_CHANGES : OUT_CHANGES + ' unchanged'}`;

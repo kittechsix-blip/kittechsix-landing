@@ -1,0 +1,7 @@
+{
+  "note": "The one myMedKitt step the site shows as a reading card. Nothing clinical is typed here: scripts/build-svt-step.mjs reads the title, body and citations from myMedKitt origin/main.",
+  "consult": "svt",
+  "file": "src/data/trees/svt.ts",
+  "node": "svt-valsalva",
+  "consultRef": "svt#svt-valsalva"
+}
