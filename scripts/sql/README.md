@@ -100,3 +100,57 @@ Run the legacy-retire file only after the new flow is live (it breaks the legacy
 Test: generate with `node scripts/sql/test-circle-r1.mjs`, then run the generated file on an EMPTY scratch
 Supabase project or branch (it applies the migration inside one transaction and rolls back). Never on the shared project.
 API tests: `node --test tests/`.
+
+## Circle Release 2a (forum backend) — NOT APPLIED; gate closed by design
+
+Files: `2026-12-08-circle-r2-forum.sql` (apply to the Circle project only, after Release 1), `2026-12-08-circle-r2-forum-rollback.sql`
+(drops only what R2 created and gives anon/authenticated their `public_profiles` select back; DESTROYS all forum content),
+`test-circle-r2.mjs` (generates `circle-r2-test.generated.sql`, not committed), `test-circle-r2-pglite.mjs` (fast local loop, see below).
+
+What the migration does: adds `forum_open` (default false) and `forum_testers` (default empty) to `circle_private.config`; creates six tables in
+`circle_private` (boards seeded with the four boards, threads, replies, votes, reports, an append-only mod_log), all with RLS on, no policies and
+every grant revoked; creates the identifier screen and 14 `public.forum_*` functions (every one `security definer`, revoked from everyone then
+granted exactly: five reads to anon + authenticated, nine writes and moderator functions to authenticated); and revokes anon/authenticated select on
+`public.public_profiles` (nothing in the site reads it). Counts are computed from live rows, never stored. While `forum_open` is false only moderators and
+listed testers pass the gate: every read returns `{open:false, items:[]}` to everyone else and every write raises `forum_closed`.
+
+Order (the owner runs each step in the Supabase SQL editor of the Circle project unless it says scratch):
+1. **Rollback-only test, scratch project first.** `node scripts/sql/test-circle-r2.mjs`, then run `scripts/sql/circle-r2-test.generated.sql` on an EMPTY
+   scratch Supabase project or branch (it applies R1 then R2 inside one transaction, runs the checks as the real `anon` / `authenticated` roles, and rolls back).
+   It must end with `PASS: circle r2 ...`. Never on the live Circle project or the shared project. This run is the authority for grants.
+2. **Apply** `2026-12-08-circle-r2-forum.sql` to the Circle project (one transaction; safe to run twice).
+3. **Verify** (read-only):
+   ```sql
+   select slug, title, position, has_status from circle_private.boards order by position;            -- four rows
+   select forum_open, cardinality(forum_testers) from circle_private.config;                          -- false, 0
+   select proname, has_function_privilege('anon', oid, 'EXECUTE') as anon_can, has_function_privilege('authenticated', oid, 'EXECUTE') as member_can
+     from pg_proc where pronamespace = 'public'::regnamespace and proname like 'forum\_%' order by 1; -- anon true only on the five reads
+   select has_table_privilege('anon', 'public.public_profiles', 'SELECT');                            -- false
+   ```
+4. **Test alone as moderator.** You must have signed in to the site once (that creates your `public.members` row; moderators post as members). Then,
+   as the moderator, every forum page works while everyone else still sees "Discussion opens shortly." Moderator posts skip the first-post hold but not the screen.
+5. **Add a tester** (a second address of your own, to run every member path). Approve that address through the normal Release 1 request flow, sign in
+   with it once, then run (the id is that user's `auth.users.id`; look it up, never paste a real one into the repo):
+   ```sql
+   update circle_private.config set forum_testers = forum_testers || '00000000-0000-0000-0000-000000000000'::uuid;   -- placeholder id
+   -- to add yourself the same way, use your own auth.users id. To remove: array_remove(forum_testers, '<id>'::uuid)
+   ```
+   Run every member path (first post held, approve, reply, vote, report, delete), then remove the test rows and the tester before opening.
+6. **Open the gate. Do not run until the community rules, forum terms and privacy text exist.** One reviewed statement, run by you, never by the app:
+   ```sql
+   -- DO NOT RUN until the community rules, forum terms and privacy text exist.
+   update circle_private.config set forum_open = true;
+   ```
+   To close again: `update circle_private.config set forum_open = false;`.
+
+Notes for the privacy and terms text: a deleted account's posts stay, without the name; removal erases title, body, source and consult reference and
+removes every reply beneath; resolved report reasons are erased; the moderation log keeps ids and actions only. The screen flags full dates, ages over 89,
+long numbers, phone numbers, emails and handles, record/birth-date labels, titled names and more than two links; it does not edit. Known misses:
+spelled-out dates and ages, ages by decade, a lower-case title, and a rare story that identifies someone. A title plus capitalised word (such as an eponym
+like "Dr Epley") is held for a moderator.
+
+Rollback: run `2026-12-08-circle-r2-forum-rollback.sql`. Release 1 objects and grants are untouched.
+
+Local tests (no database needed): `node --test tests/` (browser screen and wrappers), and the PGlite loop, which really executes R1 + R2 on a stubbed
+Supabase (superuser session, one connection, no concurrency, no real Auth or PostgREST):
+`npm i @electric-sql/pglite` anywhere, then `node scripts/sql/test-circle-r2-pglite.mjs <path to node_modules/@electric-sql/pglite>`.
