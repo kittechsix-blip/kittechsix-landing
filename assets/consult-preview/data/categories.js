@@ -3838,15 +3838,6 @@ export const DEFAULT_CATEGORIES = [
                 type: 'procedure',
             },
             {
-                id: 'auricular-hematoma-drainage',
-                title: 'Auricular Hematoma Drainage',
-                subtitle: 'Timing → Auriculotemporal Block → Aspirate vs I&D → Bolster → Antibiotics → ENT Followup',
-                categoryId: 'procedures',
-                version: '1.0',
-                nodeCount: 13,
-                entryNodeId: 'ahd-start',
-            },
-            {
                 id: 'laceration-repair',
                 title: 'Laceration Repair',
                 subtitle: 'Closure Picker → Lido Max Dose → LET Topical → Site Specials → Tetanus + Antibiotics',

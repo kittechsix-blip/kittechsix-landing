@@ -490,8 +490,57 @@ body:has(.pv-launch) { background: var(--mat); }
 .preview-sheet-dialog img { max-width:100%; max-height:62dvh; }
 .preview-sheet-dialog button, .preview-consult-search button, .preview-consult-search input { min-height:44px; font:inherit; padding:.4rem .75rem; }
 .preview-consult-search input { max-width:100%; }
-.preview-examples { display:flex; flex-wrap:wrap; gap:.5rem; margin:1rem 0; }
-.preview-consult-search output { display:block; }
+/* Search the myMedKitt preview (consult-preview-search.ts) */
+.cs { margin: 28px 0 8px; padding: 0 0 20px; overflow-wrap: break-word; }
+.cs > * { margin-inline: 16px; }
+.cs .cs-head { margin: 0 !important; padding: 22px 18px 18px; border-radius: 0; }
+.cs .cs-head h2 { margin: 0; font: 500 clamp(1.7rem, 6vw, 2.3rem)/1.08 var(--font-display); color: var(--paper); text-shadow: 0 1px 1px rgba(30, 8, 3, .35); }
+.cs .cs-headsub { margin: 8px 0 0; font: 400 .75rem/1.4 var(--font-mono); letter-spacing: .02em; color: var(--cream); }
+.cs .cs-form { margin-top: 18px; }
+.cs .cs-lab { display: block; margin-bottom: 6px; font: 600 .9rem/1.3 var(--font-text); color: var(--ink); }
+.cs .cs-q { box-sizing: border-box; width: 100%; min-height: 56px; padding: 10px 14px; font: 500 1.15rem/1.3 var(--font-text); color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); border-radius: var(--radius-sm); }
+.cs.cs :is(input, button, a):focus-visible { outline: 3px solid var(--accent-press); outline-offset: 2px; }
+.cs .cs-scope { margin-top: 12px; }
+.cs .cs-status { margin: 12px 16px 0; min-height: 1.4em; font: 400 .85rem/1.4 var(--font-mono); color: var(--ink-2); }
+.cs .cs-out { margin-top: 8px; }
+
+.cs .cs-cats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.cs .cs-cat-btn { position: relative; box-sizing: border-box; width: 100%; min-height: 72px; padding: 8px 10px 16px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; font: 500 .85rem/1.2 var(--font-text); color: var(--ink); background: var(--paper-warm); border: 1px solid var(--hairline); border-radius: var(--radius-sm); cursor: pointer; }
+.cs .cs-cat-btn:hover { background: var(--mat); border-color: var(--ink); }
+.cs .cs-cat-name { min-width: 0; max-width: 100%; overflow-wrap: break-word; }
+.cs .cs-cat-n { flex: none; font: 600 1.25rem/1.1 var(--font-mono); color: var(--accent-press); }
+.cs .cs-bar { position: absolute; left: 10px; bottom: 7px; height: 4px; width: calc((100% - 20px) * var(--w, 0)); background: var(--accent); border-radius: 2px; }
+
+.cs .cs-hit { margin: 0; padding: 12px 0; border-bottom: 1px solid var(--hairline); }
+.cs .cs-hit h3 { margin: 0; font: 600 1.1rem/1.25 var(--font-text); color: var(--ink); }
+.cs .cs-hit mark { background: var(--copper-100, #f1dcc5); color: inherit; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 2px; text-decoration-color: var(--accent); padding: 0 1px; }
+.cs .cs-sub { margin: 4px 0 0; font: 400 .9rem/1.4 var(--font-text); color: var(--ink-2); }
+.cs .cs-cat { margin: 6px 0 0; font: 400 .75rem/1.3 var(--font-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--copper-700); }
+
+.cs .cs-miss { margin: 0; }
+.cs .cs-miss-big { margin: 4px 0 6px; font: 500 clamp(1.6rem, 6vw, 2.1rem)/1.1 var(--font-display); color: var(--ink); }
+.cs .cs-miss-note { margin: 0 0 14px; font: 400 .9rem/1.45 var(--font-text); color: var(--ink-2); }
+.cs .cs-near-h { margin: 12px 0 0; font: 600 .85rem/1.3 var(--font-text); color: var(--ink); }
+
+.cs .cs-btn { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 20px; font: 600 15px/1.2 var(--font-text); text-align: center; text-decoration: none; cursor: pointer; color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); border-radius: 4px; box-shadow: var(--lift-key-paper); }
+.cs .cs-btn:hover { background: var(--mat); }
+.cs .cs-btn:active { transform: translateY(1px) scale(.98); }
+.cs .cs-btn-flat { min-height: 44px; padding: 8px 14px; font-size: 14px; }
+.cs .cs-btn-key { color: var(--paper); border: 0; text-shadow: 0 1px 1px rgba(30, 8, 3, .35); background: linear-gradient(to bottom, var(--plate-top) 0%, var(--plate-mid) 55%, var(--key-bot) 100%); box-shadow: var(--lift-key); }
+.cs .cs-btn-key:hover { background: linear-gradient(to bottom, var(--key-hover-top) 0%, var(--key-hover-mid) 55%, var(--key-hover-bot) 100%); }
+.cs .cs-miss .cs-btn-key { margin-top: 16px; width: 100%; }
+.cs .cs-out > .cs-btn { margin: 14px 0 0; }
+
+
+@media (min-width: 700px) {
+.cs > * { margin-inline: 28px; }
+.cs .cs-cats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.cs .cs-head { padding: 26px 28px 22px; }
+.cs .cs-status { margin-inline: 28px; }
+}
+@media (prefers-reduced-motion: reduce) { .cs .cs-btn:active { transform: none; } }
+
+.cs .cs-fine { margin: 12px 0 0; font: 400 .85rem/1.45 var(--font-text); color: var(--ink-2); }
 .hub-teach { background: var(--paper-warm); border: 1px solid var(--hairline); border-top: 4px solid var(--accent); border-radius: var(--radius-md); padding: clamp(18px, 4vw, 48px); margin: 0 0 8px; overflow-wrap: anywhere; }
 .hub-teach h2 { font: 500 clamp(28px, 4vw, 48px)/1.08 var(--font-display); margin: 0 0 16px; }
 .hub-teach-label { display: block; }

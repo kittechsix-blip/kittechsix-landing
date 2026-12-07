@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build": "rm -rf dist && node scripts/build-previews.mjs && bunx tsc && cp index.html dist/ && cp manifest.json dist/ && cp robots.txt dist/ && cp sitemap.xml dist/ && cp -r src/styles dist/ && cp -r assets dist/ && node scripts/check-no-app-urls.mjs",
+    "build": "rm -rf dist && node scripts/build-previews.mjs && node scripts/build-consult-data.mjs && bunx tsc && cp index.html dist/ && cp manifest.json dist/ && cp robots.txt dist/ && cp sitemap.xml dist/ && cp -r src/styles dist/ && cp -r assets dist/ && node scripts/check-no-app-urls.mjs && node scripts/check-hidden-consults.mjs",
     "dev": "bunx tsc --watch",
     "test": "node --test tests/"
   }

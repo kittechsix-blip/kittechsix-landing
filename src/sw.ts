@@ -2,7 +2,7 @@
 
 // Bump this whenever the shell or navigation changes so returning visitors
 // receive the current site instead of a stale service-worker cache.
-const CACHE_NAME = 'kittechsix-v88-role-door';
+const CACHE_NAME = 'kittechsix-v89-consult-search';
 
 const ASSETS_TO_CACHE = [
   '/',
@@ -128,6 +128,7 @@ const ASSETS_TO_CACHE = [
   '/data/app-registry.js',
   '/data/release.js',
   '/data/previews.js',
+  '/data/consult-list.js',
   '/utils/intersection.js',
   '/utils/router.js',
   '/utils/storage.js',

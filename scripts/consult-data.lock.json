@@ -1,0 +1,9 @@
+{
+  "note": "Written by the consult-data build scripts when myMedKitt is present. hidden: consults myMedKitt hides (ids and titles), used to keep them out of every shipped file when myMedKitt is not on the build machine. generated and entries: checksums and provenance for the committed medicine-changes data.",
+  "hidden": {
+    "auricular-hematoma-drainage": "Auricular Hematoma Drainage"
+  },
+  "allowlistSha256": "",
+  "generated": {},
+  "entries": []
+}

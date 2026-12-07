@@ -4,9 +4,10 @@
  "kinds": {
   "verbatim": "byte for byte from docs/<source>",
   "stub": "written for the preview, no behaviour",
-  "host": "written for the preview (index.html, host.js, allow-list.js, phone.css)"
+  "host": "written for the preview (index.html, host.js, allow-list.js, phone.css)",
+  "filtered": "verbatim from docs/<source>, then hidden consults removed by the build"
  },
- "totalBytes": 1170424,
+ "totalBytes": 1169877,
  "fileCount": 61,
  "images": [
   {
@@ -191,10 +192,12 @@
   },
   {
    "path": "data/categories.js",
-   "sha256": "77ca55bb40857543334fbca2270a2d9978828fb06007ad31c04affd5f7e52dbd",
-   "kind": "verbatim",
+   "sha256": "75ee76a6f60d5988a493f7930aebaf07f6ced0b7916d4643c87fe6cbd3c910f3",
+   "kind": "filtered",
    "source": "docs/data/categories.js",
-   "bytes": 201781
+   "bytes": 201372,
+   "verbatimSha256": "77ca55bb40857543334fbca2270a2d9978828fb06007ad31c04affd5f7e52dbd",
+   "note": "Verbatim from the app except that consults myMedKitt hides (hiddenTreeIds) are removed by scripts/build-consult-data.mjs, so no shipped file names them. verbatimSha256 is the copy before filtering."
   },
   {
    "path": "data/dose-calc-optout.js",
@@ -211,10 +214,12 @@
   },
   {
    "path": "data/feature-flags.js",
-   "sha256": "8ec3232fcd1be04034c8e3a003e282cb977b6ee8660faee9fcc213c515044536",
-   "kind": "verbatim",
+   "sha256": "9cbd2f668e40a289688c2bef8a4985e82a690fdf4381bb8b24256b6639e7550b",
+   "kind": "filtered",
    "source": "docs/data/feature-flags.js",
-   "bytes": 1851
+   "bytes": 1713,
+   "verbatimSha256": "8ec3232fcd1be04034c8e3a003e282cb977b6ee8660faee9fcc213c515044536",
+   "note": "Verbatim from the app except that consults myMedKitt hides (hiddenTreeIds) are removed by scripts/build-consult-data.mjs, so no shipped file names them. verbatimSha256 is the copy before filtering."
   },
   {
    "path": "data/trees/svt.js",
