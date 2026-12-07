@@ -10,6 +10,121 @@ const FIELD_LABELS: Record<string, string> = {
   email: 'email address', display_name: 'display name', role_label: 'role', workplace: 'workplace', reason: 'reason', adult: 'the age box', rules: 'the community rules box',
 };
 
+const REASON_MAX = 500; // the reason textarea's maxlength
+const DEFAULT_QUESTION = 'Which medical topic brings you here?';
+const QUESTIONS: Record<string, string[]> = {
+  'What did you last look up on shift?': ['Physician', 'PA or NP', 'Resident or fellow'],
+  'What do you most often have to look up in a hurry?': ['Nurse', 'Paramedic or EMT'],
+  'Which drug question do you get asked most often?': ['Pharmacist'],
+  'Which topic was hardest to learn from a textbook?': ['Student'],
+  'Which topic do you most want a good teaching case for?': ['Educator'],
+  'Which consult or calculator do you wish existed?': ['Developer or engineer', 'Industry'],
+  'Which clinical process in your department needs a clearer protocol?': ['Administrator'],
+  [DEFAULT_QUESTION]: ['Other'],
+};
+const questionFor = (role: string): string => Object.keys(QUESTIONS).find(q => QUESTIONS[q].includes(role)) ?? DEFAULT_QUESTION;
+
+function node<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+const fire = (n: HTMLElement, type: string): void => { n.dispatchEvent(new Event(type, { bubbles: true })); };
+
+// Role door: pick a role, answer one question, and the answer prefills the request. The form stays hidden until the door is used or skipped.
+function mountRoleDoor(el: HTMLElement, form: HTMLFormElement, onFormShown: () => void): void {
+  const head = el.querySelector<HTMLElement>('.hub-page-head')!;
+  const note = el.querySelector<HTMLElement>('.circle-note');
+  const select = form.querySelector<HTMLSelectElement>('[name=role_label]')!;
+  const reason = form.querySelector<HTMLTextAreaElement>('[name=reason]')!;
+  const email = form.querySelector<HTMLInputElement>('[name=email]');
+
+  const door = node('section', 'role-door frame-box');
+  door.setAttribute('aria-labelledby', 'role-door-h');
+  const h = node('h2', 'role-door-h', 'Choose your role');
+  h.id = 'role-door-h';
+  const lede = node('p', 'role-door-lede', 'Pick the role closest to yours. I will ask you one question about medicine, and your answer starts your request.');
+  const grid = node('div', 'role-door-roles');
+  grid.setAttribute('role', 'group');
+  grid.setAttribute('aria-label', 'Role');
+  const panel = node('div', 'role-door-q');
+  panel.hidden = true;
+  const skip = node('button', 'role-door-skip', 'Go straight to the form');
+  skip.type = 'button';
+  door.append(h, lede, grid, panel, skip);
+  head.after(door);
+
+  const summary = node('p', 'role-door-summary');
+  summary.hidden = true;
+  const sumText = node('span', 'role-door-sum-text');
+  const back = node('button', 'role-door-skip', 'Back to the role door');
+  back.type = 'button';
+  summary.append(sumText, back);
+  door.after(summary);
+
+  let lastPrefill: string | null = null;
+  const showForm = (on: boolean): void => {
+    form.hidden = !on;
+    if (note) note.hidden = !on;
+    door.hidden = on;
+    summary.hidden = !on;
+    if (on) onFormShown();
+  };
+  showForm(false);
+
+  const choose = (role: string, btn: HTMLButtonElement): void => {
+    for (const b of Array.from(grid.children)) b.setAttribute('aria-pressed', String(b === btn));
+    const q = questionFor(role);
+    const max = REASON_MAX - q.length - 1;
+    panel.replaceChildren();
+    const lab = node('label', 'role-door-q-lab', q);
+    lab.htmlFor = 'role-door-answer';
+    const ta = node('textarea', 'role-door-q-in');
+    ta.id = 'role-door-answer';
+    ta.rows = 3;
+    ta.maxLength = max;
+    const left = node('p', 'role-door-q-meta', `${max} characters left.`);
+    left.setAttribute('aria-live', 'off');
+    ta.addEventListener('input', () => { left.textContent = `${max - ta.value.length} characters left.`; });
+    const rule = node('p', 'role-door-q-meta role-door-rule', 'No patient-identifying information, ever.');
+    const sent = node('p', 'role-door-q-meta', 'Your answer is sent with your request to join.');
+    const go = node('button', 'role-door-go', 'Continue to the request');
+    go.type = 'button';
+    go.addEventListener('click', () => {
+      select.value = role;
+      fire(select, 'input');
+      fire(select, 'change');
+      const a = ta.value.trim();
+      if (a && (reason.value === '' || reason.value === lastPrefill)) {
+        lastPrefill = `${q}\n${a}`;
+        reason.value = lastPrefill;
+        fire(reason, 'input');
+      }
+      sumText.textContent = `Role set to ${roleText(role)}. `;
+      showForm(true);
+      form.scrollIntoView({ block: 'start' });
+      const next = a ? reason : email;
+      if (next) next.focus({ preventScroll: true });
+    });
+    panel.append(lab, ta, left, rule, sent, go);
+    panel.hidden = false;
+    ta.focus({ preventScroll: true });
+    panel.scrollIntoView({ block: 'nearest' });
+  };
+
+  for (const role of ROLE_LABELS) {
+    const b = node('button', 'role-door-role');
+    b.type = 'button';
+    b.setAttribute('aria-pressed', 'false');
+    b.append(node('span', 'role-door-role-n', role), node('span', 'role-door-role-s', ' (self-declared)'));
+    b.addEventListener('click', () => choose(role, b));
+    grid.append(b);
+  }
+  skip.addEventListener('click', () => showForm(true));
+  back.addEventListener('click', () => { showForm(false); door.scrollIntoView({ block: 'start' }); });
+}
+
 export function renderCircleRequestForm(parent: HTMLElement): void {
   document.title = 'Ask to join the Circle — Kittech-Six';
   const el = document.createElement('section');
@@ -48,9 +163,17 @@ export function renderCircleRequestForm(parent: HTMLElement): void {
   let sending = false;
   const sync = (): void => { submit.disabled = !token || sending; };
 
-  void mountTurnstile(el.querySelector<HTMLElement>('[data-ts]')!, TURNSTILE_SITE_KEY, t => { token = t; sync(); },
-    () => { status.textContent = 'The human check could not load. Please reload the page and try again.'; })
-    .then(h => { handle = h; });
+  // The form is display:none until the role door is used or skipped, so the human check mounts once, the first time it is shown.
+  let checkMounted = false;
+  const startCheck = (): void => {
+    if (checkMounted) return;
+    checkMounted = true;
+    void mountTurnstile(el.querySelector<HTMLElement>('[data-ts]')!, TURNSTILE_SITE_KEY, t => { token = t; sync(); },
+      () => { status.textContent = 'The human check could not load. Please reload the page and try again.'; })
+      .then(h => { handle = h; });
+  };
+
+  mountRoleDoor(el, form, startCheck);
 
   const val = (n: string): string => String(new FormData(form).get(n) ?? '').trim();
   form.addEventListener('submit', async e => {
