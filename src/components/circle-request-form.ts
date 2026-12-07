@@ -44,6 +44,7 @@ function mountRoleDoor(el: HTMLElement, form: HTMLFormElement, onFormShown: () =
   door.setAttribute('aria-labelledby', 'role-door-h');
   const h = node('h2', 'role-door-h', 'Choose your role');
   h.id = 'role-door-h';
+  h.tabIndex = -1;
   const lede = node('p', 'role-door-lede', 'Pick the role closest to yours. I will ask you one question about medicine, and your answer starts your request.');
   const grid = node('div', 'role-door-roles');
   grid.setAttribute('role', 'group');
@@ -121,8 +122,19 @@ function mountRoleDoor(el: HTMLElement, form: HTMLFormElement, onFormShown: () =
     b.addEventListener('click', () => choose(role, b));
     grid.append(b);
   }
-  skip.addEventListener('click', () => showForm(true));
-  back.addEventListener('click', () => { showForm(false); door.scrollIntoView({ block: 'start' }); });
+  const syncSummary = (): void => { sumText.textContent = select.value ? `Role set to ${roleText(select.value)}. ` : ''; };
+  select.addEventListener('change', syncSummary);
+  skip.addEventListener('click', () => {
+    syncSummary();
+    showForm(true);
+    email?.focus({ preventScroll: true });
+  });
+  back.addEventListener('click', () => {
+    showForm(false);
+    door.scrollIntoView({ block: 'start' });
+    const pressed = grid.querySelector<HTMLElement>('[aria-pressed=true]');
+    (pressed ?? h).focus({ preventScroll: true });
+  });
 }
 
 export function renderCircleRequestForm(parent: HTMLElement): void {
@@ -189,6 +201,7 @@ export function renderCircleRequestForm(parent: HTMLElement): void {
     sending = false;
     if (!r.error) {
       handle?.remove();
+      el.querySelectorAll('.role-door, .role-door-summary').forEach(n => n.remove());
       el.querySelector('[data-circle-form]')!.replaceWith(Object.assign(document.createElement('p'), {
         className: 'circle-done', textContent: 'Request received. If the address is valid, we have sent an email asking you to confirm it. Requests are reviewed within a few days, and you will hear back only if you are approved.',
       }));

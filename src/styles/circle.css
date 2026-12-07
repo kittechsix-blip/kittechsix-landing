@@ -60,7 +60,7 @@
 @media (min-width: 700px) { .role-door-roles { grid-template-columns: repeat(3, 1fr); } .role-door { padding: 28px 28px 22px; } }
 @media (prefers-reduced-motion: no-preference) { .role-door-q { animation: role-door-in .18s ease-out; } }
 @keyframes role-door-in { from { opacity: 0; transform: translateY(4px); } }
-.circle-flow .hub-page-head { padding-bottom: 14px; }
+.circle-flow:has(.role-door) .hub-page-head { padding-bottom: 14px; }
 .circle-flow [data-circle-form][hidden], .circle-flow .circle-note[hidden] { display: none; }
-.circle-flow .hub-page-head h1 { font-size: clamp(2rem, 8vw, 3rem); }
-.circle-flow .hub-intro { font-size: 1.05rem; margin-top: 10px; }
+.circle-flow:has(.role-door) .hub-page-head h1 { font-size: clamp(2rem, 8vw, 3rem); }
+.circle-flow:has(.role-door) .hub-intro { font-size: 1.05rem; margin-top: 10px; }
