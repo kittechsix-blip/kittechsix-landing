@@ -79,3 +79,24 @@ in a coordinated maintenance window. Never log either credential or applicant da
 
 Tests: `node --test tests/circle-notifications.test.mjs`, `bunx tsc --noEmit`,
 `bun run build`, and the separate rollback-only database fixture.
+
+## Circle Release 1 (new Circle-only Supabase project) — APPLIED 2026-12-07 to kittech-circle (ocpcxnayfxszzwiwvmqr); legacy-retire file NOT applied
+
+Files: `2026-12-07-circle-r1-requests-auth.sql` (apply to the NEW project only),
+`2026-12-07-circle-legacy-retire.sql` (SHARED project, only on the owner's go),
+`test-circle-r1.mjs` (generates `circle-r1-test.generated.sql`, not committed).
+
+Order: create the Circle project; apply the r1 migration; insert the SHA-256 of a random `CIRCLE_DB_KEY`
+into `circle_private.config`; add moderators by hand (`insert into public.moderators`); dashboard > Auth > Hooks:
+"Before User Created" -> `public.circle_before_user_created`, "Send Email" -> HTTPS
+`https://kittech-six.org/api/circle-auth-email` (generate the secret there, store it as `CIRCLE_AUTH_HOOK_SECRET`);
+Auth > Email: OTP length 6, expiry 900 seconds; Auth > Rate limits: keep email limits low.
+Vercel env names: `CIRCLE_SUPABASE_URL`, `CIRCLE_SUPABASE_ANON_KEY`, `CIRCLE_DB_KEY`, `TURNSTILE_SECRET_KEY`,
+`CIRCLE_IP_PEPPER`, `CIRCLE_AUTH_HOOK_SECRET` (plus existing `CLOUDFLARE_EMAIL_API_TOKEN`, `CRON_SECRET`).
+Until `CIRCLE_SUPABASE_URL`, `CIRCLE_SUPABASE_ANON_KEY` and `CIRCLE_DB_KEY` are set, the API keeps serving the
+legacy email-only request flow on the shared project; request bodies with the new fields get 503.
+Run the legacy-retire file only after the new flow is live (it breaks the legacy path).
+
+Test: generate with `node scripts/sql/test-circle-r1.mjs`, then run the generated file on an EMPTY scratch
+Supabase project or branch (it applies the migration inside one transaction and rolls back). Never on the shared project.
+API tests: `node --test tests/`.

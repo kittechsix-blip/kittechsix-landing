@@ -8,7 +8,6 @@ import { PROJECTS, FEATURED_CLINICAL_TOOL_IDS, FEATURED_LEARNING_IDS, type Proje
 import { WORK_APPS } from '../data/app-registry.js';
 import { releaseUrl, previewHref } from '../data/release.js';
 import { SOCIAL_ICONS } from './footer.js';
-import { requestCircle } from '../utils/circle-request.js';
 import { pickerMarkup, mountPickers, type PickerCfg } from './app-picker.js';
 
 // Flagship links go to the on-site preview until each app launches (data/release.ts).
@@ -161,15 +160,10 @@ export function renderHome(parent: HTMLElement): void {
       <p>Almost every tool here started as a question from a colleague on shift. Join the circle to hear when something ships.</p>
     </div>
     <div class="kx-circle frame-box">
-      <div><h3>Join the Educator Circle</h3><p>For residents, attendings and educators who teach with technology. One email when something ships, early access, and first say on what gets built next. Nothing else.</p></div>
-      <form id="kx-circle" novalidate>
-        <input type="email" name="email" required autocomplete="email" placeholder="you@hospital.org" aria-label="Email">
-        <input class="kx-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <button class="kx-btn kx-btn-cu" type="submit">Join the circle</button>
-        <p class="kx-status" role="status"></p>
-      </form>
+      <div><h3>Join the Circle</h3><p>For anyone who works in healthcare or health tech. Tell us a little about yourself and your request is reviewed within a few days.</p></div>
+      <div><a class="kx-btn kx-btn-cu" href="#/circle/request">Ask to join the Circle</a></div>
     </div>
-    <a class="kx-circle-link" href="#/circle">The Circle: a forum for people who use myMedKitt and my-vertigo-app, coming soon <span aria-hidden="true">→</span></a>
+    <a class="kx-circle-link" href="#/circle">The Circle: a forum for people who use myMedKitt and my-vertigo-app <span aria-hidden="true">→</span></a>
   </section>
 
   <section class="kx-band" id="kx-about" aria-labelledby="kx-about-h">
@@ -216,42 +210,9 @@ export function renderHome(parent: HTMLElement): void {
     btn.addEventListener('click', () => document.getElementById(btn.dataset.kxScroll ?? '')?.scrollIntoView({ behavior: 'smooth' }));
   });
 
-  mountCircleForm(root);
 }
 
 /** Called when leaving the home route so the dark ground never bleeds into other pages. */
 export function leaveHome(): void {
   document.body.classList.remove('kx-body');
-}
-
-// ---- Educator Circle ------------------------------------------------------
-
-function setStatus(form: HTMLFormElement, text: string, ok: boolean): void {
-  const el = form.querySelector<HTMLElement>('.kx-status');
-  if (!el) return;
-  el.textContent = text;
-  el.classList.toggle('ok', ok);
-}
-
-function mountCircleForm(root: HTMLElement): void {
-  const form = root.querySelector<HTMLFormElement>('#kx-circle');
-  if (!form) return;
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (!form.reportValidity()) return;
-    const data = new FormData(form);
-    if (String(data.get('website') ?? '')) return;
-    const email = String(data.get('email') ?? '').trim();
-    const btn = form.querySelector<HTMLButtonElement>('button[type=submit]');
-    if (btn) btn.disabled = true;
-    const result = await requestCircle(email);
-    if (btn) btn.disabled = false;
-    // The server returns the same saved response for first and repeat requests.
-    if (!result.error) {
-      form.reset();
-      setStatus(form, 'Your Circle request is saved. I’ll be in touch.', true);
-    } else {
-      setStatus(form, 'That didn’t go through. Please check the address and try again.', false);
-    }
-  });
 }

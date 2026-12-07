@@ -1,6 +1,9 @@
 // The Circle — coming-soon page for the forum (#/circle). Read-only copy plus the existing Educator Circle signup.
 
 import { renderEmailSignup } from './email-signup.js';
+import { circleConfigured, roleText, ROLE_LABELS } from '../utils/circle-config.js';
+import { getSession, signOut, onCircleAuthChange } from '../utils/circle-auth.js';
+import { circleMe, updateProfile, isModerator } from '../utils/circle-api.js';
 
 const ROOMS: ReadonlyArray<readonly [string, string]> = [
   ['Cases and Medicine', 'Talk through cases and the medicine behind them, colleague to colleague.'],
@@ -29,7 +32,7 @@ export function renderCircle(parent: HTMLElement): void {
   el.setAttribute('data-circle', '');
   el.innerHTML = `
     <header class="hub-page-head"><p class="hub-kicker">The Circle</p><h1>A place to talk shop. Opening soon.</h1><p class="hub-intro">The Circle is a forum for clinicians who use myMedKitt and my-vertigo-app. Talk about cases and medicine, how you use the apps, ideas, and the content you want added.</p></header>
-    <p class="circle-stage"><span class="circle-chip circle-chip-soon">Not open yet</span><span>Opening in stages: first me, then invited people, then everyone.</span></p>
+    <div class="circle-entry" data-circle-entry></div>
     <section class="circle-finder" aria-labelledby="circle-finder-h">
       <h2 id="circle-finder-h">Choose a Circle room</h2>
       <div class="circle-finder-choices" role="group" aria-label="Rooms">
@@ -38,10 +41,10 @@ export function renderCircle(parent: HTMLElement): void {
       <div class="circle-finder-panel" aria-live="polite">
         <h3 data-finder-name>${ROOMS[0]![0]}</h3>
         <p data-finder-desc>${ROOMS[0]![1]}</p>
-        <button type="button" class="circle-finder-join" data-finder-join>Join the Circle invitation list</button>
+        <a class="circle-finder-join" href="#/circle/request">Ask to join the Circle</a>
       </div>
     </section>
-    <button type="button" class="hub-primary circle-cta" data-circle-scroll>Be invited first</button>
+    <a class="hub-primary circle-cta" href="#/circle/request">Ask to join</a>
 
     <section class="circle-band" aria-labelledby="circle-rooms-h">
       <h2 id="circle-rooms-h">Five rooms</h2>
@@ -88,14 +91,14 @@ export function renderCircle(parent: HTMLElement): void {
       <h2 id="circle-who-h">Who can do what</h2>
       <dl class="circle-who">
         <div><dt>Read</dt><dd>Anyone can read.</dd></div>
-        <div><dt>Post</dt><dd>Posting needs a free account, made with an e-mail link.</dd></div>
+        <div><dt>Post</dt><dd>Posting is for approved members, who sign in with an emailed code.</dd></div>
         <div><dt>Name</dt><dd>You choose a display name and an optional role label.</dd></div>
       </dl>
     </section>
 
     <section class="circle-band circle-invite" id="circle-invite" aria-labelledby="circle-invite-h">
-      <h3 id="circle-invite-h">Be invited first</h3>
-      <p>The Educator Circle list hears first. For residents, attendings and educators who teach with technology. One email when something ships, early access, and first say on what gets built next. Nothing else.</p>
+      <h3 id="circle-invite-h">Ask to join</h3>
+      <p>The Circle is for anyone who works in healthcare or health tech. Tell us a little about yourself and your request is reviewed within a few days.</p>
       <div class="circle-slot" data-circle-slot></div>
     </section>
   `;
@@ -116,17 +119,8 @@ export function renderCircle(parent: HTMLElement): void {
     vote.parentElement!.querySelector('output')!.textContent = voted ? 'Your sample vote is counted.' : 'Your sample vote was removed.';
   };
 
-  const invite = el.querySelector<HTMLElement>('#circle-invite')!;
-  const slot = el.querySelector<HTMLElement>('[data-circle-slot]')!;
-  renderEmailSignup(slot, 'educator-circle');
-
-  const goInvite = (): void => {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    invite.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
-    slot.querySelector<HTMLInputElement>('input')?.focus({ preventScroll: true });
-  };
-  el.querySelector<HTMLButtonElement>('[data-circle-scroll]')!.addEventListener('click', goInvite);
-  el.querySelector<HTMLButtonElement>('[data-finder-join]')!.addEventListener('click', goInvite);
+  renderEmailSignup(el.querySelector<HTMLElement>('[data-circle-slot]')!, 'educator-circle');
+  mountEntry(el.querySelector<HTMLElement>('[data-circle-entry]')!);
 
   const choices = Array.from(el.querySelectorAll<HTMLButtonElement>('.circle-finder-choice'));
   const fName = el.querySelector<HTMLElement>('[data-finder-name]')!;
@@ -173,4 +167,51 @@ export function renderCircle(parent: HTMLElement): void {
     e.preventDefault();
     stops[setStage(next)]!.focus();
   });
+}
+
+
+// Entry points and signed-in state. Member data comes from the server; user text is set with textContent.
+function mountEntry(box: HTMLElement): void {
+  const render = async (): Promise<void> => {
+    box.textContent = '';
+    if (!circleConfigured()) {
+      const p = document.createElement('p'); p.className = 'circle-stage';
+      p.textContent = 'Requests open soon.';
+      box.appendChild(p);
+      return;
+    }
+    const session = await getSession();
+    const me = session ? await circleMe() : null;
+    if (!box.isConnected) return;
+    box.textContent = '';
+    if (!me) {
+      box.innerHTML = '<p class="circle-stage"><a class="hub-primary circle-cta" href="#/circle/request">Ask to join</a> <a class="circle-link" href="#/circle/sign-in">Sign in</a></p>';
+      return;
+    }
+    const wrap = document.createElement('div'); wrap.className = 'circle-member';
+    const h = document.createElement('p'); h.className = 'circle-stage'; h.textContent = "You're in. Discussion opens shortly.";
+    const who = document.createElement('p'); who.textContent = `${me.display_name}, ${roleText(me.role_label)}`;
+    const form = document.createElement('form'); form.className = 'circle-form'; form.noValidate = true;
+    form.innerHTML = '<label for="cm-name">Display name</label><input id="cm-name" type="text" required maxlength="60"><label for="cm-role">Role</label><select id="cm-role"></select><button type="submit" class="circle-btn">Save profile</button><p class="circle-status" role="status" aria-live="polite"></p>';
+    const name = form.querySelector<HTMLInputElement>('#cm-name')!; name.value = me.display_name;
+    const role = form.querySelector<HTMLSelectElement>('#cm-role')!;
+    for (const r of ROLE_LABELS) { const o = document.createElement('option'); o.value = r; o.textContent = roleText(r); role.appendChild(o); }
+    role.value = me.role_label;
+    const st = form.querySelector<HTMLElement>('.circle-status')!;
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      st.textContent = (await updateProfile(name.value.trim(), role.value)) ? 'Profile saved.' : 'That did not save. The name may be taken. Please try another.';
+    });
+    const out = document.createElement('button'); out.type = 'button'; out.className = 'circle-btn'; out.textContent = 'Sign out';
+    out.addEventListener('click', () => { void signOut(); });
+    wrap.append(h, who, form, out);
+    if (await isModerator()) {
+      const a = document.createElement('a'); a.className = 'circle-link'; a.href = '#/circle/moderate'; a.textContent = 'Moderate requests';
+      wrap.appendChild(a);
+    }
+    box.appendChild(wrap);
+  };
+  const off = onCircleAuthChange(() => { if (box.isConnected) void render(); else off(); });
+  void render();
 }

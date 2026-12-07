@@ -4,3 +4,36 @@
 [data-request-preview] button, .circle-ballot button { min-height:44px; width:fit-content; font:inherit; }
 .circle-ballot { display:grid; gap:.5rem; margin-block:1rem; }
 [data-request-preview] output, .circle-ballot output { overflow-wrap:anywhere; }
+
+/* Circle release 1: request, confirm, decide, sign-in, moderation. Existing tokens only. */
+.circle-flow { max-width: 40rem; }
+.circle-form { display: grid; gap: .5rem; max-width: 38rem; margin-block: 1rem; }
+.circle-form label { font: 600 .95rem/1.4 var(--font-text); color: var(--ink); }
+.circle-form input[type=text], .circle-form input[type=email], .circle-form select, .circle-form textarea {
+  min-height: 44px; width: 100%; padding: 8px 12px; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--border-strong); border-radius: 4px; }
+.circle-form textarea { min-height: 6rem; }
+.circle-form input:focus-visible, .circle-form select:focus-visible, .circle-form textarea:focus-visible { outline: 2px solid var(--accent-press); outline-offset: 2px; }
+.circle-check { display: flex; align-items: center; gap: .6rem; min-height: 44px; font-weight: 400; }
+.circle-check input { width: 24px; height: 24px; flex: none; }
+.circle-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.circle-ts { min-height: 65px; }
+.circle-submit:disabled, .circle-btn:disabled { opacity: .55; cursor: not-allowed; }
+.circle-btn { min-height: 44px; padding: 8px 18px; font: 600 1rem/1.4 var(--font-text); color: var(--ink); background: var(--paper); border: 1px solid var(--ink); border-radius: 4px; cursor: pointer; width: fit-content; }
+.circle-btn:hover { background: var(--paper-warm); }
+.circle-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-press); }
+.circle-finder-join { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-press); font-weight: 600; }
+.circle-cta { text-decoration: none; }
+.circle-status, .circle-note, .circle-privacy, .circle-done { color: var(--ink-2); overflow-wrap: anywhere; }
+.circle-privacy { font-size: .9rem; max-width: 38rem; }
+.circle-preview { display: grid; gap: .75rem; margin-block: 1rem; }
+.circle-preview dt { font-weight: 600; color: var(--ink-3); font-size: .85rem; }
+.circle-preview dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.circle-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-block: 1rem; }
+.circle-tabs { display: flex; gap: .5rem; margin-block: 1rem; }
+.circle-tab { min-height: 44px; padding: 8px 16px; font: 600 1rem/1.4 var(--font-text); background: var(--paper); border: 1px solid var(--ink); border-radius: 4px; }
+.circle-tab[aria-selected=true] { background: var(--copper-50); border-color: var(--accent-press); color: var(--copper-900); }
+.circle-reqs { list-style: none; padding: 0; display: grid; gap: 1rem; }
+.circle-req { padding: 1rem; border: 1px solid var(--hairline); border-radius: 4px; background: var(--paper); }
+.circle-req p { overflow-wrap: anywhere; }
+.circle-member { display: grid; gap: .5rem; margin-top: 28px; }
+.circle-request-link { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }

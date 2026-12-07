@@ -33,7 +33,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://kzzqloklnxlqbccxbxgr.supabase.co; frame-ancestors 'none'; form-action 'self'; object-src 'none'; base-uri 'self'"
+          "value": "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://kzzqloklnxlqbccxbxgr.supabase.co https://ocpcxnayfxszzwiwvmqr.supabase.co; frame-src https://challenges.cloudflare.com; frame-ancestors 'none'; form-action 'self'; object-src 'none'; base-uri 'self'"
         },
         {
           "key": "X-Frame-Options",
@@ -66,6 +66,15 @@
       "maxDuration": 60
     },
     "api/circle-request.mjs": {
+      "maxDuration": 30
+    },
+    "api/circle-confirm.mjs": {
+      "maxDuration": 30
+    },
+    "api/circle-decision.mjs": {
+      "maxDuration": 30
+    },
+    "api/circle-auth-email.mjs": {
       "maxDuration": 30
     }
   }
