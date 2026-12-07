@@ -146,24 +146,30 @@ revoke all on function circle_private.screen_norm(text) from public, anon, authe
 
 create or replace function circle_private.screen_text(t text) returns text[] language plpgsql immutable set search_path = pg_catalog as $$
 declare n text := circle_private.screen_norm(t); r text[] := '{}';
+        -- links and citation ids (PubMed, DOI, PMC) carry long numbers and /yyyy/mm/dd/ paths: the number and date rules do not read them
+        nu text; dt text;
         mon text := '(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sep(t(ember)?)?|oct(ober)?|nov(ember)?|dec(ember)?)';
 begin
  if n = '' then return r; end if;
- if n ~* ('\m' || mon || '\.? [0-9]{1,2}(st|nd|rd|th)?,? (19|20)[0-9]{2}\M')
-    or n ~* ('\m[0-9]{1,2}(st|nd|rd|th)? (of )?' || mon || '\.?,? (19|20)[0-9]{2}\M')
-    or n ~ '\m(0?[1-9]|1[0-2])[/.](0?[1-9]|[12][0-9]|3[01])[/.]([0-9]{4}|[0-9]{2})\M'
-    or n ~ '\m(0?[1-9]|[12][0-9]|3[01])[/.](0?[1-9]|1[0-2])[/.](19|20)[0-9]{2}\M'
-    or n ~ '\m(19|20)[0-9]{2}[/.-](0?[1-9]|1[0-2])[/.-](0?[1-9]|[12][0-9]|3[01])\M'
-    or n ~ '\m(0?[1-9]|1[0-2])-(0?[1-9]|[12][0-9]|3[01])-(19|20)[0-9]{2}\M'
-    or n ~ '\m(0?[1-9]|[12][0-9]|3[01])-(0?[1-9]|1[0-2])-(19|20)[0-9]{2}\M' then r := array_append(r, 'date'::text); end if;
+ nu := regexp_replace(n, '(https?://[^ ]+|\m(pmid|pmc(id)?|doi):? ?[^ ]+)', ' ', 'gi');
+ dt := regexp_replace(nu, '\m(v|version|ios|android|build) ?[0-9]+(\.[0-9]+)+', ' ', 'gi');
+ if dt ~* ('\m' || mon || '\.? [0-9]{1,2}(st|nd|rd|th)?,? (19|20)[0-9]{2}\M')
+    or dt ~* ('\m[0-9]{1,2}(st|nd|rd|th)? (of )?' || mon || '\.?,? (19|20)[0-9]{2}\M')
+    or dt ~ '\m(0?[1-9]|1[0-2])[/.](0?[1-9]|[12][0-9]|3[01])[/.]([0-9]{4}|[0-9]{2})\M'
+    or dt ~ '\m(0?[1-9]|[12][0-9]|3[01])[/.](0?[1-9]|1[0-2])[/.](19|20)[0-9]{2}\M'
+    or dt ~ '\m(19|20)[0-9]{2}[/.-](0?[1-9]|1[0-2])[/.-](0?[1-9]|[12][0-9]|3[01])\M'
+    or dt ~ '\m(0?[1-9]|1[0-2])-(0?[1-9]|[12][0-9]|3[01])-(19|20)[0-9]{2}\M'
+    or dt ~ '\m(0?[1-9]|[12][0-9]|3[01])-(0?[1-9]|1[0-2])-(19|20)[0-9]{2}\M' then r := array_append(r, 'date'::text); end if;
  if n ~* '\m(9[0-9]|1[0-4][0-9]) ?-? ?(yo\M|y/o\M|y\.o\.|(yr|year)s?[- ]?old\M)'
-    or n ~* '\mage[d]? ?:? ?(9[0-9]|1[0-4][0-9])\M' then r := array_append(r, 'age'::text); end if;
- if n ~ '[0-9]{6,}' or n ~ '[0-9]{3}-[0-9]{2}-[0-9]{4}' then r := array_append(r, 'number'::text); end if;
+    or n ~* '\mage[d]? ?:? ?(9[0-9]|1[0-4][0-9])\M'
+    or n ~* '\m(9[0-9]|1[0-4][0-9]) ?(yom|yof|m|male|female)\M' then r := array_append(r, 'age'::text); end if;
+ nu := regexp_replace(nu, '[0-9]{6,} ?(units?|iu|cells?|/?[µμ]?u?l|/mm3|k/[µμ]l|copies|mcg|mg|g|ml|l)\M', ' ', 'gi');
+ if nu ~ '[0-9]{6,}' or nu ~ '[0-9]{3}-[0-9]{2}-[0-9]{4}' then r := array_append(r, 'number'::text); end if;
  if n ~ '(^|[^0-9])(\+?1[ .-]?)?\(?[0-9]{3}\)?[ .-]?[0-9]{3}[ .-][0-9]{4}([^0-9]|$)'
     or n ~ '\+[0-9][0-9 .()-]{7,}[0-9]' then r := array_append(r, 'phone'::text); end if;
  if n ~ '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' then r := array_append(r, 'email'::text); end if;
- if n ~ '(^|[^A-Za-z0-9._%+-])@[A-Za-z0-9_]{2,}' then r := array_append(r, 'handle'::text); end if;
- if n ~* '\m(mrn|dob|date of birth|medical records?)\M' then r := array_append(r, 'label'::text); end if;
+ if n ~ '(^|[^A-Za-z0-9._%+-])@[A-Za-z_][A-Za-z0-9_]+' then r := array_append(r, 'handle'::text); end if;
+ if n ~* '\m(mrn|date of birth)\M' or n ~* '\mmedical record (number\M|no\M\.?|#)' or n ~ '\mDOB\M' then r := array_append(r, 'label'::text); end if;
  if n ~ '\m(Mr|Mrs|Ms|Dr)\M\.? [A-Z][a-z]+' then r := array_append(r, 'name'::text); end if;
  if (select count(*) from regexp_matches(n, '(https?://|www\.)[^ ]+', 'gi')) > 2 then r := array_append(r, 'links'::text); end if;
  return r;
@@ -388,7 +394,9 @@ begin
  select b.has_status into v_has_status from circle_private.boards b where b.slug = p_board;
  if not found or v_kind not in ('discussion', 'challenge') or p_app_tag is null or p_app_tag not in ('mymedkitt', 'my-vertigo-app')
     or length(v_title) not between 3 and 140 or length(v_body) not between 1 and 5000
-    or v_title ~ '[[:cntrl:]]' or regexp_replace(v_body, '[' || chr(10) || chr(13) || chr(9) || ']', '', 'g') ~ '[[:cntrl:]]'
+    or v_title ~ '[[:cntrl:]]'
+    or v_title ~ ('[' || chr(8234) || '-' || chr(8238) || chr(8294) || '-' || chr(8297) || chr(8203) || '-' || chr(8205) || chr(65279) || ']')
+    or regexp_replace(v_body, '[' || chr(10) || chr(13) || chr(9) || ']', '', 'g') ~ '[[:cntrl:]]'
     or (v_consult is not null and v_consult !~ '^[a-z0-9-]{1,80}(#[a-z0-9-]{1,80})?$')
     or (v_source is not null and (length(v_source) > 300 or v_source !~ '^https?://[^[:space:]]+$'))
     or (v_kind = 'challenge' and (p_board <> 'cases-and-medicine' or v_consult is null or v_source is null)) then
@@ -399,7 +407,7 @@ begin
    raise exception 'rate_limited' using errcode = '54000';
  end if;
  select m.first_post_approved into v_first from public.members m where m.user_id = uid;
- v_flags := circle_private.screen_many(array[v_title, v_body, v_source]);
+ v_flags := circle_private.screen_many(array[v_title, v_body, v_source, v_consult]);
  if not v_first and not public.is_moderator() then v_state := 'pending'; v_hold := 'first_post';
  elsif cardinality(v_flags) > 0 then v_state := 'pending'; v_hold := 'screen';
  else v_state := 'live'; v_hold := null; end if;
@@ -482,7 +490,9 @@ begin
  if p_target_kind = 'thread' then
    select t.state, t.author_id, t.mod_cleared_at into v_state, v_author, v_cleared from circle_private.threads t where t.id = p_target_id for update;
  else
-   select r.state, r.author_id, r.mod_cleared_at into v_state, v_author, v_cleared from circle_private.replies r where r.id = p_target_id for update;
+   select r.state, r.author_id, r.mod_cleared_at into v_state, v_author, v_cleared
+     from circle_private.replies r join circle_private.threads t on t.id = r.thread_id
+     where r.id = p_target_id and t.state = 'live' for update of r;
  end if;
  if not found or v_state <> 'live' then raise exception 'not_found' using errcode = 'P0002'; end if;
  if v_author = uid or (v_author is not null and exists (select 1 from public.moderators d where d.user_id = v_author)) then
@@ -496,7 +506,9 @@ begin
  exception when unique_violation then
    raise exception 'already_reported' using errcode = '23505';
  end;
- v_hides := v_cleared is null and (select count(*) from circle_private.reports x where x.reporter_id = uid and x.resolution = 'restored') < 2;
+ v_hides := v_cleared is null
+   and exists (select 1 from public.members m where m.user_id = uid and m.first_post_approved)
+   and (select count(*) from circle_private.reports x where x.reporter_id = uid and x.resolution = 'restored') < 2;
  if v_hides then
    if p_target_kind = 'thread' then
      update circle_private.threads t set state = 'hidden', hold_reason = 'report' where t.id = p_target_id;

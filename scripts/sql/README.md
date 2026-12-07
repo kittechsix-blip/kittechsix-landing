@@ -104,7 +104,7 @@ API tests: `node --test tests/`.
 ## Circle Release 2a (forum backend) — NOT APPLIED; gate closed by design
 
 Files: `2026-12-08-circle-r2-forum.sql` (apply to the Circle project only, after Release 1), `2026-12-08-circle-r2-forum-rollback.sql`
-(drops only what R2 created and gives anon/authenticated their `public_profiles` select back; DESTROYS all forum content),
+(drops only what R2 created; DESTROYS all forum content; does NOT give anon/authenticated their `public_profiles` select back, see Rollback),
 `test-circle-r2.mjs` (generates `circle-r2-test.generated.sql`, not committed), `test-circle-r2-pglite.mjs` (fast local loop, see below).
 
 What the migration does: adds `forum_open` (default false) and `forum_testers` (default empty) to `circle_private.config`; creates six tables in
@@ -135,7 +135,16 @@ Order (the owner runs each step in the Supabase SQL editor of the Circle project
    update circle_private.config set forum_testers = forum_testers || '00000000-0000-0000-0000-000000000000'::uuid;   -- placeholder id
    -- to add yourself the same way, use your own auth.users id. To remove: array_remove(forum_testers, '<id>'::uuid)
    ```
-   Run every member path (first post held, approve, reply, vote, report, delete), then remove the test rows and the tester before opening.
+   Run every member path (first post held, approve, reply, vote, report, delete), then clean up and remove the tester before opening. `mod_log` is
+   append-only (a row delete is refused) and deleting threads would leave reports behind, so clear the forum tables together as the owner in the SQL editor:
+   ```sql
+   truncate circle_private.mod_log, circle_private.reports, circle_private.votes, circle_private.replies, circle_private.threads;
+   delete from circle_private.rate_buckets where key like 'forum-vote:%';
+   ```
+   Boards, config and members are untouched. The tester's `first_post_approved` stays true unless you reset it (their next post would skip the first-post hold):
+   ```sql
+   update public.members set first_post_approved = false where user_id = '00000000-0000-0000-0000-000000000000';   -- placeholder id
+   ```
 6. **Open the gate. Do not run until the community rules, forum terms and privacy text exist.** One reviewed statement, run by you, never by the app:
    ```sql
    -- DO NOT RUN until the community rules, forum terms and privacy text exist.
@@ -145,11 +154,20 @@ Order (the owner runs each step in the Supabase SQL editor of the Circle project
 
 Notes for the privacy and terms text: a deleted account's posts stay, without the name; removal erases title, body, source and consult reference and
 removes every reply beneath; resolved report reasons are erased; the moderation log keeps ids and actions only. The screen flags full dates, ages over 89,
-long numbers, phone numbers, emails and handles, record/birth-date labels, titled names and more than two links; it does not edit. Known misses:
-spelled-out dates and ages, ages by decade, a lower-case title, and a rare story that identifies someone. A title plus capitalised word (such as an eponym
-like "Dr Epley") is held for a moderator.
+long numbers, phone numbers, emails and handles, record/birth-date labels, titled names and more than two links; it does not edit. Links and citation ids (PubMed, DOI, PMC) are not read by the number and date rules, and a long number followed by a unit ("2400000 units") passes.
+Accepted false positives: a bare 6-digit number ("platelets 150000"), a short numeric date ("take 1/2/25 split"), any phone number (poison control), and a title plus
+capitalised word (such as an eponym like "Dr Epley"; owner decision pending), all held for a moderator.
+Known misses (the screen does not catch these; SQL and browser agree on them except the last):
+- "92F"/"92M" shorthand, "92 years of age", "age=92", "in her 90's"
+- dates without a year ("seen 3/14", "seen on March 14")
+- "MR# 12345", "chart 12345"
+- 7-digit phone numbers ("call 555-0142")
+- "Doctor Smith", "DR. SMITH", "Nurse Jones" and any name without a title
+- text next to non-ASCII letters (SQL and browser differ there)
 
-Rollback: run `2026-12-08-circle-r2-forum-rollback.sql`. Release 1 objects and grants are untouched.
+Rollback: run `2026-12-08-circle-r2-forum-rollback.sql`. Release 1 objects and grants are untouched, with one deliberate exception: `public.public_profiles` stays
+revoked from anon and authenticated (that revoke is already on production as its own fix and nothing reads the view), so rolled-back state differs from the
+Release 1 snapshot in that one ACL. The rollback also leaves behind the `members.first_post_approved` flags and any `forum-vote:*` rate buckets.
 
 Local tests (no database needed): `node --test tests/` (browser screen and wrappers), and the PGlite loop, which really executes R1 + R2 on a stubbed
 Supabase (superuser session, one connection, no concurrency, no real Auth or PostgREST):

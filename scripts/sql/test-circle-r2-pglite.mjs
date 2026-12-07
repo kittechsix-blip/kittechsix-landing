@@ -657,6 +657,78 @@ ok('author text is shown with role_label only (the client adds "(self-declared)"
   const a = (await rpc(anon, 'forum_thread', host, null, null, 50)).items[0].author; return same(Object.keys(a).sort(), ['display_name', 'role_label']);
 })());
 
+// ---------------------------------------------------------------- 10b. security review fixes
+console.log('# review fixes');
+await gate(true);
+const newMember = async (n, approved) => {
+  await sql(`insert into auth.users(id,aud,role,email,email_confirmed_at) values ($1,'authenticated','authenticated',$2,now())`, [U(n), `u${n}@example.invalid`]);
+  await sql(`insert into public.members(user_id,display_name,role_label,first_post_approved) values ($1,$2,'Other',$3)`, [U(n), `Member ${n}`, approved]);
+  return user(U(n));
+};
+const V1 = await newMember(201, true), V2 = await newMember(202, false), V3 = await newMember(203, true);
+// fix 1: a citation does not hold a challenge
+const chal = await postThread(V1, {board: 'cases-and-medicine', kind: 'challenge', consult: 'sepsis-bundle', source: 'https://pubmed.ncbi.nlm.nih.gov/26314489/', title: 'Is the 30 mL/kg still right?', body: 'See the trial linked as the source (PMID 31475795, doi:10.1056/NEJMoa1507574).'});
+ok('fix 1: a challenge with a PubMed source from an approved member goes live', chal.ok && chal.r.state === 'live', sh(chal));
+// fix 3: a member with no approved post cannot hide a post, but the report is stored and queued
+const tgt3 = await mkThread({board: 'using-the-apps', author: B, title: 'Fix three target'});
+const rep3 = await tryRpc(V2, 'forum_report', 'thread', tgt3, 'spam');
+ok('fix 3: a report from a member with no approved post answers received', rep3.ok && same(rep3.r, {state: 'received', hold_reason_plain: null}), sh(rep3));
+ok('fix 3: that report did not hide the thread', (await rowState('thread', tgt3)) === 'live');
+ok('fix 3: that report is stored and queued', (await count('reports', `target_id='${tgt3}' and reporter_id='${U(202)}' and resolved_at is null`)) === 1);
+const tgt3b = await mkThread({board: 'using-the-apps', author: B, title: 'Fix three control'});
+ok('fix 3: an approved member\'s report still hides', (await tryRpc(V3, 'forum_report', 'thread', tgt3b, 'spam')).ok && (await rowState('thread', tgt3b)) === 'hidden');
+// fix 4: replies under a non-live thread cannot be reported
+const rrIds = {};
+for (const st of ['hidden', 'pending', 'removed']) {
+  const th = await mkThread({board: 'using-the-apps', author: B, title: `Fix four ${st}`, state: st});
+  rrIds[st] = await mkReply(th, {author: B});
+}
+for (const st of ['hidden', 'pending', 'removed']) {
+  const real = await tryRpc(V3, 'forum_report', 'reply', rrIds[st], 'x'), missing = await tryRpc(V3, 'forum_report', 'reply', U(9000 + st.length), 'x');
+  ok(`fix 4: a reply under a ${st} thread is not_found, identical to a missing reply, and stays live`, !real.ok && real.code === 'P0002' && real.msg === 'not_found' && real.code === missing.code && real.msg === missing.msg && (await rowState('reply', rrIds[st])) === 'live', sh(real));
+}
+const liveTh = await mkThread({board: 'using-the-apps', author: B, title: 'Fix four live thread'});
+const liveRep = await mkReply(liveTh, {author: B});
+ok('fix 4: a reply under a live thread can still be reported', (await tryRpc(V3, 'forum_report', 'reply', liveRep, 'rude')).ok);
+// fix 8: consult_ref is screened
+const cr = await postThread(V1, {board: 'using-the-apps', consult: 'john-smith-512-555-0142', title: 'Consult ref held'});
+ok('fix 8: a consult ref carrying a phone number is held for screen', cr.ok && cr.r.state === 'pending' && /phone number/.test(cr.r.hold_reason_plain || ''), sh(cr));
+// fix 9: titles refuse bidi-override and zero-width characters, like control characters
+for (const [name, ch2] of [['U+202E', '‮'], ['U+202A', '‪'], ['U+2066', '⁦'], ['U+2069', '⁩'], ['U+200B', '​'], ['U+200D', '‍'], ['U+FEFF', '﻿']]) {
+  await sql(`delete from circle_private.threads where author_id = $1`, [U(201)]);
+  raises(`fix 9: a title with ${name} is refused`, await postThread(V1, {board: 'using-the-apps', title: `Title${ch2}here`}), '22023', 'invalid_fields');
+}
+await sql(`delete from circle_private.threads where author_id = $1`, [U(201)]);
+raises('fix 9: a title with a control character is still refused', await postThread(V1, {board: 'using-the-apps', title: 'Title\u0007here'}), '22023', 'invalid_fields');
+await sql(`delete from circle_private.threads where author_id = $1`, [U(201)]);
+ok('fix 9: an ordinary title with accents and an emoji is accepted', (await postThread(V1, {board: 'using-the-apps', title: 'Café résumé 🙂 question'})).ok);
+// fix 5: the tester cleanup statements work as the migration owner and leave boards, config and members alone
+{
+  const d5 = await fresh();
+  await d5.exec(`insert into circle_private.config(secret_hash) values (sha256(convert_to(repeat('a',64),'UTF8')))`);
+  await d5.exec(`insert into auth.users(id,email,email_confirmed_at) values ('${U(1)}','m@example.invalid',now()),('${U(2)}','t@example.invalid',now())`);
+  await d5.exec(`insert into public.members(user_id,display_name,role_label,first_post_approved) values ('${U(1)}','Mod','Physician',false),('${U(2)}','Tester','Nurse',true)`);
+  await d5.exec(`insert into circle_private.threads(id,board_slug,author_id,app_tag,title,body,state,status) values ('${U(101)}','ideas','${U(2)}','mymedkitt','Tester thread','Body','live','open')`);
+  await d5.exec(`insert into circle_private.replies(thread_id,author_id,body,state) values ('${U(101)}','${U(2)}','R','live')`);
+  await d5.exec(`insert into circle_private.votes(thread_id,user_id) values ('${U(101)}','${U(1)}')`);
+  await d5.exec(`insert into circle_private.reports(target_kind,target_id,reporter_id,reason) values ('thread','${U(101)}','${U(1)}','x')`);
+  await d5.exec(`insert into circle_private.mod_log(moderator_id,action,target_kind,target_id) values ('${U(1)}','approve','thread','${U(101)}')`);
+  await d5.exec(`insert into circle_private.rate_buckets(key,window_start,count) values ('forum-vote:${U(2)}', date_trunc('day', now()), 3), ('submit:keep', date_trunc('day', now()), 1)`);
+  let err = null;
+  try {
+    await d5.exec(`truncate circle_private.mod_log, circle_private.reports, circle_private.votes, circle_private.replies, circle_private.threads;
+                   delete from circle_private.rate_buckets where key like 'forum-vote:%';`);
+  } catch (e) { err = e; }
+  const n = async t => (await d5.query(`select count(*)::int n from ${t}`)).rows[0].n;
+  ok('fix 5: the README cleanup statements run as the owner', err === null, err && err.message);
+  ok('fix 5: they empty threads, replies, votes, reports and mod_log and the forum-vote buckets only',
+    (await n('circle_private.threads')) + (await n('circle_private.replies')) + (await n('circle_private.votes')) + (await n('circle_private.reports')) + (await n('circle_private.mod_log')) === 0
+    && (await n(`circle_private.rate_buckets where key like 'forum-vote:%'`)) === 0 && (await n(`circle_private.rate_buckets where key = 'submit:keep'`)) === 1);
+  ok('fix 5: boards, config and members are intact', (await n('circle_private.boards')) === 4 && (await n('circle_private.config')) === 1 && (await n('public.members')) === 2);
+  await d5.exec(`update public.members set first_post_approved = false where user_id = '${U(2)}'`);
+  ok('fix 5: the tester\'s flag is reset by the statement in the README', (await d5.query(`select first_post_approved f from public.members where user_id='${U(2)}'`)).rows[0].f === false);
+}
+
 // ---------------------------------------------------------------- 11. closing again
 await gate(false);
 ok('closing the gate again hides everything from a member', same(await rpc(user(B), 'forum_threads', null, null, null, 20, null, null), CLOSED) && same(await rpc(anon, 'forum_waiting', 20, null, null), CLOSED));
@@ -684,9 +756,17 @@ const snapshot = async d => {
   await d1.exec(readFileSync(RB_FILE, 'utf8'));
   const snapAfter = await snapshot(d1);
   ok('rollback restores the exact R1 function set, definitions and grants', same(snapR1.fns, snapAfter.fns), sh(snapAfter.fns.filter((f, i) => !same(f, snapR1.fns[i])).slice(0, 2)));
-  ok('rollback restores table grants (incl. public_profiles select for anon and authenticated), RLS flags, columns and constraints', same(snapR1.rels, snapAfter.rels) && same(snapR1.cols, snapAfter.cols) && same(snapR1.cons, snapAfter.cons));
+  const noPP = rs => rs.filter(r => r.r !== 'public_profiles');
+  ok('rollback restores table grants, RLS flags, columns and constraints (public_profiles aside)', same(noPP(snapR1.rels), noPP(snapAfter.rels)) && same(snapR1.cols, snapAfter.cols) && same(snapR1.cons, snapAfter.cons));
+  const ppR1 = snapR1.rels.find(r => r.r === 'public_profiles'), ppAfter = snapAfter.rels.find(r => r.r === 'public_profiles');
+  ok('the one ACL that differs from R1 after rollback is public_profiles, and R1 had it granted', ppR1 && ppAfter && ppR1.acl !== ppAfter.acl && /anon=r/.test(ppR1.acl || ''), sh([ppR1, ppAfter]));
   const pp = (await d1.query(`select has_table_privilege('anon','public.public_profiles','SELECT') a, has_table_privilege('authenticated','public.public_profiles','SELECT') u`)).rows[0];
-  ok('rollback gives anon and authenticated select on public_profiles back', pp.a && pp.u);
+  ok('rollback does NOT give anon or authenticated select on public_profiles back (fix 2)', !pp.a && !pp.u, sh(pp));
+  for (const role of ['anon', 'authenticated']) {
+    let e2 = null; await d1.exec(`set role ${role}`);
+    try { await d1.query(`select * from public.public_profiles`); } catch (e) { e2 = e; } finally { await d1.exec('reset role'); }
+    ok(`after rollback ${role} cannot select public.public_profiles`, e2 && e2.code === '42501', e2 ? e2.code : 'succeeded');
+  }
   ok('rollback leaves no forum table, function, or config column', (await d1.query(`select count(*)::int n from pg_proc p join pg_namespace n on n.oid=p.pronamespace where p.proname like 'forum\\_%' or p.proname like 'screen\\_%'`)).rows[0].n === 0
     && (await d1.query(`select count(*)::int n from information_schema.columns where table_schema='circle_private' and column_name in ('forum_open','forum_testers')`)).rows[0].n === 0
     && (await d1.query(`select count(*)::int n from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='circle_private' and c.relname in ('boards','threads','replies','votes','reports','mod_log')`)).rows[0].n === 0);

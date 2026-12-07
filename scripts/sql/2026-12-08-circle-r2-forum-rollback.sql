@@ -44,8 +44,7 @@ drop function if exists circle_private.screen_norm(text);
 alter table circle_private.config drop column if exists forum_testers;
 alter table circle_private.config drop column if exists forum_open;
 
--- restore Release 1's grant on the profile view (R1: revoke all, then select to anon and authenticated)
-revoke all on public.public_profiles from public, anon, authenticated;
-grant select on public.public_profiles to anon, authenticated;
+-- public.public_profiles stays revoked from anon and authenticated: that revoke is on production as its own fix and nothing reads the view.
+-- Rolling back Release 2 does not give the grant back.
 
 commit;
