@@ -64,3 +64,70 @@
 .circle-flow [data-circle-form][hidden], .circle-flow .circle-note[hidden] { display: none; }
 .circle-flow:has(.role-door) .hub-page-head h1 { font-size: clamp(2rem, 8vw, 3rem); }
 .circle-flow:has(.role-door) .hub-intro { font-size: 1.05rem; margin-top: 10px; }
+
+/* Circle release 2: the forum pages, the SVT reading card and the Posts tab. Existing tokens only. */
+.circle-live > a.circle-cta, .circle-live :is(.circle-finder, [aria-labelledby=circle-rooms-h], [aria-labelledby=circle-request-h], [aria-labelledby=circle-life-h]) { display: none; }
+.circle-live-member .circle-invite { display: none; }
+.cf-home { display: grid; gap: 32px; max-width: 46rem; margin-block: 20px 32px; }
+.cf-page { max-width: 46rem; }
+.cf-band h2, .svt h2 { font: 600 1.25rem/1.3 var(--font-display); margin: 0 0 12px; color: var(--ink); }
+.cf-count { margin: 0; font: 600 1.05rem/1.4 var(--font-text); color: var(--ink); }
+.cf-hint { margin: 4px 0 0; font-size: .9rem; color: var(--ink-2); }
+.cf-empty { margin: 12px 0; padding: 18px; border: 1px dashed var(--accent-press); border-radius: 4px; background: var(--paper-warm); font-weight: 600; }
+.cf-empty[hidden], .cf-screen[hidden], .cf-confirm[hidden] { display: none; }
+.cf-threads, .cf-boards, .cf-replies, .cf-queue, .cf-controls, .svt-log, .svt-citelist { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 12px; }
+.cf-thread, .cf-board, .cf-reply, .cf-card, .cf-control, .svt-entry { padding: 14px 14px 14px 16px; background: var(--paper); border: 1px solid var(--hairline); border-left: 4px solid var(--accent); border-radius: 4px; box-shadow: var(--lift-card); overflow-wrap: anywhere; }
+.cf-reply { border-left-color: var(--hairline); box-shadow: none; }
+.cf-reply:focus, .cf-held:focus, .cf-done:focus, .svt:focus { outline: none; }
+.cf-meta { margin: 0 0 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.cf-room { font: 400 .75rem/1.4 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--accent-press); }
+.cf-chip { font: 600 .75rem/1 var(--font-text); padding: 4px 8px; border-radius: 4px; border: 1px solid var(--ink-3); color: var(--ink-2); background: var(--paper); }
+.hub .cf-thread-title, .hub .cf-board h3, .hub .cf-queue-title, .hub .svt-entry h4, .hub .cf-control h4 { margin: 4px 0; font: 600 1.05rem/1.35 var(--font-text); overflow-wrap: anywhere; }
+.cf-title-link, .cf-ref { font: inherit; color: var(--accent-press); display: inline-flex; align-items: center; min-height: 44px; }
+.cf-ref { min-height: 0; display: inline; text-decoration: underline; }
+.cf-who, .cf-counts, .cf-blurb, .cf-refline, .cf-why, .cf-flags, .cf-report-note { margin: 4px 0; color: var(--ink-2); font-size: .92rem; overflow-wrap: anywhere; }
+.cf-why { color: var(--ink); font-weight: 600; }
+.cf-text { margin: 10px 0; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); }
+.cf-held-note, .cf-review, .cf-done { margin: 8px 0 0; padding: 8px 10px; background: var(--paper-warm); border-left: 3px solid var(--accent-press); font-size: .95rem; }
+.cf-notice { margin: 0 0 12px; padding: 10px 12px; background: var(--paper-warm); border-left: 3px solid var(--accent-press); max-width: 38rem; }
+.cf-rule { margin: 2px 0; font-size: .95rem; }
+.cf-context { margin: 0 0 8px; font-weight: 600; overflow-wrap: anywhere; }
+.cf-form .cf-field { display: grid; gap: 4px; }
+.cf-field label { font: 600 .95rem/1.4 var(--font-text); color: var(--ink); }
+.cf-field :is(input, select, textarea) { min-height: 44px; width: 100%; padding: 8px 12px; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--border-strong); border-radius: 4px; }
+.cf-field textarea { min-height: 7rem; }
+.cf-form :is(input, select, textarea, button):focus-visible, .cf-inline-form :is(input, textarea, button):focus-visible { outline: 2px solid var(--accent-press); outline-offset: 2px; }
+.cf-error { margin: 0; color: var(--color-danger); font-weight: 600; overflow-wrap: anywhere; }
+.cf-error:empty { display: none; }
+.cf-screen { margin: 0; padding: 10px 12px; border: 1.5px solid var(--color-danger); border-radius: 4px; background: var(--paper); font-weight: 600; overflow-wrap: anywhere; }
+.cf-held { padding: 14px; max-width: 38rem; background: var(--paper-warm); border-left: 4px solid var(--accent-press); border-radius: 4px; }
+.cf-held-h { margin: 0 0 6px; font-weight: 600; }
+.cf-actions-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 10px; }
+.cf-quiet { min-height: 44px; padding: 8px 12px; font: 600 .95rem/1.2 var(--font-text); color: var(--accent-press); background: transparent; border: 0; text-decoration: underline; cursor: pointer; }
+.cf-votecount { font-weight: 600; }
+.cf-inline-form, .cf-confirm, .cf-inline-reply { display: grid; gap: 8px; margin-top: 10px; padding: 12px; background: var(--paper-warm); border: 1px solid var(--hairline); border-radius: 4px; }
+.cf-inline-reply[hidden] { display: none; }
+.cf-inline-form textarea { width: 100%; min-height: 4rem; padding: 8px 12px; font: inherit; border: 1px solid var(--border-strong); border-radius: 4px; background: var(--paper); }
+.cf-inline-form label { font-weight: 600; }
+.cf-confirm .circle-btn, .cf-inline-form .circle-btn { width: 100%; }
+.cf-band { margin-top: 24px; }
+.cf-thread > .circle-btn { margin-top: 10px; }
+.cf-control select { min-height: 44px; margin-left: 8px; padding: 6px 10px; font: inherit; border: 1px solid var(--border-strong); border-radius: 4px; background: var(--paper); }
+.cf-queue-item { display: block; }
+.cf-actions .circle-cta, .cf-home .circle-cta, .svt .circle-cta { display: inline-flex; align-items: center; min-height: 44px; }
+.cf-live:empty { display: none; }
+
+.svt { margin: 48px 0 0; padding: 28px 0 8px; border-top: 1px solid var(--ink); scroll-margin-top: 88px; }
+.svt-card { padding: clamp(14px, 3vw, 28px); max-width: 52rem; margin-top: 14px; }
+.svt-from { margin: 0; font: 500 .75rem/1.3 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent-press); }
+.svt-title { margin: 6px 0 10px; font: 500 clamp(1.4rem, 4vw, 2rem)/1.2 var(--font-display); color: var(--ink); }
+.svt-line { margin: 0 0 6px; font: 400 1rem/1.5 var(--font-text); color: var(--ink); overflow-wrap: anywhere; }
+.svt-cites { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--hairline); }
+.svt-cites h4 { font: 600 .85rem/1.4 var(--font-text); color: var(--ink-3); margin: 0 0 6px; }
+.svt-citelist { margin: 0; gap: 4px; font-size: .85rem; color: var(--ink-2); }
+.svt-citelist li { overflow-wrap: anywhere; }
+.svt-slot { margin-top: 14px; max-width: 52rem; }
+.svt-slot .circle-cta { margin-bottom: 8px; }
+.svt-note { margin: 8px 0; color: var(--ink-2); }
+.svt-loghead { margin: 24px 0 4px; font: 600 1.25rem/1.3 var(--font-display); border-bottom: 1px solid var(--ink); padding-bottom: 8px; }
+@media (prefers-reduced-motion: reduce) { .cf-home *, .svt * { scroll-behavior: auto; transition: none; } }

@@ -2,7 +2,7 @@
 
 // Bump this whenever the shell or navigation changes so returning visitors
 // receive the current site instead of a stale service-worker cache.
-const CACHE_NAME = 'kittechsix-v90-medicine-changes';
+const CACHE_NAME = 'kittechsix-v91-circle-forum';
 
 const ASSETS_TO_CACHE = [
   '/',
@@ -100,6 +100,16 @@ const ASSETS_TO_CACHE = [
   '/components/dock.js',
   '/components/hub.js',
   '/components/circle.js',
+  '/components/circle-forum-ui.js',
+  '/components/circle-forum-form.js',
+  '/components/circle-forum-pages.js',
+  '/components/circle-forum-home.js',
+  '/components/circle-forum-mod.js',
+  '/components/circle-forum-svt.js',
+  '/utils/circle-forum.js',
+  '/utils/identifier-screen.js',
+  '/utils/circle-copy.js',
+  '/data/svt-step.js',
   '/styles/featured.css',
   '/styles/showcase.css',
   '/styles/demo.css',

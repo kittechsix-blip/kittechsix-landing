@@ -5,26 +5,16 @@ import { circleConfigured, roleText, ROLE_LABELS } from '../utils/circle-config.
 import { getSession, signOut, onCircleAuthChange } from '../utils/circle-auth.js';
 import { requestChangesScroll } from './medicine-changes.js';
 import { circleMe, updateProfile, isModerator } from '../utils/circle-api.js';
+import { HOUSE_RULES, ROOMS } from '../utils/circle-copy.js';
+import { mountForumHome, refreshOpenLine } from './circle-forum-home.js';
 
-const ROOMS: ReadonlyArray<readonly [string, string]> = [
-  ['Cases and Medicine', 'Talk through cases and the medicine behind them, colleague to colleague.'],
-  ['Using the Apps', 'How you use the apps at work, and where they get in your way.'],
-  ['Ideas', 'What the apps should do next. Every idea shows where it stands.'],
-  ['Content Requests', 'Ask for a consult, a calculator or a topic to be added.'],
-  ['Vertigo content', 'Discuss vertigo assessment, bedside examination, and clinical teaching resources for emergency physicians.'],
-];
 const STAGES: ReadonlyArray<readonly [string, string]> = [
   ['Open', 'The request is ready for discussion.'],
   ['Planned', 'The request has a place in the queue.'],
   ['Building', 'Work on the calculator has started.'],
   ['Shipped', 'The calculator is available in the app.'],
 ];
-const RULES: readonly string[] = [
-  'No patient-identifying information, ever.',
-  'Discussion among members is not medical advice or care.',
-  'Your first post is reviewed before it appears.',
-  'Be the colleague you are at the bedside.',
-];
+const RULES = HOUSE_RULES;
 
 export function renderCircle(parent: HTMLElement): void {
   document.title = 'The Circle — Kittech-Six';
@@ -124,6 +114,8 @@ export function renderCircle(parent: HTMLElement): void {
 
   renderEmailSignup(el.querySelector<HTMLElement>('[data-circle-slot]')!, 'educator-circle');
   mountEntry(el.querySelector<HTMLElement>('[data-circle-entry]')!);
+  // An admitted caller (moderator, tester, or everyone once the gate opens) gets the forum on this page; for anyone else this does nothing.
+  void mountForumHome(el).catch(() => { /* closed page stays as it is */ });
 
   const choices = Array.from(el.querySelectorAll<HTMLButtonElement>('.circle-finder-choice'));
   const fName = el.querySelector<HTMLElement>('[data-finder-name]')!;
@@ -214,6 +206,8 @@ function mountEntry(box: HTMLElement): void {
       wrap.appendChild(a);
     }
     box.appendChild(wrap);
+    const pageEl = box.closest<HTMLElement>('[data-circle]');
+    if (pageEl) refreshOpenLine(pageEl);
   };
   const off = onCircleAuthChange(() => { if (box.isConnected) void render(); else off(); });
   void render();
