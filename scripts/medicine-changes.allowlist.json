@@ -1,0 +1,7 @@
+{
+  "note": "Which myMedKitt corrections the site shows. Each entry names a commit in myMedKitt, the consult file it changed, the node, the field, and the start of the one line to show. Nothing clinical is typed here: scripts/build-consult-data.mjs reads the before and after text from myMedKitt's git history.",
+  "entries": [
+    { "commit": "53981372", "file": "src/data/trees/staph-tss.ts", "node": "staph-tss-abx-narrow", "field": "body", "lineStart": "Blood cultures" },
+    { "commit": "7a17a7f9", "file": "src/data/trees/lyme-disease.ts", "node": "lyme-em-treatment", "field": "body", "lineStart": "Pregnancy:" }
+  ]
+}

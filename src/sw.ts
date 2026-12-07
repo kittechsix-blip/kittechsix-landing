@@ -2,7 +2,7 @@
 
 // Bump this whenever the shell or navigation changes so returning visitors
 // receive the current site instead of a stale service-worker cache.
-const CACHE_NAME = 'kittechsix-v89-consult-search';
+const CACHE_NAME = 'kittechsix-v90-medicine-changes';
 
 const ASSETS_TO_CACHE = [
   '/',
@@ -129,6 +129,8 @@ const ASSETS_TO_CACHE = [
   '/data/release.js',
   '/data/previews.js',
   '/data/consult-list.js',
+  '/data/medicine-changes.js',
+  '/components/medicine-changes.js',
   '/utils/intersection.js',
   '/utils/router.js',
   '/utils/storage.js',

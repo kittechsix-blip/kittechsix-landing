@@ -3,7 +3,22 @@
   "hidden": {
     "auricular-hematoma-drainage": "Auricular Hematoma Drainage"
   },
-  "allowlistSha256": "",
-  "generated": {},
-  "entries": []
+  "allowlistSha256": "793759a8931244314a697655d6e32d6081f72d9044f14ad6c8e8347fd6cd97a1",
+  "generated": {
+    "src/data/medicine-changes.ts": "d70914e21e27722da4e232f0524c401abbe9f3b2bc252c66a3e0922740dd761c"
+  },
+  "entries": [
+    {
+      "commit": "7a17a7f985a965e9f649bf45c235e235b3505060",
+      "file": "src/data/trees/lyme-disease.ts",
+      "node": "lyme-em-treatment",
+      "afterLineSha256": "0948d4c5d0ad5b7933c7b383317645809fb26222872bef839500b2a3a0089eb9"
+    },
+    {
+      "commit": "53981372a6ad5a3629b20120f329418efa6d9cc6",
+      "file": "src/data/trees/staph-tss.ts",
+      "node": "staph-tss-abx-narrow",
+      "afterLineSha256": "a3a8eab6fe3bb286ff3c6aaf7edc196fedd331cdf6d8b2eb3935007eb4d92658"
+    }
+  ]
 }

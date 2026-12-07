@@ -3,6 +3,7 @@
 import { renderEmailSignup } from './email-signup.js';
 import { circleConfigured, roleText, ROLE_LABELS } from '../utils/circle-config.js';
 import { getSession, signOut, onCircleAuthChange } from '../utils/circle-auth.js';
+import { requestChangesScroll } from './medicine-changes.js';
 import { circleMe, updateProfile, isModerator } from '../utils/circle-api.js';
 
 const ROOMS: ReadonlyArray<readonly [string, string]> = [
@@ -45,6 +46,7 @@ export function renderCircle(parent: HTMLElement): void {
       </div>
     </section>
     <a class="hub-primary circle-cta" href="#/circle/request">Ask to join</a>
+    <p class="mc-link" data-mc-link><a href="#/projects/mymedkitt">See what changed in myMedKitt's medicine</a></p>
 
     <section class="circle-band" aria-labelledby="circle-rooms-h">
       <h2 id="circle-rooms-h">Five rooms</h2>
@@ -103,6 +105,7 @@ export function renderCircle(parent: HTMLElement): void {
     </section>
   `;
   parent.appendChild(el);
+  el.querySelector('[data-mc-link] a')!.addEventListener('click', requestChangesScroll);
 
   const form = el.querySelector<HTMLFormElement>('[data-request-preview]')!;
   form.onsubmit = event => {

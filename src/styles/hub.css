@@ -554,3 +554,45 @@ body:has(.pv-launch) { background: var(--mat); }
 .hub-teach-reveal { background: var(--paper); color: var(--ink); }
 .hub-teach-link { background: var(--color-primary); color: var(--paper); }
 .hub-teach select:focus-visible, .hub-teach-reveal:focus-visible, .hub-teach-link:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* What changed in the medicine (medicine-changes.ts) */
+.mc { margin: 48px 0 0; padding: 28px 0 8px; border-top: 1px solid var(--ink); scroll-margin-top: 88px; }
+.mc:focus { outline: none; }
+.mc:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+.mc h2 { margin: 0; font: 500 clamp(1.5rem, 5vw, 3.2rem)/1.08 var(--font-display); letter-spacing: -.02em; color: var(--ink); }
+.mc-lede { margin: 10px 0 0; max-width: 62ch; font: 400 1rem/1.45 var(--font-text); color: var(--ink-2); }
+.mc-key { margin: 10px 0 0; font: 400 .9rem/1.5 var(--font-text); color: var(--ink-3); }
+.mc-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 12px 0 0; }
+.mc-filter label { font: 500 .9rem/1.4 var(--font-text); color: var(--ink-3); }
+.mc-filter select { min-height: 44px; max-width: 100%; padding: 8px 12px; background: var(--paper); border: 1px solid var(--accent-press); border-radius: var(--radius-sm); color: var(--ink); font: 500 .95rem/1.25 var(--font-text); }
+.mc-filter select:focus-visible, .mc-discuss:focus-visible, .mc-sources summary:focus-visible, .mc-link a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.mc-log { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 28px; }
+.mc-entry { background: var(--paper); border: 1px solid var(--card-edge); border-top: 4px solid var(--accent); border-radius: var(--radius-md); padding: clamp(12px, 3vw, 28px); }
+.mc-entry[hidden] { display: none; }
+.mc-entry-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
+.mc-date { font: 500 .9rem/1.4 var(--font-mono); letter-spacing: .04em; color: var(--accent-press); }
+.mc-entry h3 { margin: 0; font: 500 clamp(1.35rem, 3.6vw, 1.8rem)/1.15 var(--font-display); color: var(--ink); }
+.mc-step { margin: 4px 0 0; font: 400 .9rem/1.4 var(--font-text); color: var(--ink-3); }
+.mc-panes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 12px; }
+.mc-pane { background: var(--paper-warm); border: 1px solid var(--card-edge); border-radius: var(--radius-sm); padding: 10px 14px 12px; min-width: 0; }
+.mc-pane-after { border: 2px solid var(--accent-press); background: var(--paper); }
+.mc-pane-h { margin: 0 0 4px; font: 500 .8rem/1.3 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
+.mc-pane-after .mc-pane-h { color: var(--accent-press); }
+.mc-line { margin: 0; font: 400 1rem/1.5 var(--font-text); color: var(--ink); overflow-wrap: anywhere; }
+.mc-line del { text-decoration: line-through; text-decoration-thickness: 2px; text-decoration-color: var(--ink-2); background: var(--bg-cream-deep); }
+.mc-line ins { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; text-decoration-color: var(--accent-press); background: var(--copper-50); font-weight: 700; }
+.mc-sources { margin-top: 18px; }
+.mc-sources h4, .mc-sources summary { margin: 0; font: 500 .95rem/1.4 var(--font-text); color: var(--ink); }
+.mc-sources summary { cursor: pointer; display: flex; align-items: center; min-height: 44px; }
+.mc-sources ol { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.mc-sources li { font: 400 .9rem/1.5 var(--font-text); color: var(--ink-2); padding-left: 2.6em; text-indent: -2.6em; overflow-wrap: anywhere; }
+.mc-ref { font-family: var(--font-mono); color: var(--accent-press); }
+.mc-sources-more { margin-top: 4px; }
+.mc-discuss { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 18px; padding: 12px 20px; background: var(--accent-press); border: 1px solid var(--accent-press); border-radius: var(--radius-sm); color: var(--paper); font: 500 1rem/1.2 var(--font-text); text-decoration: none; }
+.mc-discuss:hover { background: var(--accent-hover); color: var(--paper); }
+.mc-note { margin: 24px 0 0; font: 400 .85rem/1.5 var(--font-text); color: var(--ink-3); max-width: 62ch; }
+.mc-link { margin: 12px 0 0; }
+.mc-link a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-press); font: 500 1rem/1.3 var(--font-text); text-decoration: underline; text-underline-offset: 3px; }
+.pv-launch .pv-jump-row .mc-jump { border-color: var(--accent-press); border-width: 2px; font-weight: 600; }
+@media (min-width: 860px) { .mc-panes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } }
+@media (prefers-reduced-motion: no-preference) { .mc-entry { animation: mc-in .25s ease-out; } @keyframes mc-in { from { opacity: 0; } to { opacity: 1; } } }

@@ -1,5 +1,6 @@
 import { contactSheet } from './contact-sheet.js';
 import { consultPreviewSearch } from './consult-preview-search.js';
+import { medicineChanges, takeChangesScroll } from './medicine-changes.js';
 import { PROJECTS, CATEGORIES, FEATURED_CLINICAL_TOOL_IDS, FEATURED_LEARNING_IDS, isOpenableProject, isPreview, orderFeaturedProjects, type Project } from '../data/studio-catalog.js';
 import { RELEASE_BANNER, RELEASE_SUB, previewHref } from '../data/release.js';
 import { PREVIEWS } from '../data/previews.js';
@@ -89,7 +90,7 @@ function renderLaunch(parent: HTMLElement, p: Project, shots: { src: string; cap
   const frame = (i: number, cls: string): string => `<div class="pv-frame ${cls}"><img src="${esc(shots[i].src)}" alt="${name}: ${esc(shots[i].caption)}" width="390" height="844"${i ? ' loading="lazy"' : ' fetchpriority="high"'} decoding="async"></div>`;
   const findBox = p.id === 'myvertigoapp' ? '<section class="pv-find" aria-labelledby="pv-find-h"><h2 id="pv-find-h">Find a screen by name</h2><label for="pv-find-q">Find a screen</label><input id="pv-find-q" type="search" autocomplete="off"><p>Your search stays on this page.</p><div class="pv-find-panel" aria-live="polite"></div><div class="pv-find-choices" role="group" aria-label="Matching screens"></div></section>' : '';
   const page = section(parent, `<a class="hub-back" href="#/projects">← All projects</a>
-    <nav class="pv-jump" aria-labelledby="pv-jump-h"><p class="pv-jump-h" id="pv-jump-h">Jump to a part of the preview</p><div class="pv-jump-row"><button type="button" data-jump="strip">Browse screens</button><button type="button" data-jump="about">Read about the app</button><button type="button" data-jump="signup">Join the launch list</button></div></nav>
+    <nav class="pv-jump" aria-labelledby="pv-jump-h"><p class="pv-jump-h" id="pv-jump-h">Jump to a part of the preview</p><div class="pv-jump-row"><button type="button" data-jump="strip">Browse screens</button><button type="button" data-jump="about">Read about the app</button><button type="button" data-jump="signup">Join the launch list</button>${p.id === 'mymedkitt' ? '<button type="button" class="mc-jump" data-jump="changes">See what changed in the medicine</button>' : ''}</div></nav>
     <div class="pv-hero"><div class="pv-hero-copy">${header(esc(p.category) + ' / ' + esc(p.status), name, esc(p.summary), 'umber-plate')}<div class="pv-banner" role="status"><span class="pv-dot" aria-hidden="true"></span><div><strong>${RELEASE_BANNER}</strong><span>${RELEASE_SUB}</span></div></div><div class="pv-notify frame-box"><h3>Tell me when it launches</h3><p>One email when ${name} is released. Nothing else.</p><div data-pv-signup></div></div></div>${frame(0, 'pv-frame-hero')}</div>
     ${p.id === 'mymedkitt' ? `<section class="pv-teach" aria-label="Project a screen for teaching"><h2>Project a screen for teaching</h2><figure><img src="${esc(shots[0].src)}" alt="${name}: ${esc(shots[0].caption)}" width="390" height="844" loading="lazy" decoding="async"><figcaption>${esc(shots[0].caption)}</figcaption></figure><div class="pv-teach-actions"><button type="button" class="pv-teach-open">Open teaching view</button><a class="pv-teach-join" href="#/projects/mymedkitt">Join the ${name} launch list</a></div></section>` : ''}
     ${findBox}
@@ -108,7 +109,10 @@ function renderLaunch(parent: HTMLElement, p: Project, shots: { src: string; cap
 
   // Remove the bar without dropping keyboard focus to <body>.
   const dropBar = (b: HTMLElement): void => { if (b.contains(document.activeElement)) track.focus({ preventScroll: true }); b.remove(); if (bar === b) bar = null; };
-  if (p.id === 'mymedkitt') page.querySelector('.pv-hero')!.after(consultPreviewSearch());
+  if (p.id === 'mymedkitt') {
+    page.querySelector('.pv-hero')!.after(consultPreviewSearch());
+    page.querySelector('.hub-project-body')!.after(medicineChanges());
+  }
   const heroSlot = page.querySelector<HTMLElement>('[data-pv-signup]')!;
   let barSlot: HTMLElement | null = null;
   const onJoined = (): void => {
@@ -122,6 +126,7 @@ function renderLaunch(parent: HTMLElement, p: Project, shots: { src: string; cap
   const jumpTarget = (k: string | undefined): HTMLElement | null =>
     k === 'strip' ? page.querySelector<HTMLElement>('.pv-strip')
     : k === 'about' ? page.querySelector<HTMLElement>('.hub-project-body')
+    : k === 'changes' ? page.querySelector<HTMLElement>('#changes')
     : k === 'signup' ? heroSlot.querySelector<HTMLElement>('input') ?? page.querySelector<HTMLElement>('.pv-notify')
     : null;
   const jumpTo = (t: HTMLElement): void => {
@@ -133,6 +138,8 @@ function renderLaunch(parent: HTMLElement, p: Project, shots: { src: string; cap
     const t = jumpTarget(b.dataset.jump);
     if (t) jumpTo(t);
   }));
+  // arriving from the Circle page link: the router scrolls to the top after rendering, so go to the section just after that
+  if (takeChangesScroll()) setTimeout(() => { const t = jumpTarget('changes'); if (t?.isConnected) jumpTo(t); }, 50);
   // teaching view (mymedkitt only)
   const teach = page.querySelector<HTMLElement>('.pv-teach');
   if (teach) {
