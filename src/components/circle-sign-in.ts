@@ -1,6 +1,6 @@
 // Sign in (#/circle/sign-in): email, then the emailed code. The outward message never reveals whether an address is approved.
 import { circleConfigured, TURNSTILE_SITE_KEY } from '../utils/circle-config.js';
-import { requestCode, verifyCode } from '../utils/circle-auth.js';
+import { requestCode, verifyCode, recallRequestEmail, forgetRequestEmail } from '../utils/circle-auth.js';
 import { mountTurnstile, type TurnstileHandle } from '../utils/turnstile.js';
 
 export function renderCircleSignIn(parent: HTMLElement): void {
@@ -29,6 +29,8 @@ export function renderCircleSignIn(parent: HTMLElement): void {
   const f1 = el.querySelector<HTMLFormElement>('[data-email]')!;
   const f2 = el.querySelector<HTMLFormElement>('[data-code]')!;
   let email = '';
+  // Filled in from the request made on this device, so an approved person only has to press Send code.
+  f1.querySelector<HTMLInputElement>('input')!.value = recallRequestEmail();
   let token: string | null = null;
   let handle: TurnstileHandle | null = null;
   let sending = false;
@@ -56,7 +58,7 @@ export function renderCircleSignIn(parent: HTMLElement): void {
     if (!f2.reportValidity()) return;
     const b = f2.querySelector('button')!; b.disabled = true;
     const ok = await verifyCode(email, f2.querySelector<HTMLInputElement>('input')!.value.trim());
-    if (ok) { window.location.hash = '#/circle'; return; }
+    if (ok) { forgetRequestEmail(); window.location.hash = '#/circle'; return; }
     b.disabled = false;
     status.textContent = 'That code did not work. Check it and try again, or ask for a new one.';
   });

@@ -82,3 +82,16 @@ export async function signOut(): Promise<void> {
   if (!s) return;
   try { await fetch(`${CIRCLE_SUPABASE_URL}/auth/v1/logout?scope=local`, { method: 'POST', headers: headers(s.accessToken) }); } catch { /* already signed out locally */ }
 }
+
+// The address typed on the request form is kept on this device only, so the sign-in page can fill it in after approval.
+// It never goes into a link. It is cleared once a sign-in succeeds.
+const REQUEST_EMAIL_KEY = 'kittechsix-circle-request-email';
+export function rememberRequestEmail(email: string): void {
+  try { localStorage.setItem(REQUEST_EMAIL_KEY, email.trim().slice(0, 254)); } catch { /* storage unavailable */ }
+}
+export function recallRequestEmail(): string {
+  try { return localStorage.getItem(REQUEST_EMAIL_KEY) ?? ''; } catch { return ''; }
+}
+export function forgetRequestEmail(): void {
+  try { localStorage.removeItem(REQUEST_EMAIL_KEY); } catch { /* storage unavailable */ }
+}

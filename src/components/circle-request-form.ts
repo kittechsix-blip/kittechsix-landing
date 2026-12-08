@@ -2,6 +2,9 @@
 import { circleConfigured, TURNSTILE_SITE_KEY, ROLE_LABELS, roleText } from '../utils/circle-config.js';
 import { requestCircle } from '../utils/circle-request.js';
 import { mountTurnstile, type TurnstileHandle } from '../utils/turnstile.js';
+import { HOUSE_RULES } from '../utils/circle-copy.js';
+import { getSession, rememberRequestEmail } from '../utils/circle-auth.js';
+import { circleMe } from '../utils/circle-api.js';
 
 // Privacy line shown under the request form. Wording approved by the owner 2026-12-07; legal audit pending.
 export const CIRCLE_PRIVACY_LINE = 'We store your email, display name, role, workplace and reason so the administrator can review your request. Only the administrator sees them. Your workplace and reason are deleted 30 days after a decision. If a request is declined, the email address is kept for 90 days so the request cannot be repeated, then deleted. A hashed form of your network address is kept for up to 3 days to limit abuse. The human check is Cloudflare Turnstile. If a request is declined, you will not get a reply.';
@@ -156,6 +159,7 @@ export function renderCircleRequestForm(parent: HTMLElement): void {
       <label for="cr-work">Workplace</label><input id="cr-work" name="workplace" type="text" maxlength="120" autocomplete="organization">
       <label for="cr-reason">Why do you want to join?</label><textarea id="cr-reason" name="reason" required maxlength="500" rows="4"></textarea>
       <label class="circle-check"><input type="checkbox" name="adult"> <span>I am 18 or older</span></label>
+      <div class="circle-rules"><p>The community rules</p><ul data-rules></ul></div>
       <label class="circle-check"><input type="checkbox" name="rules"> <span>I agree to the community rules</span></label>
       <div class="circle-hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
       <div data-ts class="circle-ts"></div>
@@ -166,6 +170,8 @@ export function renderCircleRequestForm(parent: HTMLElement): void {
     <p><a class="circle-link" href="#/circle">Back to the Circle</a></p>`;
   parent.appendChild(el);
   el.querySelector('[data-privacy]')!.textContent = CIRCLE_PRIVACY_LINE;
+  const rulesList = el.querySelector<HTMLElement>('[data-rules]')!;
+  for (const rule of HOUSE_RULES) rulesList.appendChild(Object.assign(document.createElement('li'), { textContent: rule }));
 
   const form = el.querySelector<HTMLFormElement>('[data-circle-form]')!;
   const status = el.querySelector<HTMLElement>('[data-status]')!;
@@ -187,6 +193,16 @@ export function renderCircleRequestForm(parent: HTMLElement): void {
 
   mountRoleDoor(el, form, startCheck);
 
+  // Someone who is already a member has nothing to ask for: swap the door and the form for a way back in.
+  void (async () => {
+    if (!(await getSession()) || !(await circleMe())) return;
+    (handle as TurnstileHandle | null)?.remove();
+    el.querySelectorAll('.role-door, .role-door-summary, .circle-note').forEach(n => n.remove());
+    const done = document.createElement('p'); done.className = 'circle-done'; done.textContent = 'You are already a member of the Circle. ';
+    done.appendChild(Object.assign(document.createElement('a'), { className: 'circle-link', href: '#/circle', textContent: 'Go to the Circle' }));
+    form.replaceWith(done);
+  })();
+
   const val = (n: string): string => String(new FormData(form).get(n) ?? '').trim();
   form.addEventListener('submit', async e => {
     e.preventDefault();
@@ -200,6 +216,7 @@ export function renderCircleRequestForm(parent: HTMLElement): void {
     const r = await requestCircle({ email: val('email'), display_name: val('display_name'), role_label: val('role_label'), workplace: val('workplace'), reason: val('reason'), adult, rules, website: val('website'), turnstile: token });
     sending = false;
     if (!r.error) {
+      rememberRequestEmail(val('email'));
       handle?.remove();
       el.querySelectorAll('.role-door, .role-door-summary').forEach(n => n.remove());
       el.querySelector('[data-circle-form]')!.replaceWith(Object.assign(document.createElement('p'), {
