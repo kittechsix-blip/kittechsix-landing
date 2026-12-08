@@ -203,7 +203,7 @@ export function renderCircleRequestForm(parent: HTMLElement): void {
       handle?.remove();
       el.querySelectorAll('.role-door, .role-door-summary').forEach(n => n.remove());
       el.querySelector('[data-circle-form]')!.replaceWith(Object.assign(document.createElement('p'), {
-        className: 'circle-done', textContent: 'Request received. If the address is valid, we have sent an email asking you to confirm it. Requests are reviewed within a few days, and you will hear back only if you are approved.',
+        className: 'circle-done', textContent: 'Request received. There is nothing else to do now, and no email is sent to you yet. Requests are reviewed within a few days, and you will hear back only if you are approved. That email comes from circle@kittech-six.org, so look in your spam folder too.',
       }));
       return;
     }

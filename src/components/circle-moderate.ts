@@ -2,6 +2,7 @@
 import { getSession } from '../utils/circle-auth.js';
 import { isModerator, modRequests, modDecide, type ModRequest } from '../utils/circle-api.js';
 import { roleText } from '../utils/circle-config.js';
+import { circlePost } from '../utils/circle-request.js';
 import { mountModPosts } from './circle-forum-mod.js';
 
 export function renderCircleModerate(parent: HTMLElement): void {
@@ -11,7 +12,7 @@ export function renderCircleModerate(parent: HTMLElement): void {
   el.innerHTML = `<header class="hub-page-head"><p class="hub-kicker">The Circle</p><h1>Moderation</h1></header>
     <div role="tablist" class="circle-tabs" aria-label="Moderation"><button type="button" role="tab" id="mod-tab-req" aria-selected="true" aria-controls="mod-panel-req" class="circle-tab">Requests</button></div>
     <div role="tabpanel" id="mod-panel-req" aria-labelledby="mod-tab-req">
-    <p class="circle-note">Approvals made here send the invitation with the next daily mail run.</p>
+    <p class="circle-note">Approving here sends the invitation email. If it cannot be sent at once, it goes with the next daily mail run.</p>
     <p class="circle-status" role="status" aria-live="polite" data-status>Loading…</p><ul class="circle-reqs" data-list></ul></div>
     <div role="tabpanel" id="mod-panel-posts" hidden></div>
     <p><a class="circle-link" href="#/circle">Back to the Circle</a></p>`;
@@ -54,7 +55,7 @@ export function renderCircleModerate(parent: HTMLElement): void {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'circle-btn'; b.textContent = label;
       b.addEventListener('click', async () => {
         bar.querySelectorAll('button').forEach(x => { x.disabled = true; });
-        if (await modDecide(r.id, action)) li.remove();
+        if (await modDecide(r.id, action)) { li.remove(); if (action === 'approve') void circlePost('/api/circle-decision', { action: 'flush' }); }
         else { bar.querySelectorAll('button').forEach(x => { x.disabled = false; }); status.textContent = 'That did not go through. Please try again.'; }
       });
       bar.appendChild(b);

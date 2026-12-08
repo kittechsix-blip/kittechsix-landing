@@ -41,7 +41,8 @@ async function circleRequest(svc, req, res) {
   try { status = await svc.submit({...clean, ip_hash: svc.ipHash(clientIp(req))}); } catch (e) { console.error('circle-request: store unavailable:', e?.message); return res.status(503).json({error: 'unavailable'}); }
   if (status === 'ip_limited') { res.setHeader('Retry-After', '3600'); return res.status(429).json({error: 'try_later'}); }
   // new, duplicate and cooldown are indistinguishable to the caller.
-  if (status === 'new' && svc.mailConfigured) { try { await circleDispatch(svc, 'confirm'); } catch (e) { console.error('circle-request: confirm mail not sent now:', e?.message); /* the daily run picks up unsent mail */ } }
+  // A new request goes straight to review: the owner's Approve / Decline mail is sent now. The requester gets no mail until approved.
+  if (status === 'new' && svc.mailConfigured) { try { await circleDispatch(svc, 'owner_request'); } catch (e) { console.error('circle-request: owner mail not sent now:', e?.message); /* the daily run picks up unsent mail */ } }
   return res.status(202).json({saved: true});
 }
 // createHandler(legacy) keeps the original email-only behaviour. With a second argument, the new flow handles

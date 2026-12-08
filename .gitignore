@@ -10,3 +10,4 @@ recon/
 .playwright-cli/
 supabase/.temp/
 scripts/sql/circle-r2-test.generated.sql
+.env*

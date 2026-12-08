@@ -68,10 +68,10 @@ test('new, duplicate and cooldown answers are byte-identical; ip_limited is 429'
   assert.equal(new Set(out).size, 1); assert.equal(out[0], '202{"saved":true}');
   const r = response(); await request({}, fakeSvc({submit: async () => 'ip_limited'}))(req(good), r); assert.equal(r.code, 429); assert.deepEqual(r.body, {error: 'try_later'}); assert.equal(r.headers['Retry-After'], '3600');
 });
-test('new request dispatches the confirm mail; a mail failure does not change the response', async () => {
+test('new request dispatches the owner mail (no confirm mail); a mail failure does not change the response', async () => {
   const svc = fakeSvc({claim: async () => { throw Error('boom'); }}), r = response();
   await request({}, svc)(req(good), r); assert.equal(r.code, 202);
-  const svc2 = fakeSvc(), r2 = response(); await request({}, svc2)(req(good), r2); assert.deepEqual(svc2.calls.claim, ['confirm']);
+  const svc2 = fakeSvc(), r2 = response(); await request({}, svc2)(req(good), r2); assert.deepEqual(svc2.calls.claim, ['owner_request']);
   const svc3 = fakeSvc({submit: async () => 'duplicate'}); await request({}, svc3)(req(good), response()); assert.deepEqual(svc3.calls.claim, []);
 });
 test('guards: GET 405, wrong origin 403, wrong type 415, unconfigured 503', async () => {
@@ -118,6 +118,14 @@ test('approve sends exactly one invite; decline sends nothing', async () => {
   const r = response(); await decision(mk())(req({token: TOKEN, action: 'approve'}), r); assert.deepEqual(r.body, {state: 'approved'}); assert.deepEqual(sent, ['invite']);
   const d = response(), svc = mk(); await decision(svc)(req({token: TOKEN, action: 'decline'}), d); assert.deepEqual(d.body, {state: 'declined'}); assert.deepEqual(svc.calls.claim, []);
   let sends = 0; await circleDispatch({claim: async () => [{id: 'j'}], send: async () => { sends++; return {state: 'accepted', receipt: 'r'}; }, finish: async () => {}}, 'invite', {maxJobs: 1}); assert.equal(sends, 1);
+});
+test('flush sends queued mail without a token, invites first, at most three, and never fails the caller', async () => {
+  const svc = fakeSvc(), r = response(); await decision(svc)(req({action: 'flush'}), r);
+  assert.equal(r.code, 200); assert.deepEqual(r.body, {flushed: true}); assert.deepEqual(svc.calls.claim, ['invite', null]);
+  let n = 0; const kinds = []; const busy = fakeSvc({claim: async kind => { n++; kinds.push(kind); return [{id: 'j' + n, kind: 'invite', recipient: 'p@example.invalid', lease_token: 'l'}]; }});
+  await decision(busy)(req({action: 'flush'}), response()); assert.equal(n, 3); assert.deepEqual(kinds, ['invite', 'invite', null]);
+  const broken = fakeSvc({claim: async () => { throw Error('boom'); }}), b = response(); await decision(broken)(req({action: 'flush'}), b); assert.equal(b.code, 200);
+  const g = response(); await decision(fakeSvc())({...req({action: 'flush'}), headers: {...headers, origin: 'https://evil.example'}}, g); assert.equal(g.code, 403);
 });
 
 // auth hook ------------------------------------------------------------------------------------------------

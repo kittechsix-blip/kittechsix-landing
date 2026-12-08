@@ -145,8 +145,8 @@ export function buildMail(job) {
     const {approve, decline} = ownerBlock(job.token);
     const received = String(d.created_at ?? '').slice(0, 10);
     return {subject: line(`Circle request: ${d.display_name}, ${d.role_label}`),
-      text: `A Circle request was confirmed by its sender.\n\nName: ${line(d.display_name)}\nRole: ${line(d.role_label)} (self-declared)\nWorkplace: ${line(d.workplace)} (self-declared)\nReason: ${line(d.reason)}\nEmail: ${line(d.email)}\nDate: ${received}\n\nRole and workplace are self-declared and unverified.\n\nApprove: ${approve}\nDecline: ${decline}`,
-      html: wrap(`<p>A Circle request was confirmed by its sender.</p><p>Name: ${esc(d.display_name)}<br>Role: ${esc(d.role_label)} (self-declared)<br>Workplace: ${esc(d.workplace)} (self-declared)<br>Reason: ${esc(d.reason)}<br>Email: ${esc(d.email)}<br>Date: ${esc(received)}</p><p>Role and workplace are self-declared and unverified.</p><p><a href="${esc(approve)}">Approve</a> &nbsp; <a href="${esc(decline)}">Decline</a></p>`)};
+      text: `A new request to join the Circle came in.\n\nName: ${line(d.display_name)}\nRole: ${line(d.role_label)} (self-declared)\nWorkplace: ${line(d.workplace)} (self-declared)\nReason: ${line(d.reason)}\nEmail: ${line(d.email)}\nDate: ${received}\n\nRole and workplace are self-declared and unverified. The email address is not checked until they sign in with a code sent to it.\n\nApprove: ${approve}\nDecline: ${decline}`,
+      html: wrap(`<p>A new request to join the Circle came in.</p><p>Name: ${esc(d.display_name)}<br>Role: ${esc(d.role_label)} (self-declared)<br>Workplace: ${esc(d.workplace)} (self-declared)<br>Reason: ${esc(d.reason)}<br>Email: ${esc(d.email)}<br>Date: ${esc(received)}</p><p>Role and workplace are self-declared and unverified. The email address is not checked until they sign in with a code sent to it.</p><p><a href="${esc(approve)}">Approve</a> &nbsp; <a href="${esc(decline)}">Decline</a></p>`)};
   }
   if (job.kind === 'invite') {
     const link = `${SITE}/#/circle/sign-in`, rules = `${SITE}/#/circle`;
@@ -175,6 +175,8 @@ export async function circleDispatch(svc, kind = null, {maxJobs = 1, deadline = 
     let result;
     try { result = await svc.send(job); } catch { result = {state: 'review'}; }
     try { await svc.finish(job, result.state, result.receipt); } catch { result = {state: 'review'}; }
+    // Kind and outcome only, never an address: without this line a mail that was not accepted leaves no trace.
+    (result.state === 'accepted' ? console.log : console.error)(`circle-mail: kind=${job.kind} outcome=${result.state}`);
     if (result.state === 'accepted') accepted++; else review++;
   }
   return {claimed, accepted, review};

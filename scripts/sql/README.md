@@ -101,6 +101,24 @@ Test: generate with `node scripts/sql/test-circle-r1.mjs`, then run the generate
 Supabase project or branch (it applies the migration inside one transaction and rolls back). Never on the shared project.
 API tests: `node --test tests/`.
 
+## Circle Release 1b (no confirmation email), 2026-12-08
+
+Files: `2026-12-08-circle-r1b-no-confirm.sql` (Circle project only, after Release 1), `2026-12-08-circle-r1b-no-confirm-rollback.sql`,
+`test-circle-r1b-pglite.mjs`.
+
+Why: a real request sat at `unconfirmed` because the requester never pressed the link in the confirm mail, and the owner
+hears nothing until that press. Now a request goes straight to `pending` and the owner's Approve / Decline mail is sent
+at once. The requester gets no mail until approved. The address is proven at sign-in by the emailed code, and only an
+approved address can ask for one. The migration also moves any request still waiting on a confirm press into review.
+
+Order: apply the SQL, then deploy the matching API and page straight away. Between the two, a new request's owner mail
+waits for the next send (any later request, a `flush`, or the daily run). `POST /api/circle-decision {"action":"flush"}`
+sends up to three queued mails; the moderator page calls it after an approval.
+
+Test: `node scripts/sql/test-circle-r1b-pglite.mjs <pglite package dir>` (32 assertions; `SKIP_R1B=1` shows them red).
+The Release 1 generated SQL test and the Release 2 PGlite test still describe the confirm step, because they run the
+Release 1 file alone.
+
 ## Circle Release 2a (forum backend) — NOT APPLIED; gate closed by design
 
 Files: `2026-12-08-circle-r2-forum.sql` (apply to the Circle project only, after Release 1), `2026-12-08-circle-r2-forum-rollback.sql`
