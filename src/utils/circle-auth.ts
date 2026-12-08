@@ -10,7 +10,7 @@ export interface CircleSession { accessToken: string; refreshToken: string; expi
 const KEY = 'circle.session.v1';
 const listeners = new Set<() => void>();
 
-function emit(): void { listeners.forEach(f => f()); }
+function emit(): void { [...listeners].forEach(f => f()); } // a snapshot: a listener may add another while it runs
 export function onCircleAuthChange(f: () => void): () => void {
   listeners.add(f);
   return () => { listeners.delete(f); };

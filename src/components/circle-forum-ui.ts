@@ -28,16 +28,14 @@ export function focusNode(n: HTMLElement | null): void {
 }
 
 export const NOT_OPEN = 'Discussion opens shortly.';
-/** The one thing a caller who is not admitted sees on a forum page. */
-export function closedPage(parent: HTMLElement, title: string): HTMLElement {
+/** The one thing a caller who is not admitted sees on a forum page. It replaces the content of the page's own holder, so it sits above the footer. */
+export function closedPage(holder: HTMLElement, title: string): HTMLElement {
   document.title = title;
-  const s = el('section', 'hub circle circle-flow');
-  s.append(el('p', 'circle-stage', NOT_OPEN));
   const p = el('p');
   const a = el('a', 'circle-link', 'Back to the Circle'); a.href = '#/circle';
-  p.append(a); s.append(p);
-  parent.appendChild(s);
-  return s;
+  p.append(a);
+  holder.replaceChildren(el('p', 'circle-stage', NOT_OPEN), p);
+  return holder;
 }
 
 /** Standing notice above every form: two house rules the Circle page already carries. */
@@ -64,8 +62,8 @@ export const HELD_TEXT: Record<ForumHeld, string> = {
 
 export const REVIEW_LABELS: Record<ForumReviewStatus, string> = { received: 'Open', under_review: 'Under review', changed: 'Changed', kept: 'Kept as is' };
 export const REVIEW_TEXT: Record<ForumReviewStatus, string> = {
-  received: 'Waiting for me to read it.',
-  under_review: 'I am checking your source against this line.',
+  received: 'Received.',
+  under_review: 'The source is being checked against this line.',
   changed: 'The line was changed.',
   kept: 'The line stays as it is.',
 };

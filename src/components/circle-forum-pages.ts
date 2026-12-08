@@ -25,9 +25,9 @@ function forumPage(parent: HTMLElement, title: string, build: (holder: HTMLEleme
   void (async () => {
     const st = await withTimeout(forumState(), FORUM_WAIT_MS, CLOSED);
     if (!alive(holder)) return;
-    if (!st.open) { holder.remove(); closedPage(parent, title); return; }
+    if (!st.open) { closedPage(holder, title); return; }
     wait.remove();
-    try { await build(holder, st); } catch { if (alive(holder)) { holder.remove(); closedPage(parent, title); } }
+    try { await build(holder, st); } catch { if (alive(holder)) closedPage(holder, title); }
   })();
 }
 
@@ -133,7 +133,8 @@ export function renderCircleThread(parent: HTMLElement, id: string): void {
       host.append(box); opener.hidden = true;
       focusNode(noB);
       noB.addEventListener('click', () => { box.remove(); opener.hidden = false; focusNode(opener); });
-      yesB.addEventListener('click', () => { yesB.disabled = noB.disabled = true; void run().then(() => { if (box.isConnected) yesB.disabled = noB.disabled = false; }); });
+      let busy = false;
+      yesB.addEventListener('click', () => { if (busy) return; busy = true; yesB.disabled = noB.disabled = true; void run().then(() => { busy = false; if (box.isConnected) yesB.disabled = noB.disabled = false; }); });
     };
 
     const reportUi = (kind: 'thread' | 'reply', targetId: string, host: HTMLElement): void => {
@@ -147,11 +148,14 @@ export function renderCircleThread(parent: HTMLElement, id: string): void {
       panel.append(lab, why, err, send, cancel);
       open.addEventListener('click', () => { panel.hidden = false; open.setAttribute('aria-expanded', 'true'); open.hidden = true; focusNode(why); });
       cancel.addEventListener('click', () => { panel.hidden = true; open.hidden = false; open.setAttribute('aria-expanded', 'false'); focusNode(open); });
+      let busy = false;
       panel.addEventListener('submit', async e => {
-        e.preventDefault(); err.textContent = ''; send.disabled = true;
+        e.preventDefault();
+        if (busy) return;
+        busy = true; err.textContent = ''; send.disabled = true;
         const r = await report(kind, targetId, why.value.trim());
         if (!alive(holder)) return;
-        send.disabled = false;
+        busy = false; send.disabled = false;
         if (!r.ok) { err.textContent = r.error === 'screen_flagged' && r.detail ? r.detail : errorText(r.error); focusNode(err); return; }
         const done = el('p', 'cf-done', 'Report received. A moderator will look at it.');
         panel.replaceWith(done); open.remove(); say('Report received.'); focusNode(done);
@@ -177,11 +181,13 @@ export function renderCircleThread(parent: HTMLElement, id: string): void {
       host.append(count);
       if (!st.can_post || t.mine) return;
       const b = el('button', 'circle-btn cf-vote', t.voted ? 'Remove your vote' : 'Vote for this'); b.type = 'button'; b.setAttribute('aria-pressed', String(t.voted));
+      let busy = false;
       b.addEventListener('click', async () => {
-        b.disabled = true;
+        if (busy) return;
+        busy = true; b.disabled = true;
         const r = await vote(t.id, !t.voted);
         if (!alive(holder)) return;
-        b.disabled = false;
+        busy = false; b.disabled = false;
         if (!r.ok) { say(errorText(r.error)); return; }
         t.voted = r.voted; t.vote_count = r.voteCount;
         b.textContent = r.voted ? 'Remove your vote' : 'Vote for this'; b.setAttribute('aria-pressed', String(r.voted));

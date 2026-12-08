@@ -85,6 +85,8 @@ try {
     for (const r of ['/circle/b/ideas', '/circle/t/11111111-1111-4111-8111-111111111111', '/circle/new', '/circle/new/ideas', '/circle/challenge']) {
       await a.go(r); await a.page.waitForSelector('.circle-stage'); await settle(a.page, 300);
       const t = await text(a.page, '#app');
+      const pos = await a.page.evaluate(() => { const l = document.querySelector('#app .circle-stage'); const f = document.querySelector('#app footer'); return l && f ? [l.getBoundingClientRect().top + scrollY, f.getBoundingClientRect().top + scrollY] : null; });
+      check(`closed ${r}: the closed line sits above the footer`, !!pos && pos[0] < pos[1], JSON.stringify(pos));
       check(`closed ${r}: "Discussion opens shortly." and a link back, no form`, t.includes('Discussion opens shortly.') && (await a.page.locator('#app form, #app textarea, #app input:not([type=hidden])').count()) === 0 && (await a.page.locator('#app a[href="#/circle"]').count()) > 0);
     }
     check('closed routes: no errors', a.errors.length === 0, a.errors.join(' | ')); await a.close();
@@ -153,7 +155,9 @@ try {
   check('thread page shows the reply', (await text(sam.page, '.cf-replies')).includes('I teach it to the nurses'));
 
   // report -> queue -> restore ; report -> queue -> remove (in-page confirm)
+  check('report form is not visible under any post until Report is pressed', (await sam.page.locator('.cf-inline-form:visible').count()) === 0);
   await click(sam.page.locator('.cf-card .cf-quiet:has-text("Report")'));
+  check('report form opens on Report', (await sam.page.locator('.cf-card .cf-inline-form:visible').count()) === 1);
   await sam.page.locator('.cf-card textarea').fill('Off topic');
   await click(sam.page.locator('.cf-card button:has-text("Send report")'));
   await sam.page.waitForSelector('.cf-done');
@@ -175,6 +179,7 @@ try {
   await mod.go('/circle/moderate'); await mod.page.waitForSelector('#mod-tab-posts:not([hidden])'); await click(mod.page.locator('#mod-tab-posts')); await mod.page.waitForSelector('.cf-queue-item');
   await click(mod.page.locator('.cf-queue-item button:has-text("Remove")'));
   check('remove asks once, in the page', (await mod.page.locator('.cf-confirm').count()) === 1 && (await text(mod.page, '.cf-confirm')).includes('Remove this for good?'));
+  check('with the confirm open the Approve/Remove bar is not visible', (await mod.page.locator('.cf-queue-item .circle-actions').isVisible()) === false);
   await click(mod.page.locator('.cf-confirm button:has-text("Keep it")'));
   check('keep it closes the question', (await mod.page.locator('.cf-confirm').count()) === 0);
   await click(mod.page.locator('.cf-queue-item button:has-text("Remove")')); await click(mod.page.locator('.cf-confirm button:has-text("Remove it")'));
@@ -222,7 +227,7 @@ try {
   await settle(guest.page, 500);
   const card = await text(guest.page, '#svt-step');
   check('SVT card for a visitor: title, body and citation', card.includes('Modified Valsalva Technique (REVERT)') && card.includes('Patient sitting upright at 45°') && card.includes('Appelboam A') && card.includes('Lancet'));
-  check('visitor: no button, no log, one line linking to the Circle', (await guest.page.locator('#svt-step a[href="#/circle/challenge"], #svt-step .svt-log').count()) === 0 && card.includes('See The Circle'));
+  check('visitor: no button, no log, one line linking to the Circle', (await guest.page.locator('#svt-step a[href="#/circle/challenge"], #svt-step .svt-log').count()) === 0 && card.includes('Members of the Circle will be able to challenge this step with a source.'));
   await click(guest.page.locator('#svt-step a[href="#/circle"]'));
   check('the line links to the Circle', guest.page.url().endsWith('#/circle'));
   await guest.page.goto(D + '/#/projects/mymedkitt'); await guest.page.waitForSelector('#svt-step'); await settle(guest.page, 400); await guest.page.locator('#svt-step').evaluate((n) => n.scrollIntoView({ block: 'end', behavior: 'instant' })); await settle(guest.page, 400); await shot(guest.page, '06-svt-visitor-390');
@@ -238,28 +243,65 @@ try {
   check('non-http source refused', (await text(sam.page, '.cf-error')).includes('http://'));
   await sam.page.locator('#cf-source').fill('javascript:alert(1)'); await click(sam.page.locator('button[type=submit]'));
   check('javascript: source refused', (await text(sam.page, '.cf-error')).includes('http://'));
-  await sam.page.locator('#cf-source').fill('https://pubmed.ncbi.nlm.nih.gov/26898852/'); await click(sam.page.locator('button[type=submit]'));
+  // a body with a real flagged form (a full date and a record number) shows the warning, and a PubMed source alone does not
+  await sam.page.locator('#cf-source').fill('https://pubmed.ncbi.nlm.nih.gov/26898852/');
+  await sam.page.locator('#cf-body').fill('Born 03/14/1957, MRN 1234567. The success rate should come with the trial it is from.');
+  await click(sam.page.locator('button[type=submit]'));
   await sam.page.waitForSelector('.cf-screen:not([hidden])');
-  check('a PubMed link trips the long-number screen (known: PMIDs have 8 digits)', (await text(sam.page, '.cf-screen')).includes('a long number'));
+  check('a flagged date and record number show the warning', (await text(sam.page, '.cf-screen')).includes('a full date') && !sam.page.url().includes('/t/'));
+  await sam.page.locator('#cf-body').fill('The success rate should come with the trial it is from.');
+  check('editing the text clears the warning', (await sam.page.locator('.cf-screen:visible').count()) === 0);
   await click(sam.page.locator('button[type=submit]'));
   await sam.page.waitForURL(/#\/circle\/t\//); await sam.page.waitForSelector('.cf-card');
+  check('a PubMed source passes the screen and the challenge goes through', (await sam.page.locator('.cf-screen:visible').count()) === 0 && sam.page.url().includes('/t/'));
   const sl = sam.page.locator('.cf-card .cf-refline a[href^="https://pubmed"]');
   check('challenge posted; source is a link with rel="nofollow ugc noopener"', (await sl.count()) === 1 && (await sl.getAttribute('rel')) === 'nofollow ugc noopener');
-  check('review status in plain words', (await text(sam.page, '.cf-review')).includes('Open. Waiting for me to read it.'));
+  check('review status in plain words', (await text(sam.page, '.cf-review')).includes('Open. Received.'));
   await sam.go('/projects/mymedkitt'); await sam.page.waitForSelector('#svt-step .svt-entry');
-  check('review log lists the challenge', (await text(sam.page, '#svt-step .svt-log')).includes('Cite the 2015 guideline') && (await text(sam.page, '#svt-step .svt-log')).includes('Waiting for me to read it.'));
+  check('review log lists the challenge', (await text(sam.page, '#svt-step .svt-log')).includes('Cite the 2015 guideline') && (await text(sam.page, '#svt-step .svt-log')).includes('Received.'));
   await sam.page.locator('#svt-step').evaluate((n) => n.scrollIntoView({ block: 'end', behavior: 'instant' })); await settle(sam.page, 400); await shot(sam.page, '08-svt-log-390');
   await mod.go('/circle/moderate'); await mod.page.waitForSelector('#mod-tab-posts:not([hidden])'); await click(mod.page.locator('#mod-tab-posts')); await mod.page.waitForSelector('#cf-review-h');
   await mod.page.waitForSelector('section[aria-labelledby=cf-review-h] select');
   await mod.page.locator('section[aria-labelledby=cf-review-h] select').selectOption('under_review');
   await mod.page.waitForFunction(() => document.querySelector('.cf-live')?.textContent?.includes('Review set to Under review'));
   await sam.go('/projects/mymedkitt'); await sam.page.waitForSelector('#svt-step .svt-entry');
-  check('review status change shows on the card', (await text(sam.page, '#svt-step .svt-log')).includes('I am checking your source against this line.'));
+  check('review status change shows on the card', (await text(sam.page, '#svt-step .svt-log')).includes('The source is being checked against this line.'));
   // an outsider (not admitted) on the card
   { const out = await open(D, be, { tok: 'tok-out', mobile: true }); await out.go('/projects/mymedkitt'); await out.page.waitForSelector('#svt-step'); await settle(out.page, 700);
     check('not admitted: card only, no button and no log', (await out.page.locator('#svt-step a[href="#/circle/challenge"], #svt-step .svt-log').count()) === 0 && (await out.page.locator('#svt-step .svt-card').count()) === 1);
     await out.go('/circle/new'); await out.page.waitForSelector('.circle-stage'); check('not admitted: new thread is the closed line', (await text(out.page, '#app')).includes('Discussion opens shortly.') && (await out.page.locator('#app textarea').count()) === 0);
     check('outsider: no errors', out.errors.length === 0, out.errors.join(' | ')); await out.close(); }
+
+  // the Posts tab is not in the page at all for a visitor or a plain member
+  for (const [who, tok] of [['visitor', null], ['member', 'tok-sam']]) {
+    const x = await open(D, be, { tok, mobile: true }); await x.go('/circle/moderate'); await settle(x.page, 700);
+    check(`${who}: #/circle/moderate has no element with the Posts tab text`, (await x.page.locator('#app :text-is("Posts")').count()) === 0 && (await x.page.locator('#mod-tab-posts').count()) === 0, await text(x.page, '#app'));
+    await x.close();
+  }
+  // one decision per row: with the confirm open, a Restore click and a "Remove it" click in the same tick make exactly one forum_mod_decide
+  {
+    const dbl = makeBackend({ gate: 'open', delay: { forum_mod_decide: 500 } });
+    const n = await open(D, dbl, { tok: 'tok-sam', mobile: true }), m2 = await open(D, dbl, { tok: 'tok-mod', mobile: true });
+    await n.go('/circle/new/using-the-apps'); await n.page.waitForSelector('form.cf-form');
+    await n.page.locator('#cf-title').fill('Second held post'); await n.page.locator('#cf-body').fill('Call 512-555-0142 about it.');
+    await click(n.page.locator('button[type=submit]')); await n.page.waitForSelector('.cf-screen:not([hidden])'); await click(n.page.locator('button[type=submit]')); await n.page.waitForSelector('.cf-held');
+    await m2.go('/circle/moderate'); await m2.page.waitForSelector('#mod-tab-posts'); await click(m2.page.locator('#mod-tab-posts')); await m2.page.waitForSelector('.cf-queue-item');
+    await click(m2.page.locator('.cf-queue-item button:has-text("Remove")'));
+    await m2.page.locator('.cf-confirm').waitFor();
+    await m2.page.evaluate(() => { const li = document.querySelector('.cf-queue-item'); const yes = [...li.querySelectorAll('.cf-confirm button')].find((b) => b.textContent === 'Remove it'); const first = [...li.querySelectorAll('.circle-actions button')].find((b) => b.textContent === 'Approve'); yes.click(); first.click(); });
+    await m2.page.waitForFunction(() => document.querySelectorAll('.cf-queue-item').length === 0); await settle(m2.page, 800);
+    check('two decisions on one row in one tick send exactly one forum_mod_decide', dbl.calls.filter((c) => c === 'forum_mod_decide').length === 1, String(dbl.calls.filter((c) => c === 'forum_mod_decide').length));
+    await n.close(); await m2.close();
+  }
+  // signing out on #/circle removes the fetched forum content at once
+  {
+    const so = await open(D, be, { tok: 'tok-sam', mobile: true }); await so.go('/circle'); await so.page.waitForSelector('.cf-home .cf-thread, .cf-home .cf-board');
+    check('signed in: forum content is on #/circle', (await so.page.locator('.cf-home').count()) === 1);
+    await click(so.page.locator('button:has-text("Sign out")'));
+    await so.page.waitForFunction(() => document.querySelectorAll('.cf-home').length === 0, null, { timeout: 4000 }).catch(() => {});
+    check('signing out re-renders #/circle: no forum content left', (await so.page.locator('.cf-home, [data-forum-open]').count()) === 0 && (await so.page.locator('[data-circle-entry] .circle-member').count()) === 0);
+    await so.close();
+  }
 
   // XSS: display name, title and body are all markup
   const xss = await open(D, be, { tok: 'tok-xss', mobile: true }); const EVIL = '<img src=x onerror=window.__xss=1>';

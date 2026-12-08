@@ -41,10 +41,14 @@ export function mountModPosts(panel: HTMLElement): void {
       const b = el('button', 'circle-btn', label); b.type = 'button';
       return b;
     };
+    let busy = false; // one decision at a time per row
     const run = async (action: 'approve' | 'restore' | 'remove', buttons: HTMLButtonElement[]): Promise<void> => {
+      if (busy) return;
+      busy = true;
       buttons.forEach(b => { b.disabled = true; });
       const r = await modDecide(it.kind, it.id, action);
       if (!alive(panel)) return;
+      busy = false;
       if (!r.ok) { buttons.forEach(b => { b.disabled = false; }); say(errorText(r.error)); return; }
       const next = li.nextElementSibling ?? li.previousElementSibling;
       li.remove();
@@ -56,6 +60,7 @@ export function mountModPosts(panel: HTMLElement): void {
     const rm = act('Remove');
     first.addEventListener('click', () => { void run(it.state === 'pending' ? 'approve' : 'restore', [first, rm]); });
     rm.addEventListener('click', () => {
+      if (busy || li.querySelector('.cf-confirm')) return;
       const box = el('div', 'cf-confirm'); box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Confirm removal');
       const yes = act('Remove it'); const no = act('Keep it');
       box.append(el('p', undefined, 'Remove this for good? Its text is erased and cannot be brought back.'), yes, no);

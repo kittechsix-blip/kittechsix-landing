@@ -209,6 +209,14 @@ function mountEntry(box: HTMLElement): void {
     const pageEl = box.closest<HTMLElement>('[data-circle]');
     if (pageEl) refreshOpenLine(pageEl);
   };
-  const off = onCircleAuthChange(() => { if (box.isConnected) void render(); else off(); });
+  // Signing in or out re-renders the whole page, so nothing fetched for the old caller (threads, boards, the open flag) stays on screen.
+  const off = onCircleAuthChange(() => {
+    if (!box.isConnected) { off(); return; }
+    const old = box.closest<HTMLElement>('[data-circle]');
+    const parent = old?.parentElement;
+    if (!old || !parent) { void render(); return; }
+    renderCircle(parent);
+    old.replaceWith(parent.lastElementChild!);
+  });
   void render();
 }

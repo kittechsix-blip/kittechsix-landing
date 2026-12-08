@@ -157,3 +157,22 @@ test('isConsultRef matches the database check', () => {
   for (const ok of ['svt', 'svt#svt-valsalva', 'a-b#c-d']) assert.ok(forum.isConsultRef(ok), ok);
   for (const bad of ['SVT', 'svt#', '#x', 'svt#a#b', 'svt valsalva', '', 'a'.repeat(81)]) assert.ok(!forum.isConsultRef(bad), bad);
 });
+
+test('a read with a stale token is retried once as a visitor; a write with a stale token is not retried', async () => {
+  signIn();
+  const calls = stub(c => (c.headers.Authorization === 'Bearer member-token' ? {status: 401, json: {message: 'JWT expired'}} : {json: page([{id: 'x'}])}));
+  const r = await forum.forumBoards();
+  assert.equal(calls.length, 2);
+  assert.equal(calls[0].headers.Authorization, 'Bearer member-token');
+  assert.equal(calls[1].headers.Authorization, `Bearer ${CIRCLE_SUPABASE_ANON_KEY}`);
+  assert.deepEqual(r, {open: true, items: [{id: 'x'}], next: null});
+  const w = stub(() => ({status: 401, json: {message: 'JWT expired'}}));
+  const res = await forum.postReply(ID, 'hi');
+  assert.equal(w.length, 1);
+  assert.deepEqual(res, {ok: false, error: 'unauthorized'});
+  // a read with no session never retries
+  signOutLocal();
+  const n = stub(() => ({status: 401, json: {}}));
+  assert.equal(await forum.forumBoards(), null);
+  assert.equal(n.length, 1);
+});

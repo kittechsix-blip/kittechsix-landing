@@ -38,7 +38,7 @@ export function svtStepCard(): HTMLElement {
   const slot = el('div', 'svt-slot');
   const join = el('p', 'svt-note');
   const a = el('a', 'circle-link', 'The Circle'); a.href = '#/circle';
-  join.append('Members can challenge this step with a source. See ', a, '.');
+  join.append('Members of the Circle will be able to challenge this step with a source. ', a);
   slot.append(join);
   sec.append(h2, card, slot);
 

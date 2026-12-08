@@ -32,6 +32,12 @@ test('check-no-inner-html goes red on innerHTML, insertAdjacentHTML and outerHTM
   // a non-forum file may use it (production code does today)
   writeFileSync(f, 'const a = 1;\n'); writeFileSync(join(dir, 'src/components/other.ts'), 'document.body.innerHTML = "";\n');
   assert.equal(run(dir, 'scripts/check-no-inner-html.mjs', [dir]).status, 0);
+  // ...but a file of ANY name that imports utils/circle-forum may not (red before the importer rule, green once the import is gone)
+  writeFileSync(join(dir, 'src/components/other.ts'), "import { forumState } from '../utils/circle-forum.js';\ndocument.body.innerHTML = '';\n");
+  let r2 = run(dir, 'scripts/check-no-inner-html.mjs', [dir]);
+  assert.equal(r2.status, 1); assert.match(r2.stderr, /other\.ts/);
+  writeFileSync(join(dir, 'src/components/other.ts'), "import { forumState } from '../utils/circle-forum-ui.js';\ndocument.body.innerHTML = '';\n");
+  assert.equal(run(dir, 'scripts/check-no-inner-html.mjs', [dir]).status, 0);
 });
 
 // ---- the service worker ------------------------------------------------------------------------------------------------
@@ -77,7 +83,7 @@ function workdir(extra = {}) {
   }
   return dir;
 }
-const bld = (dir, env) => spawnSync('node', ['scripts/build-svt-step.mjs'], {cwd: dir, encoding: 'utf8', env: {...process.env, ...env}});
+const bld = (dir, env, args = []) => spawnSync('node', ['scripts/build-svt-step.mjs', ...args], {cwd: dir, encoding: 'utf8', env: {...process.env, ...env}});
 
 test('without myMedKitt it uses the committed file and refuses a changed file, changed allowlist or a hidden consult', () => {
   let dir = workdir();
@@ -103,11 +109,16 @@ function fakeApp(opts = {}) {
   return repo;
 }
 test('with myMedKitt it regenerates from origin/main, and fails when the text is gone, uncited or the consult is hidden', () => {
+  // drifted app text: the plain build fails, names the node, and leaves the committed file alone; only --update rewrites it
   let dir = workdir(), r = bld(dir, {MYMEDKITT_REPO: fakeApp()});
+  const before = readFileSync(join(dir, 'src/data/svt-step.ts'), 'utf8');
+  assert.equal(r.status, 1, r.stdout); assert.match(r.stderr, /svt-valsalva/); assert.match(r.stderr, /app text changed/); assert.match(r.stderr, /--update/);
+  assert.equal(readFileSync(join(dir, 'src/data/svt-step.ts'), 'utf8'), before);
+  r = bld(dir, {MYMEDKITT_REPO: fakeApp()}, ['--update']);
   assert.equal(r.status, 0, r.stdout + r.stderr); assert.match(r.stdout, /REGENERATED/);
   assert.match(readFileSync(join(dir, 'src/data/svt-step.ts'), 'utf8'), /"nodeTitle": "Test Step"/);
   assert.match(readFileSync(join(dir, 'src/data/svt-step.ts'), 'utf8'), /Author A\. A trial\. Lancet\. 2015\./);
-  dir = workdir(); r = bld(dir, {MYMEDKITT_REPO: fakeApp({noNode: true})});
+  dir = workdir(); r = bld(dir, {MYMEDKITT_REPO: fakeApp({noNode: true})}, ['--update']);
   assert.equal(r.status, 1); assert.match(r.stderr, /no longer in the app/);
   dir = workdir(); r = bld(dir, {MYMEDKITT_REPO: fakeApp({noCite: true})});
   assert.equal(r.status, 1); assert.match(r.stderr, /cites no sources/);
@@ -119,4 +130,9 @@ test('the committed step text is what origin/main of myMedKitt has today (skippe
   const out = spawnSync('node', ['scripts/build-svt-step.mjs'], {cwd: ROOT, encoding: 'utf8'});
   assert.equal(out.status, 0, out.stderr);
   assert.equal(spawnSync('git', ['diff', '--quiet', '--', 'src/data/svt-step.ts', 'scripts/consult-data.lock.json'], {cwd: ROOT}).status, 0, 'regenerating changed the committed files; commit them');
+});
+
+test('the build script does not pass --update', () => {
+  const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
+  assert.ok(/build-svt-step\.mjs(?! --update)/.test(pkg.scripts.build)); assert.ok(!/--update/.test(pkg.scripts.build));
 });

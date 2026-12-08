@@ -50,23 +50,30 @@ type Raw = { ok: true; data: unknown } | { ok: false; error: ForumErrorCode; det
 async function call(name: string, args: Record<string, unknown>, mode: 'read' | 'session'): Promise<Raw> {
   const s = await getSession();
   if (mode === 'session' && !s) return { ok: false, error: 'signed_out' };
-  try {
-    const r = await fetch(`${CIRCLE_SUPABASE_URL}/rest/v1/rpc/${name}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', apikey: CIRCLE_SUPABASE_ANON_KEY, Authorization: `Bearer ${s?.accessToken ?? CIRCLE_SUPABASE_ANON_KEY}` },
-      body: JSON.stringify(args),
-    });
-    const text = await r.text();
-    let body: unknown = null;
-    try { body = text ? JSON.parse(text) : null; } catch { body = null; }
-    if (!r.ok) {
-      const e = (body ?? {}) as { message?: string; details?: string };
-      const code = ERROR_CODES.find(c => c === e.message);
-      if (code) return e.details ? { ok: false, error: code, detail: e.details } : { ok: false, error: code };
-      return { ok: false, error: r.status === 401 || r.status === 403 ? 'unauthorized' : 'unknown' };
-    }
-    return { ok: true, data: body };
-  } catch { return { ok: false, error: 'network' }; }
+  const attempt = async (token: string | undefined): Promise<Raw & { status?: number }> => {
+    try {
+      const r = await fetch(`${CIRCLE_SUPABASE_URL}/rest/v1/rpc/${name}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: CIRCLE_SUPABASE_ANON_KEY, Authorization: `Bearer ${token ?? CIRCLE_SUPABASE_ANON_KEY}` },
+        body: JSON.stringify(args),
+      });
+      const text = await r.text();
+      let body: unknown = null;
+      try { body = text ? JSON.parse(text) : null; } catch { body = null; }
+      if (!r.ok) {
+        const e = (body ?? {}) as { message?: string; details?: string };
+        const code = ERROR_CODES.find(c => c === e.message);
+        if (code) return e.details ? { ok: false, error: code, detail: e.details, status: r.status } : { ok: false, error: code, status: r.status };
+        return { ok: false, error: r.status === 401 || r.status === 403 ? 'unauthorized' : 'unknown', status: r.status };
+      }
+      return { ok: true, data: body };
+    } catch { return { ok: false, error: 'network' }; }
+  };
+  const first = await attempt(s?.accessToken);
+  // A read made with a stale or revoked token is retried once as a visitor, so it is not mistaken for a closed forum. Writes never retry.
+  const again = mode === 'read' && s && !first.ok && (first.status === 401 || first.status === 403);
+  const { status: _status, ...result } = again ? await attempt(undefined) : first;
+  return result as Raw;
 }
 
 function isPage<T>(d: unknown): d is ForumPage<T> {

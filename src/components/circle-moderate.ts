@@ -9,31 +9,39 @@ export function renderCircleModerate(parent: HTMLElement): void {
   const el = document.createElement('section');
   el.className = 'hub circle circle-flow';
   el.innerHTML = `<header class="hub-page-head"><p class="hub-kicker">The Circle</p><h1>Moderation</h1></header>
-    <div role="tablist" class="circle-tabs" aria-label="Moderation"><button type="button" role="tab" id="mod-tab-req" aria-selected="true" aria-controls="mod-panel-req" class="circle-tab">Requests</button><button type="button" role="tab" id="mod-tab-posts" aria-selected="false" aria-controls="mod-panel-posts" tabindex="-1" class="circle-tab" hidden>Posts</button></div>
+    <div role="tablist" class="circle-tabs" aria-label="Moderation"><button type="button" role="tab" id="mod-tab-req" aria-selected="true" aria-controls="mod-panel-req" class="circle-tab">Requests</button></div>
     <div role="tabpanel" id="mod-panel-req" aria-labelledby="mod-tab-req">
     <p class="circle-note">Approvals made here send the invitation with the next daily mail run.</p>
     <p class="circle-status" role="status" aria-live="polite" data-status>Loading…</p><ul class="circle-reqs" data-list></ul></div>
-    <div role="tabpanel" id="mod-panel-posts" aria-labelledby="mod-tab-posts" hidden></div>
+    <div role="tabpanel" id="mod-panel-posts" hidden></div>
     <p><a class="circle-link" href="#/circle">Back to the Circle</a></p>`;
   parent.appendChild(el);
   const status = el.querySelector<HTMLElement>('[data-status]')!;
   const list = el.querySelector<HTMLElement>('[data-list]')!;
-  const tabs = Array.from(el.querySelectorAll<HTMLButtonElement>('[role=tab]'));
+  const tabs: HTMLButtonElement[] = Array.from(el.querySelectorAll<HTMLButtonElement>('[role=tab]'));
   const panels = [el.querySelector<HTMLElement>('#mod-panel-req')!, el.querySelector<HTMLElement>('#mod-panel-posts')!];
   let postsMounted = false;
   const pick = (i: number): void => {
     tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === i)); t.tabIndex = k === i ? 0 : -1; panels[k]!.hidden = k !== i; });
     if (i === 1 && !postsMounted) { postsMounted = true; mountModPosts(panels[1]!); }
   };
-  tabs.forEach((t, i) => {
+  const wire = (t: HTMLButtonElement, i: number): void => {
     t.addEventListener('click', () => pick(i));
     t.addEventListener('keydown', e => {
       if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-      const vis = tabs.filter(x => !x.hidden);
-      const n = vis[(vis.indexOf(t) + (e.key === 'ArrowRight' ? 1 : vis.length - 1)) % vis.length]!;
+      const n = tabs[(tabs.indexOf(t) + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]!;
       e.preventDefault(); pick(tabs.indexOf(n)); n.focus();
     });
-  });
+  };
+  tabs.forEach(wire);
+  // The Posts tab is not in the page at all until the server says the caller is a moderator.
+  const addPostsTab = (): void => {
+    const t = document.createElement('button');
+    t.type = 'button'; t.setAttribute('role', 'tab'); t.id = 'mod-tab-posts'; t.setAttribute('aria-selected', 'false'); t.setAttribute('aria-controls', 'mod-panel-posts'); t.tabIndex = -1; t.className = 'circle-tab'; t.textContent = 'Posts';
+    panels[1]!.setAttribute('aria-labelledby', 'mod-tab-posts');
+    el.querySelector('.circle-tabs')!.appendChild(t);
+    tabs.push(t); wire(t, 1);
+  };
 
   const row = (r: ModRequest): HTMLLIElement => {
     const li = document.createElement('li'); li.className = 'circle-req';
@@ -58,7 +66,7 @@ export function renderCircleModerate(parent: HTMLElement): void {
   void (async () => {
     if (!(await getSession())) { status.textContent = 'Please sign in first.'; return; }
     if (!(await isModerator())) { status.textContent = 'This page is for moderators.'; return; }
-    tabs[1]!.hidden = false;
+    addPostsTab();
     const reqs = await modRequests();
     if (!reqs) { status.textContent = 'The requests could not be loaded.'; return; }
     status.textContent = reqs.length ? '' : 'No requests are waiting.';

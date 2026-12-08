@@ -1,5 +1,6 @@
 // Writes src/data/svt-step.ts: the SVT Modified Valsalva step (title, body, citations) for the reading card on the myMedKitt page,
 // read from myMedKitt origin/main with `git show`, never its working tree, using scripts/svt-step.allowlist.json.
+// The build never rewrites the file: when the app text drifts it fails, naming the node; run it with --update to regenerate.
 // Fails the build when: the consult is hidden in myMedKitt; the node, its body or a citation is no longer in the app;
 // or the consult is not in the site's consult list.
 // myMedKitt not on this machine (Vercel's builder): it does not regenerate. It checks the committed file against the committed
@@ -22,6 +23,7 @@ export interface SvtStep { consultId: string; consultTitle: string; nodeId: stri
 export const SVT_STEP: SvtStep = ${JSON.stringify(data, null, 1)};
 `;
 
+const update = process.argv.includes('--update');
 let mode;
 if (available) {
   const src = git('show', `origin/main:${allow.file}`);
@@ -34,9 +36,14 @@ if (available) {
   const citations = nums.map((num) => { if (!cites[num]) fail(`citation [${num}] text not found for ${allow.node}`); return { num, text: cites[num] }; });
   const data = { consultId: allow.consult, consultTitle: listing[1], nodeId: allow.node, nodeTitle, body, citations, consultRef: allow.consultRef };
   const text = fileText(data);
-  const changed = writeIfChanged(OUT, text);
-  saveLock({ generated: { ...lock.generated, [OUT]: sha256(text) }, svtAllowlistSha256: sha256(allowText), svt: { commit: originSha, file: allow.file, node: allow.node, bodySha256: sha256(body) } });
-  mode = `read from myMedKitt origin/main ${originSha.slice(0, 8)}; ${changed ? 'REGENERATED ' + OUT : OUT + ' unchanged'}`;
+  const committed = existsSync(OUT) ? readFileSync(OUT, 'utf8') : '';
+  if (!update && committed !== text) fail(`node ${allow.node}: the app text changed on myMedKitt origin/main, so ${OUT} is out of date. Read what changed, then run: node scripts/build-svt-step.mjs --update`);
+  let changed = false;
+  if (update) {
+    changed = writeIfChanged(OUT, text);
+    saveLock({ generated: { ...lock.generated, [OUT]: sha256(text) }, svtAllowlistSha256: sha256(allowText), svt: { commit: originSha, file: allow.file, node: allow.node, bodySha256: sha256(body) } });
+  }
+  mode = `read from myMedKitt origin/main ${originSha.slice(0, 8)}; ${update ? (changed ? 'REGENERATED ' + OUT : OUT + ' unchanged') : OUT + ' matches the app text'}`;
 } else {
   if (!existsSync(OUT)) fail(`myMedKitt is not available here and ${OUT} is not committed`);
   if (sha256(readFileSync(OUT, 'utf8')) !== lock.generated?.[OUT]) fail(`${OUT} does not match the committed checksum in ${LOCK}; regenerate it where myMedKitt is available`);

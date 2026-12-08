@@ -107,6 +107,8 @@
 .cf-votecount { font-weight: 600; }
 .cf-inline-form, .cf-confirm, .cf-inline-reply { display: grid; gap: 8px; margin-top: 10px; padding: 12px; background: var(--paper-warm); border: 1px solid var(--hairline); border-radius: 4px; }
 .cf-inline-reply[hidden] { display: none; }
+/* An author rule that sets display beats the hidden attribute, so every forum element that is ever hidden says so here. */
+.cf-inline-form[hidden], .circle-actions[hidden], :is(.cf-home, .cf-page, .circle-flow, .svt) [hidden] { display: none; }
 .cf-inline-form textarea { width: 100%; min-height: 4rem; padding: 8px 12px; font: inherit; border: 1px solid var(--border-strong); border-radius: 4px; background: var(--paper); }
 .cf-inline-form label { font-weight: 600; }
 .cf-confirm .circle-btn, .cf-inline-form .circle-btn { width: 100%; }
