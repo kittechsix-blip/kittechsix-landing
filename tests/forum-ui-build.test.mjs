@@ -71,7 +71,7 @@ test('cache name was bumped and every cached path exists in the source tree', ()
   const paths = [...sw.matchAll(/^\s+'(\/[^']*)',?$/gm)].map(m => m[1]);
   const src = p => p === '/' || p === '/index.html' ? 'index.html' : p === '/manifest.json' ? 'manifest.json' : p.startsWith('/assets/') ? p.slice(1) : p.endsWith('.js') ? 'src' + p.replace(/\.js$/, '.ts') : 'src' + p;
   for (const p of paths) assert.ok(existsSync(join(ROOT, src(p))), p + ' is cached but has no source file');
-  for (const m of ['circle-forum-ui', 'circle-forum-form', 'circle-forum-pages', 'circle-forum-home', 'circle-forum-mod', 'circle-forum-svt']) assert.ok(paths.includes(`/components/${m}.js`), m);
+  for (const m of ['circle-forum-ui', 'circle-forum-form', 'circle-forum-pages', 'circle-shell', 'circle-shell-list', 'circle-shell-thread', 'circle-shell-requests', 'circle-shell-you', 'circle-forum-mod', 'circle-forum-svt']) assert.ok(paths.includes(`/components/${m}.js`), m);
   for (const m of ['/utils/circle-forum.js', '/utils/identifier-screen.js', '/utils/circle-copy.js', '/data/svt-step.js']) assert.ok(paths.includes(m), m);
 });
 

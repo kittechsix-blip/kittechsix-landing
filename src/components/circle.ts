@@ -1,12 +1,12 @@
 // The Circle — coming-soon page for the forum (#/circle). Read-only copy plus the existing Educator Circle signup.
 
 import { renderEmailSignup } from './email-signup.js';
-import { circleConfigured, roleText, ROLE_LABELS } from '../utils/circle-config.js';
-import { getSession, signOut, onCircleAuthChange } from '../utils/circle-auth.js';
+import { circleConfigured, roleText } from '../utils/circle-config.js';
+import { getSession, onCircleAuthChange } from '../utils/circle-auth.js';
 import { requestChangesScroll } from './medicine-changes.js';
-import { circleMe, updateProfile, isModerator } from '../utils/circle-api.js';
+import { circleMe } from '../utils/circle-api.js';
 import { HOUSE_RULES, ROOMS } from '../utils/circle-copy.js';
-import { mountForumHome, refreshOpenLine } from './circle-forum-home.js';
+import { openCircleHome } from './circle-shell-list.js';
 
 const STAGES: ReadonlyArray<readonly [string, string]> = [
   ['Open', 'The request is ready for discussion.'],
@@ -114,8 +114,8 @@ export function renderCircle(parent: HTMLElement): void {
 
   renderEmailSignup(el.querySelector<HTMLElement>('[data-circle-slot]')!, 'educator-circle');
   mountEntry(el.querySelector<HTMLElement>('[data-circle-entry]')!);
-  // An admitted caller (moderator, tester, or everyone once the gate opens) gets the forum on this page; for anyone else this does nothing.
-  void mountForumHome(el).catch(() => { /* closed page stays as it is */ });
+  // An admitted caller (moderator, tester, or everyone once the gate opens) gets the forum shell in place of this page; for anyone else this does nothing.
+  void openCircleHome(el).catch(() => { /* closed page stays as it is */ });
 
   const choices = Array.from(el.querySelectorAll<HTMLButtonElement>('.circle-finder-choice'));
   const fName = el.querySelector<HTMLElement>('[data-finder-name]')!;
@@ -166,6 +166,7 @@ export function renderCircle(parent: HTMLElement): void {
 
 
 // Entry points and signed-in state. Member data comes from the server; user text is set with textContent.
+// A signed-in member of a forum that is not open yet gets one clear card under the headline; the profile now lives on the You view.
 function mountEntry(box: HTMLElement): void {
   const render = async (): Promise<void> => {
     box.textContent = '';
@@ -183,31 +184,15 @@ function mountEntry(box: HTMLElement): void {
       box.innerHTML = '<p class="circle-stage"><a class="hub-primary circle-cta" href="#/circle/request">Ask to join</a> <a class="circle-link" href="#/circle/sign-in">Sign in</a></p>';
       return;
     }
-    const wrap = document.createElement('div'); wrap.className = 'circle-member';
-    const h = document.createElement('p'); h.className = 'circle-stage'; h.textContent = "You're in. Discussion opens shortly.";
-    const who = document.createElement('p'); who.textContent = `${me.display_name}, ${roleText(me.role_label)}`;
-    const form = document.createElement('form'); form.className = 'circle-form'; form.noValidate = true;
-    form.innerHTML = '<label for="cm-name">Display name</label><input id="cm-name" type="text" required maxlength="60"><label for="cm-role">Role</label><select id="cm-role"></select><button type="submit" class="circle-btn">Save profile</button><p class="circle-status" role="status" aria-live="polite"></p>';
-    const name = form.querySelector<HTMLInputElement>('#cm-name')!; name.value = me.display_name;
-    const role = form.querySelector<HTMLSelectElement>('#cm-role')!;
-    for (const r of ROLE_LABELS) { const o = document.createElement('option'); o.value = r; o.textContent = roleText(r); role.appendChild(o); }
-    role.value = me.role_label;
-    const st = form.querySelector<HTMLElement>('.circle-status')!;
-    form.addEventListener('submit', async e => {
-      e.preventDefault();
-      if (!form.reportValidity()) return;
-      st.textContent = (await updateProfile(name.value.trim(), role.value)) ? 'Profile saved.' : 'That did not save. The name may be taken. Please try another.';
-    });
-    const out = document.createElement('button'); out.type = 'button'; out.className = 'circle-btn'; out.textContent = 'Sign out';
-    out.addEventListener('click', () => { void signOut(); });
-    wrap.append(h, who, form, out);
-    if (await isModerator()) {
-      const a = document.createElement('a'); a.className = 'circle-link'; a.href = '#/circle/moderate'; a.textContent = 'Moderate requests';
-      wrap.appendChild(a);
-    }
-    box.appendChild(wrap);
-    const pageEl = box.closest<HTMLElement>('[data-circle]');
-    if (pageEl) refreshOpenLine(pageEl);
+    const card = document.createElement('section'); card.className = 'cs-card cs-arrival cs-notopen'; card.setAttribute('aria-labelledby', 'cs-in-h');
+    const h = document.createElement('h2'); h.id = 'cs-in-h'; h.textContent = 'You are in.';
+    const who = document.createElement('p'); who.className = 'cs-who-line';
+    const name = document.createElement('strong'); name.textContent = me.display_name;
+    who.append(name, `, ${roleText(me.role_label)}`);
+    const line = document.createElement('p'); line.textContent = 'Discussion is not open yet. You will be able to read and post here when it opens.';
+    const more = document.createElement('a'); more.className = 'circle-link'; more.href = '#/circle/you'; more.textContent = 'Your profile and the house rules';
+    card.append(h, who, line, more);
+    box.appendChild(card);
   };
   // Signing in or out re-renders the whole page, so nothing fetched for the old caller (threads, boards, the open flag) stays on screen.
   const off = onCircleAuthChange(() => {

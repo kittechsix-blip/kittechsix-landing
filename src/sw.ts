@@ -2,7 +2,7 @@
 
 // Bump this whenever the shell or navigation changes so returning visitors
 // receive the current site instead of a stale service-worker cache.
-const CACHE_NAME = 'kittechsix-v93-circle-join-fixes';
+const CACHE_NAME = 'kittechsix-v94-circle-shell';
 
 const ASSETS_TO_CACHE = [
   '/',
@@ -103,10 +103,16 @@ const ASSETS_TO_CACHE = [
   '/components/circle-forum-ui.js',
   '/components/circle-forum-form.js',
   '/components/circle-forum-pages.js',
-  '/components/circle-forum-home.js',
+  '/components/circle-shell.js',
+  '/components/circle-shell-list.js',
+  '/components/circle-shell-thread.js',
+  '/components/circle-shell-requests.js',
+  '/components/circle-shell-you.js',
   '/components/circle-forum-mod.js',
   '/components/circle-forum-svt.js',
   '/utils/circle-forum.js',
+  '/utils/circle-shell-logic.js',
+  '/utils/circle-arrival.js',
   '/utils/identifier-screen.js',
   '/utils/circle-copy.js',
   '/data/svt-step.js',

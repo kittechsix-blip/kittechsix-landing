@@ -1,6 +1,7 @@
 // Sign in (#/circle/sign-in): email, then the emailed code. The outward message never reveals whether an address is approved.
 import { circleConfigured, TURNSTILE_SITE_KEY } from '../utils/circle-config.js';
 import { requestCode, verifyCode, recallRequestEmail, forgetRequestEmail } from '../utils/circle-auth.js';
+import { markArrival } from '../utils/circle-arrival.js';
 import { mountTurnstile, type TurnstileHandle } from '../utils/turnstile.js';
 
 export function renderCircleSignIn(parent: HTMLElement): void {
@@ -58,7 +59,7 @@ export function renderCircleSignIn(parent: HTMLElement): void {
     if (!f2.reportValidity()) return;
     const b = f2.querySelector('button')!; b.disabled = true;
     const ok = await verifyCode(email, f2.querySelector<HTMLInputElement>('input')!.value.trim());
-    if (ok) { forgetRequestEmail(); window.location.hash = '#/circle'; return; }
+    if (ok) { forgetRequestEmail(); markArrival(); window.location.hash = '#/circle'; return; }
     b.disabled = false;
     status.textContent = 'That code did not work. Check it and try again, or ask for a new one.';
   });

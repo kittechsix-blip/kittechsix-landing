@@ -12,7 +12,12 @@ import { renderCircleConfirm } from './components/circle-confirm.js';
 import { renderCircleDecide } from './components/circle-decide.js';
 import { renderCircleSignIn } from './components/circle-sign-in.js';
 import { renderCircleModerate } from './components/circle-moderate.js';
-import { renderCircleBoard, renderCircleThread, renderCircleNewThread, renderCircleChallenge } from './components/circle-forum-pages.js';
+import { renderCircleNewThread, renderCircleChallenge } from './components/circle-forum-pages.js';
+import { renderCircleBoard } from './components/circle-shell-list.js';
+import { renderCircleThread } from './components/circle-shell-thread.js';
+import { renderCircleYou } from './components/circle-shell-you.js';
+import { renderCircleRequests } from './components/circle-shell-requests.js';
+import { leaveCircleShell } from './components/circle-shell.js';
 import { renderFooter } from './components/footer.js';
 import { renderHub, renderDirectory, renderProject, renderLearning, renderProcess, renderProfile } from './components/hub.js';
 import { renderWorkDetail } from './components/work-detail.js';
@@ -25,6 +30,7 @@ function mount(): HTMLElement | null {
   const app = document.getElementById('app');
   if (!app) return null;
   app.innerHTML = '';
+  leaveCircleShell(); // the Circle shell turns the site's dock off for itself; every route starts with it back on
   return app;
 }
 
@@ -63,6 +69,8 @@ router.on('/circle/confirm/:token', p => page(app => renderCircleConfirm(app, p[
 router.on('/circle/decide/:action/:token', p => page(app => renderCircleDecide(app, p['action'] ?? '', p['token'] ?? '')));
 router.on('/circle/sign-in', () => page(renderCircleSignIn));
 router.on('/circle/moderate', () => page(renderCircleModerate));
+router.on('/circle/you', () => page(renderCircleYou));
+router.on('/circle/requests', () => page(renderCircleRequests));
 router.on('/circle/b/:board', p => page(app => renderCircleBoard(app, p['board'] ?? '')));
 router.on('/circle/t/:id', p => page(app => renderCircleThread(app, p['id'] ?? '')));
 router.on('/circle/new', () => page(app => renderCircleNewThread(app)));
