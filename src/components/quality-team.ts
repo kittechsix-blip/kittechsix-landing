@@ -73,14 +73,14 @@ export function renderQualityTeam(parent: HTMLElement): void {
           <p class="eyebrow eyebrow--green">Continuous assurance</p>
           <h2 class="text-heading" id="quality-team-title">A review system behind every release.</h2>
         </div>
-        <p class="text-subhead qteam-subtitle">Five standing review offices check the evidence, walk every interface, verify each citation, track changing guidance, and keep department-facing content current — on a fixed schedule, not when someone remembers. Clinical judgment stays human.</p>
+        <p class="text-subhead qteam-subtitle">Five standing review offices check the evidence, walk every interface, verify each citation, track changing guidance, and keep department-facing content current — on a fixed schedule, not when someone remembers.</p>
       </div>
       <div class="qteam-grid">
         ${cards}
       </div>
       <div class="qteam-guardrail">
         <p class="qteam-guardrail-label">The governing rule</p>
-        <p class="qteam-guardrail-text">These offices fix a citation, a dead button, a stale advisory — automatically, and fast. None of them can quietly change the dose, threshold, or instruction a clinician acts on. That one always comes back to me, and it ships only once I’ve signed it.</p>
+        <p class="qteam-guardrail-text">These offices fix a citation, a dead button, a stale advisory — automatically, and fast. When the evidence officer finds that a dose, threshold, or instruction no longer matches the evidence, it can correct it overnight, but only with a named source. Every one of those changes comes to me with the before, the after, and the source, and I can reverse it.</p>
         <p class="qteam-guardrail-sign">— Dr. Andy Kitlowski</p>
       </div>
     </div>
