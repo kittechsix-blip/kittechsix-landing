@@ -190,3 +190,12 @@ Release 1 snapshot in that one ACL. The rollback also leaves behind the `members
 Local tests (no database needed): `node --test tests/` (browser screen and wrappers), and the PGlite loop, which really executes R1 + R2 on a stubbed
 Supabase (superuser session, one connection, no concurrency, no real Auth or PostgREST):
 `npm i @electric-sql/pglite` anywhere, then `node scripts/sql/test-circle-r2-pglite.mjs <path to node_modules/@electric-sql/pglite>`.
+
+## Circle hardening, 2026-12-15 — NOT APPLIED (awaiting security review)
+
+File: `2026-12-15-circle-hardening.sql` (Circle project only, after R1, R1b and R2a; idempotent), test `test-circle-hardening-pglite.mjs`.
+Changes: `forum_report` hides a live post only when 3 distinct eligible members have open reports (`circle_private.config.report_hide_threshold`, default 3,
+range 1 to 10; a moderator's report still hides at once); `circle_submit_request` adds a global 30/hour bucket (key `global:submit`) on top of the 20/hour per network;
+`circle_purge` deletes requests still pending 30 days after their latest submission and cancels their unsent owner mail.
+Apply in the Circle project's Supabase SQL editor (paste the file), or `supabase link --project-ref ocpcxnayfxszzwiwvmqr --skip-pull` then
+`supabase db query --linked -f scripts/sql/2026-12-15-circle-hardening.sql`. Test first: `node scripts/sql/test-circle-hardening-pglite.mjs <pglite dir>`.

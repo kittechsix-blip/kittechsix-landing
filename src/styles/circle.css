@@ -12,6 +12,7 @@
 .circle-form input[type=text], .circle-form input[type=email], .circle-form select, .circle-form textarea {
   min-height: 44px; width: 100%; padding: 8px 12px; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--border-strong); border-radius: 4px; }
 .circle-form textarea { min-height: 6rem; }
+.circle-form .circle-hint { margin: 0; font: .875rem/1.4 var(--font-text); color: var(--ink); }
 .circle-form input:focus-visible, .circle-form select:focus-visible, .circle-form textarea:focus-visible { outline: 2px solid var(--accent-press); outline-offset: 2px; }
 .circle-check { display: flex; align-items: center; gap: .6rem; min-height: 44px; font-weight: 400; }
 .circle-check input { width: 24px; height: 24px; flex: none; }

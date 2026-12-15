@@ -9,6 +9,9 @@ import { circleMe } from '../utils/circle-api.js';
 // Privacy line shown under the request form. Wording approved by the owner 2026-12-07; legal audit pending.
 export const CIRCLE_PRIVACY_LINE = 'We store your email, display name, role, workplace and reason so the administrator can review your request. Only the administrator sees them. Your workplace and reason are deleted 30 days after a decision. If a request is declined, the email address is kept for 90 days so the request cannot be repeated, then deleted. A hashed form of your network address is kept for up to 3 days to limit abuse. The human check is Cloudflare Turnstile. If a request is declined, you will not get a reply.';
 
+// Shown under the display-name field. Forum reading is public; posting is members-only (owner confirmed 2026-12-15).
+export const CIRCLE_PUBLIC_NOTE = 'Your display name and posts are publicly visible.';
+
 const FIELD_LABELS: Record<string, string> = {
   email: 'email address', display_name: 'display name', role_label: 'role', workplace: 'workplace', reason: 'reason', adult: 'the age box', rules: 'the community rules box',
 };
@@ -154,7 +157,8 @@ export function renderCircleRequestForm(parent: HTMLElement): void {
     <p class="circle-note">Asked to join before December 2026? Please ask again with these details.</p>
     <form class="circle-form" data-circle-form novalidate>
       <label for="cr-email">Email</label><input id="cr-email" name="email" type="email" required autocomplete="email" maxlength="254">
-      <label for="cr-name">Display name</label><input id="cr-name" name="display_name" type="text" required maxlength="60" autocomplete="nickname">
+      <label for="cr-name">Display name</label><input id="cr-name" name="display_name" type="text" required maxlength="60" autocomplete="nickname" aria-describedby="cr-name-note">
+      <p class="circle-hint" id="cr-name-note">${CIRCLE_PUBLIC_NOTE}</p>
       <label for="cr-role">Role</label><select id="cr-role" name="role_label" required><option value="">Choose a role</option>${ROLE_LABELS.map(r => `<option value="${r}">${roleText(r)}</option>`).join('')}</select>
       <label for="cr-work">Workplace</label><input id="cr-work" name="workplace" type="text" maxlength="120" autocomplete="organization">
       <label for="cr-reason">Why do you want to join?</label><textarea id="cr-reason" name="reason" required maxlength="500" rows="4"></textarea>
