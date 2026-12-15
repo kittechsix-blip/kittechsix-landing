@@ -12,6 +12,8 @@ for (const p of PROJECTS) {
 const publicText = JSON.stringify([PROJECTS]);
 assert(!/\/Users\/|\.env\b|sk-[A-Za-z0-9]{12}|supabase\.co|localhost|127\.0\.0\.1/.test(publicText), 'Private/internal infrastructure in public catalog');
 const sw = readFileSync('dist/sw.js','utf8');
-const precache = [...sw.matchAll(/['"]\/(.+?)['"]/g)].map(m => m[1]).filter(p => !p.includes('*'));
+const list = sw.match(/const ASSETS_TO_CACHE = (\[[\s\S]*?\]);/)?.[1];
+if (!list) throw Error('Missing service worker precache list');
+const precache = [...list.matchAll(/['"]\/(.+?)['"]/g)].map(m => m[1]).filter(p => !p.includes('*'));
 for (const p of precache) assert(existsSync('dist/'+p), 'Missing precache asset: '+p);
 console.log(`PASS: ${PROJECTS.length} projects; IDs, links, privacy patterns, source references, icons, and ${precache.length} precache assets.`);

@@ -2,7 +2,7 @@ import { contactSheet } from './contact-sheet.js';
 import { consultPreviewSearch } from './consult-preview-search.js';
 import { medicineChanges, takeChangesScroll } from './medicine-changes.js';
 import { svtStepCard } from './circle-forum-svt.js';
-import { PROJECTS, CATEGORIES, FEATURED_CLINICAL_TOOL_IDS, FEATURED_LEARNING_IDS, isOpenableProject, isPreview, orderFeaturedProjects, type Project } from '../data/studio-catalog.js';
+import { PROJECTS, CATEGORIES, FEATURED_CLINICAL_TOOL_IDS, isOpenableProject, isPreview, orderFeaturedProjects, type Project } from '../data/studio-catalog.js';
 import { RELEASE_BANNER, RELEASE_SUB, previewHref } from '../data/release.js';
 import { PREVIEWS } from '../data/previews.js';
 import { renderEmailSignup } from './email-signup.js';
@@ -28,7 +28,7 @@ function section(parent: HTMLElement, content: string, extra = ''): HTMLElement 
 function header(kicker: string, title: string, desc: string, cls = ''): string {
   return `<header class="hub-page-head${cls ? ' ' + cls : ''}"><p class="hub-kicker">${kicker}</p><h1>${title}</h1><p class="hub-intro">${desc}</p></header>`;
 }
-const CHOOSE_APPS = [['mymedkitt', 'myMedKitt'], ['myvertigoapp', 'my-vertigo-app']] as const;
+const CHOOSE_APPS = [['mymedkitt', 'myMedKitt'], ['myvertigoapp', 'myVertigo']] as const;
 function choosePanel(id: string): string {
   const shot = PREVIEWS[id]?.[0], name = CHOOSE_APPS.find(a => a[0] === id)?.[1];
   return shot && name ? `<figure><img src="${esc(shot.src)}" alt="${esc(shot.caption)}" width="390" height="844" decoding="async"><figcaption>${esc(shot.caption)}</figcaption></figure><a class="hub-choose-link" href="#/projects/${esc(id)}">Preview ${esc(name)}</a>` : '';
@@ -40,7 +40,7 @@ export function renderHub(parent: HTMLElement): void {
     <section class="hub-choose" aria-labelledby="hub-choose-title"><h2 id="hub-choose-title">Choose an app by its screens</h2><div class="hub-choose-choices" role="group" aria-label="Apps">${CHOOSE_APPS.map(([id, name], i) => `<button type="button" data-choose="${esc(id)}" aria-pressed="${i === 0}">${esc(name)}</button>`).join('')}</div><div class="hub-choose-panel" aria-live="polite">${choosePanel(CHOOSE_APPS[0][0])}</div></section>
     <header class="hub-cover"><div><p class="hub-kicker">Medicine. Teaching. Making things.</p><h1>Clinical tools and teaching materials</h1><p class="hub-intro">I build clinical apps and teach emergency medicine. You can browse the apps, lectures and workflows here.</p><a class="hub-primary" href="#/projects">Explore the collection <span aria-hidden="true">↗</span></a></div><aside class="hub-author"><img src="assets/andy-kitlowski-profile-20260909.jpg" alt="Andy Kitlowski, emergency physician and builder" width="320" height="380"><div><span class="hub-kicker">The person behind the projects</span><p>From the bedside<br>to the build.</p><a href="#/about">Meet Andy →</a></div></aside></header>
     <div class="hub-start"><a href="#/projects/category/Clinical%20tools"><span>01 / Find something useful</span><strong>Clinical tools for the bedside</strong><span aria-hidden="true">↗</span></a><a href="#/learn"><span>02 / Learn something</span><strong>Lectures & guided learning</strong><span aria-hidden="true">↗</span></a></div>
-    <div class="hub-section-label"><h2>A few places to start</h2><a href="#/projects">All ${PROJECTS.length} projects →</a></div><div class="hub-grid">${['mymedkitt','myvertigoapp','acidbase','mystroke-kitt','electrokitt','echokitt'].map(id => card(PROJECTS.find(p => p.id === id)!)).join('')}</div>
+    <div class="hub-section-label"><h2>A few places to start</h2><a href="#/projects">All ${PROJECTS.length} projects →</a></div><div class="hub-grid">${FEATURED_CLINICAL_TOOL_IDS.map(id => card(PROJECTS.find(p => p.id === id)!)).join('')}</div>
     <div class="hub-process-tease"><span class="hub-kicker">The work behind the work</span><h2>A problem. A prototype.<br>A better way to do it.</h2><div><p>The apps are only part of the story. The reusable skills, teaching systems, and automation that produce them belong here too.</p><a class="hub-link" href="#/how-i-build">See how I build →</a></div></div>
     <div class="hub-section-label"><h2>Find your next useful thing</h2><span>${PROJECTS.length} projects</span></div><form class="hub-home-search"><label for="home-search">Search the collection</label><div><input id="home-search" name="q" type="search" placeholder="Try lectures, ultrasound, or a clinical topic"><button class="hub-primary" type="submit">Search →</button></div></form>
   `, 'hub-home');
@@ -50,14 +50,14 @@ export function renderHub(parent: HTMLElement): void {
   choose.forEach(b => b.addEventListener('click', () => { choose.forEach(o => o.setAttribute('aria-pressed', String(o === b))); el.querySelector('.hub-choose-panel')!.innerHTML = choosePanel(b.dataset.choose!); }));
 }
 function compareBox(): string {
-  const items = ([['mymedkitt', 'myMedKitt'], ['myvertigoapp', 'my-vertigo-app']] as const).map(([id, name]) =>
+  const items = ([['mymedkitt', 'myMedKitt'], ['myvertigoapp', 'myVertigo']] as const).map(([id, name]) =>
     `<article><h3>${esc(name)}</h3><p>${esc(PROJECTS.find(p => p.id === id)!.summary)}</p><p class="hub-compare-count">${PREVIEWS[id]?.length ?? 0} preview screens</p><a class="hub-compare-link" href="#/projects/${esc(id)}">Preview ${esc(name)}</a></article>`).join('');
   return `<section class="hub-compare" aria-labelledby="hub-compare-title"><h2 id="hub-compare-title">Compare the two previews</h2><div class="hub-compare-grid">${items}</div></section>`;
 }
 export function renderDirectory(parent: HTMLElement, category = 'All projects', initial = ''): void {
   document.title = 'Projects — Kittech-Six';
-  const el = section(parent, header('The complete collection', 'Find something useful.', 'Clinical tools, everyday experiments, teaching projects, and the systems that connect them. Explore the work or preview a featured app.') + `
-    ${category === 'All projects' && !initial ? compareBox() : ''}<div class="hub-controls"><label for="project-search">Search projects</label><input id="project-search" type="search" placeholder="Search by name, problem, or topic" value="${esc(initial === 'all' ? '' : initial)}"><div class="hub-filters" role="group" aria-label="Project categories">${CATEGORIES.map(c => `<button type="button" data-category="${esc(c)}" aria-pressed="${c === category}">${esc(c)}</button>`).join('')}</div><div class="hub-resultbar"><span id="result-count" role="status" aria-live="polite"></span><label class="hub-checkbox"><input type="checkbox" id="available-only"> Available to open</label></div></div><div class="hub-grid" id="project-results"></div><p class="hub-note">Clinical projects are for clinician education and decision support. Development and access labels describe availability, not clinical validation.</p><p class="hub-note hub-access-note">Clinical tools shown in this section are the featured set. Other apps and projects remain available in Browse every project as explanations only. ${reviewLink}</p>`);
+  const el = section(parent, header('Clinical apps', 'Choose your preview.', 'Explore emergency medicine with myMedKitt or work through a dizziness assessment with myVertigo.') + `
+    ${category === 'All projects' && !initial ? compareBox() : ''}<div class="hub-controls"><label for="project-search">Search projects</label><input id="project-search" type="search" placeholder="Search by name, problem, or topic" value="${esc(initial === 'all' ? '' : initial)}"><div class="hub-filters" role="group" aria-label="Project categories">${CATEGORIES.map(c => `<button type="button" data-category="${esc(c)}" aria-pressed="${c === category}">${esc(c)}</button>`).join('')}</div><div class="hub-resultbar"><span id="result-count" role="status" aria-live="polite"></span><label class="hub-checkbox"><input type="checkbox" id="available-only"> Available to open</label></div></div><div class="hub-grid" id="project-results"></div><p class="hub-note">Clinical projects are for clinician education and decision support. Development and access labels describe availability, not clinical validation.</p>`);
   let selected = CATEGORIES.includes(category) ? category : 'All projects';
   const search = el.querySelector<HTMLInputElement>('#project-search')!;
   const available = el.querySelector<HTMLInputElement>('#available-only')!;
@@ -297,8 +297,7 @@ export function renderProject(parent: HTMLElement, id: string): void {
 }
 export function renderLearning(parent: HTMLElement): void {
   document.title = 'Lectures & Learning — Kittech-Six';
-  const learning = orderFeaturedProjects(PROJECTS.filter(p => p.category === 'Lectures & learning'), FEATURED_LEARNING_IDS);
-  const teachNames: Record<string, string> = { mymedkitt: 'myMedKitt', myvertigoapp: 'my-vertigo-app' };
+  const teachNames: Record<string, string> = { mymedkitt: 'myMedKitt', myvertigoapp: 'myVertigo' };
   const teachOpts: { id: string; name: string; i: number; label: string }[] = [];
   for (const id of ['mymedkitt', 'myvertigoapp']) {
     (PREVIEWS[id] ?? []).forEach((_, i) => teachOpts.push({ id, name: teachNames[id], i, label: `${teachNames[id]} · Screen ${i + 1}` }));
@@ -306,7 +305,7 @@ export function renderLearning(parent: HTMLElement): void {
   const first = teachOpts[0];
   const firstShot = first ? PREVIEWS[first.id][first.i] : undefined;
   const teachBlock = first && firstShot ? `<section class="hub-teach" aria-labelledby="hub-teach-title"><h2 id="hub-teach-title">Prepare a teaching session</h2><label class="hub-teach-label" for="hub-teach-screen">Screen for discussion</label><select id="hub-teach-screen">${teachOpts.map(o => `<option value="${esc(o.id)}:${o.i}">${esc(o.label)}</option>`).join('')}</select><figure class="hub-teach-shot"><img src="${esc(firstShot.src)}" alt="${esc(first.label)}" width="390" height="844" decoding="async"><figcaption id="hub-teach-caption" hidden>${esc(firstShot.caption)}</figcaption></figure><div class="hub-teach-actions"><button type="button" class="hub-teach-reveal" aria-expanded="false" aria-controls="hub-teach-caption">Reveal caption</button><a class="hub-teach-link" href="${esc(previewHref(first.id))}">Preview ${esc(first.name)}</a></div></section>` : '';
-  const page = section(parent, header('The teaching collection', 'Lectures and guided practice', 'Case-based lectures, procedural learning, and courses for people who want to build with AI.') + teachBlock + `<div class="hub-section-label"><h2>Lectures & learning tools</h2><span>Featured teaching first, then the rest of the collection</span></div><div class="hub-grid">${learning.map(card).join('')}</div><p class="hub-note hub-access-note">The featured lectures and courses above can be opened. Other teaching projects are available here as explanations only. ${reviewLink}</p>`);
+  const page = section(parent, header('Teaching tools', 'Lead a case discussion', 'Choose an app screen, ask what comes next, then reveal the caption.') + teachBlock);
   const sel = page.querySelector<HTMLSelectElement>('#hub-teach-screen');
   const img = page.querySelector<HTMLImageElement>('.hub-teach-shot img');
   const cap = page.querySelector<HTMLElement>('#hub-teach-caption');

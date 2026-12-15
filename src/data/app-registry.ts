@@ -58,9 +58,9 @@ export interface WorkApp extends AppListing {
 }
 
 /** Display order of the /work index and the chapter numbering. */
+export const PUBLIC_APPS = ['mymedkitt', 'myvertigoapp'] as const;
 export const WORK_ORDER = [
-  'mymedkitt',
-  'myvertigoapp',
+  ...PUBLIC_APPS,
   'acidbase',
   'mystroke-kitt',
   'electrokitt',
@@ -101,7 +101,7 @@ export const WORK_APPS: Record<WorkAppId, WorkApp> = {
 
   myvertigoapp: {
     id: 'myvertigoapp',
-    name: 'my-vertigo-app',
+    name: 'myVertigo',
     chapter: '02',
     discipline: 'Focused clinical workflow',
     statement: 'A clearer path through the dizzy patient, from exam to disposition.',
@@ -285,12 +285,12 @@ export const APP_REGISTRY: Record<string, AppListing> = { ...WORK_APPS, ...UNSHI
 
 /** Ordered list for the /work index. */
 export function listWorkApps(): WorkApp[] {
-  return WORK_ORDER.map((id) => WORK_APPS[id]);
+  return PUBLIC_APPS.map((id) => WORK_APPS[id]);
 }
 
 /** Safe lookup — returns null for an unknown or unshipped id. Never throws. */
 export function getWorkApp(id: string): WorkApp | null {
-  return Object.prototype.hasOwnProperty.call(WORK_APPS, id)
+  return PUBLIC_APPS.some(key => key === id)
     ? WORK_APPS[id as WorkAppId]
     : null;
 }

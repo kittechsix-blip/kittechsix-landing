@@ -1,0 +1,487 @@
+/* brand-audit-exempt: explicit user-approved glass/gradient exception, limited to this illustration.
+   Approved by Andy 2026-09-10: scoped green glass cards for lateralization teaching.
+   Intentional exception to the flat brand; no diagnostic clearance is inferred.
+   v4 "Framed" (2026-10-20): the tool sits in the node's paper card; its sections
+   are .frame-box category boxes; segmented choices use the Layout-switch track
+   (recessed #EAD9C8, selected = raised umber key); primary actions are raised.
+   The SVG artwork and the green glass result cards are unchanged. */
+.lateralization-visual {
+  --vk-paper: light-dark(#ffffff, #191919);
+  --vk-ink: light-dark(#111111, #f6f3ef);
+  --vk-muted: light-dark(#55514e, #c1bbb4);
+  --vk-line: light-dark(#ddd8d2, #4a4540);
+  --vk-wash: light-dark(#faf6f1, #262320);
+  --vk-primary: light-dark(#8a3324, #d98e62);
+  --vk-danger: light-dark(#8b1a1a, #efaaaa);
+  /* The app is light-only. Declaring the scheme lets Lightning CSS resolve
+     the light-dark() values below (its polyfill keys off color-scheme);
+     without it the green result cards and their borders were dropped. */
+  color-scheme: light;
+  color: var(--vk-ink);
+  font: 15px/1.45 var(--font-sans);
+  max-width: 560px;
+  margin: 0 auto;
+}
+.lateralization-visual * {
+  box-sizing: border-box;
+}
+.lateralization-visual [hidden] {
+  display: none !important;
+}
+.lateralization-visual .vk-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.lateralization-visual .vk-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 13px 20px;
+  border-bottom: 1px solid var(--vk-line);
+}
+.lateralization-visual .vk-brand {
+  font: 600 19px Georgia, serif;
+  letter-spacing: -0.6px;
+}
+/* v4: Hanken sentence-case label (no mono caps). */
+.lateralization-visual .vk-kicker {
+  color: var(--vk-primary);
+  font: 600 13px/1.35 var(--font-sans);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.lateralization-visual .vk-main,
+.lateralization-visual .vk-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+/* The tool's screen title (v4-title voice). */
+.lateralization-visual h2 {
+  font: 600 clamp(30px, 6vw, 48px) / 1.04 var(--font-display);
+  margin: 0;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  color: var(--vk-ink);
+}
+.lateralization-visual .vk-box-title {
+  margin-bottom: 12px;
+}
+.lateralization-visual p {
+  margin: 0;
+}
+.lateralization-visual .vk-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.lateralization-visual button:not([data-replay-button]) {
+  font: inherit;
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--vk-ink);
+  background: var(--vk-paper);
+  border: 1.5px solid var(--vk-ink);
+  border-radius: 4px;
+  padding: 8px 12px;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(36, 16, 4, 0.08);
+  transition: background-color 150ms ease, color 150ms ease,
+    box-shadow 120ms var(--ease-out), transform 120ms var(--ease-out);
+}
+.lateralization-visual button:not([data-replay-button]):hover {
+  background: #fbf7f2;
+}
+.lateralization-visual button:not([data-replay-button]):active {
+  transform: translateY(1px) scale(0.98);
+  box-shadow: none;
+}
+.lateralization-visual button:not([data-replay-button]):disabled {
+  opacity: 0.5;
+  cursor: default;
+  transform: none;
+}
+
+/* Segmented choices = the v4 Layout-switch track. */
+.lateralization-visual .vk-two,
+.lateralization-visual .vk-three {
+  padding: 3px;
+  border-radius: 8px;
+  background: #ead9c8;
+  box-shadow: inset 0 1px 3px rgba(36, 16, 4, 0.25), 0 1px 0 #fff;
+}
+.lateralization-visual :is(.vk-two, .vk-three) button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink-2, #39434b);
+  padding: 6px 8px;
+}
+.lateralization-visual :is(.vk-two, .vk-three) button:hover {
+  background: rgba(255, 255, 255, 0.45);
+  color: var(--vk-ink);
+}
+.lateralization-visual :is(.vk-two, .vk-three) button:active {
+  transform: scale(0.97);
+}
+.lateralization-visual :is(.vk-two, .vk-three) button[aria-pressed="true"] {
+  color: #fff;
+  background: linear-gradient(to bottom, #9c4430, #8a3324 55%, #722a1c);
+  box-shadow: inset 0 1px 0 rgba(255, 233, 210, 0.4),
+    0 1px 3px rgba(36, 16, 4, 0.45);
+}
+.lateralization-visual
+  :is(.vk-two, .vk-three)
+  button[aria-pressed="true"]
+  :is(span, small) {
+  color: rgba(255, 241, 230, 0.92);
+}
+
+/* Raised umber primary (btn-3d-primary recipe). */
+.lateralization-visual .vk-guide button,
+.lateralization-visual .vk-playback .vk-play {
+  color: #fff;
+  border: 0;
+  text-shadow: 0 1px 1px rgba(30, 8, 3, 0.35);
+  background: linear-gradient(to bottom, #9c4430 0%, #8a3324 55%, #722a1c 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 233, 210, 0.4),
+    inset 0 -1px 0 rgba(30, 8, 3, 0.45), 0 1px 0 rgba(30, 8, 3, 0.25),
+    0 3px 6px -2px rgba(36, 16, 4, 0.35);
+}
+.lateralization-visual .vk-guide button:hover,
+.lateralization-visual .vk-playback .vk-play:hover {
+  background: linear-gradient(to bottom, #8e3d2b 0%, #7a2d1f 55%, #66251a 100%);
+}
+.lateralization-visual .vk-guide button:active,
+.lateralization-visual .vk-playback .vk-play:active {
+  filter: brightness(0.94);
+  box-shadow: inset 0 1px 2px rgba(30, 8, 3, 0.35),
+    0 1px 1px rgba(36, 16, 4, 0.25);
+}
+.lateralization-visual button:focus-visible,
+.lateralization-visual summary:focus-visible,
+.lateralization-visual input:focus-visible {
+  outline: 3px solid var(--vk-primary);
+  outline-offset: 3px;
+}
+.lateralization-visual .vk-two,
+.lateralization-visual .vk-three {
+  display: grid;
+  gap: 3px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.lateralization-visual .vk-three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.lateralization-visual .vk-choice strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+.lateralization-visual .vk-choice span {
+  display: block;
+  font-size: 12px;
+  color: var(--vk-muted);
+  margin-top: 2px;
+}
+.lateralization-visual .vk-unsure {
+  padding: 7px 0;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 500;
+  border: 0;
+  box-shadow: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--vk-muted);
+  background: transparent;
+}
+.lateralization-visual .vk-unsure:hover {
+  background: transparent;
+  color: var(--vk-ink);
+}
+.lateralization-visual .vk-unsure[aria-pressed="true"] {
+  color: var(--vk-primary);
+  background: transparent;
+}
+.lateralization-visual .vk-result {
+  padding: 16px;
+  margin: 0;
+}
+.lateralization-visual .vk-result strong {
+  display: block;
+  font: 700 25px/1.15 var(--font-serif);
+  margin: 6px 0;
+  color: inherit;
+}
+.lateralization-visual .vk-result,
+.lateralization-visual .vk-hit-rule {
+  color: light-dark(#123b20, #effff2);
+  background: linear-gradient(
+    145deg,
+    light-dark(rgba(248, 255, 250, 0.96), rgba(69, 115, 80, 0.94)) 0%,
+    light-dark(rgba(215, 241, 221, 0.94), rgba(33, 78, 44, 0.96)) 55%,
+    light-dark(rgba(183, 220, 192, 0.98), rgba(22, 58, 31, 0.98)) 100%
+  );
+  border: 1px solid light-dark(#a0c6aa, #65946f);
+  border-top-color: light-dark(#f4fff6, #91b99a);
+  border-radius: 14px;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.8),
+    inset 0 -2px 2px rgba(15, 68, 29, 0.12),
+    0 4px 0 light-dark(#8ab698, #102c17), 0 9px 16px rgba(17, 61, 30, 0.16);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.lateralization-visual .vk-result .vk-kicker,
+.lateralization-visual .vk-result .vk-small {
+  color: light-dark(#285737, #d1ebd6);
+}
+.lateralization-visual .vk-small {
+  font-size: 12px;
+  color: var(--vk-muted);
+}
+.lateralization-visual .vk-modes {
+  margin-bottom: 12px;
+}
+.lateralization-visual .vk-guide {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.lateralization-visual .vk-guide button {
+  white-space: nowrap;
+  font-size: 14px;
+  padding: 8px 16px;
+}
+.lateralization-visual .vk-guide span {
+  font-size: 13px;
+}
+.lateralization-visual .vk-hit-rule {
+  margin: 0 0 20px;
+  padding: 16px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.lateralization-visual .vk-hit-rule b {
+  font-weight: 700;
+}
+.lateralization-visual .vk-hit-ear {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: light-dark(#174d2b, #d7f5de);
+  color: light-dark(#ffffff, #123b20);
+  font-weight: 800;
+  white-space: nowrap;
+}
+.lateralization-visual .vk-modes button {
+  font-size: 13px;
+}
+/* v4: Hanken sentence case (was mono caps). */
+.lateralization-visual .vk-view {
+  font: 600 12px/1.4 var(--font-sans);
+  text-align: center;
+  letter-spacing: 0;
+  color: var(--vk-muted);
+}
+.lateralization-visual .vk-diagram {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  color: var(--vk-ink);
+}
+.lateralization-visual .vk-diagram text {
+  font-family: system-ui, sans-serif;
+  fill: var(--vk-ink);
+}
+.lateralization-visual .vk-paper {
+  fill: var(--vk-paper);
+}
+.lateralization-visual .vk-fill {
+  fill: var(--vk-ink);
+}
+.lateralization-visual .vk-soft {
+  fill: var(--vk-wash);
+}
+.lateralization-visual .vk-outline {
+  fill: none;
+  stroke: var(--vk-ink);
+  stroke-width: 1.6;
+}
+.lateralization-visual .vk-fine {
+  fill: none;
+  stroke: var(--vk-muted);
+  stroke-width: 1;
+}
+.lateralization-visual .vk-direction {
+  font-size: 13px;
+  font-weight: 600;
+}
+.lateralization-visual .vk-phase {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 13px;
+  min-height: 29px;
+  margin-top: -4px;
+}
+.lateralization-visual .vk-phase-mark {
+  width: 20px;
+  height: 3px;
+  background: var(--vk-ink);
+}
+.lateralization-visual .vk-phase[data-phase="slow"] .vk-phase-mark {
+  background: repeating-linear-gradient(
+    to right,
+    var(--vk-ink) 0 3px,
+    transparent 3px 6px
+  );
+}
+.lateralization-visual .vk-gaze {
+  margin-top: 14px;
+}
+.lateralization-visual .vk-gaze button {
+  font-size: 13px;
+}
+.lateralization-visual .vk-gaze small {
+  display: block;
+  font-size: 11px;
+  color: var(--vk-muted);
+  margin-top: 2px;
+}
+.lateralization-visual .vk-state {
+  padding: 10px 0 12px;
+  min-height: 52px;
+  font-size: 13px;
+  text-align: center;
+}
+.lateralization-visual .vk-playback {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--vk-line);
+}
+.lateralization-visual .vk-playback button {
+  font-size: 13px;
+}
+.lateralization-visual .vk-playback .vk-play {
+  min-width: 96px;
+}
+.lateralization-visual .vk-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  min-height: 44px;
+  margin-left: auto;
+  cursor: pointer;
+}
+.lateralization-visual input {
+  accent-color: var(--vk-primary);
+}
+.lateralization-visual .vk-stepper {
+  margin-top: 12px;
+}
+.lateralization-visual .vk-stepper button {
+  font-size: 12px;
+  padding: 7px 4px;
+}
+/* The footer is a framed info box; .frame-box owns its padding. */
+.lateralization-visual summary {
+  cursor: pointer;
+  font-size: 13px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lateralization-visual .vk-details p {
+  font-size: 13px;
+  margin: 8px 0;
+}
+.lateralization-visual a {
+  color: var(--vk-primary);
+}
+/* Danger notice: v4 signal-danger (wash + 1px signal edge, no side stripe). */
+.lateralization-visual .vk-notice {
+  color: var(--vk-danger);
+  background: var(--color-danger-bg, #fdf2f2);
+  border: 1px solid rgba(178, 34, 34, 0.45);
+  border-radius: 4px;
+  padding: 12px 14px;
+  margin: 8px 0 0;
+}
+.lateralization-visual .vk-notice p {
+  font-size: 14px;
+}
+@media (max-width: 380px) {
+  .lateralization-visual .vk-top {
+    padding: 12px 14px;
+  }
+  .lateralization-visual .vk-choice strong {
+    font-size: 13px;
+  }
+}
+
+/* Shared-kit figures (Release r3d): the pictures are kit figures inside .vdemo; the HIT stages are labels, not buttons. */
+.lateralization-visual .vdemo {
+  background: transparent;
+}
+.lateralization-visual .vk-fig-label {
+  text-align: center;
+  font: 600 11px/1.2 var(--font-sans);
+  letter-spacing: 0.04em;
+  margin: 0 0 4px;
+}
+.lateralization-visual .vk-caption {
+  font-size: 13px;
+  text-align: center;
+  margin: 8px 0 0;
+}
+.lateralization-visual .vk-stages {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 12px;
+  font-size: 12px;
+  text-align: center;
+}
+.lateralization-visual .vk-stages > span {
+  padding: 7px 2px;
+  border-bottom: 2px solid var(--vk-line);
+}
+.lateralization-visual .vk-stages > [aria-current="true"] {
+  border-color: var(--vk-primary);
+  background: var(--vk-wash);
+  font-weight: 700;
+}
+.lateralization-visual .vk-phase-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  font-size: 13px;
+  text-align: center;
+}
+.lateralization-visual .vk-phase-list > [aria-current="true"] {
+  font-weight: 700;
+}
+.lateralization-visual .vk-viewstrip {
+  margin-top: 4px;
+}
+/* the shared replay key keeps its own (green, raised) look: the tool's button rules above skip it */
+.lateralization-visual .vk-small .at-meta {
+  margin: 0;
+  text-align: center;
+}
