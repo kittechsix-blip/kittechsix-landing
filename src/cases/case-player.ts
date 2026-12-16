@@ -1,18 +1,20 @@
 import { WORK_APPS, type PUBLIC_APPS } from '../data/app-registry.js';
-import { airway, cyanide, escharotomy, houseFire, dizzy, sources } from './case-data.js';
-import { showExam } from './vertigo-case.js';
+import { airway, cyanide, escharotomy, houseFire, vertigoOpening, vertigoHints, vertigoFinal, sources } from './case-data.js';
 
 type Id = typeof PUBLIC_APPS[number];
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export function openCase(id: Id, title: string, card: HTMLElement) {
+export function openCase(id: Id, title: string) {
   const burns = id === 'mymedkitt';
   const app = WORK_APPS[id];
-  const steps = dizzy;
-  const end = burns ? houseFire.length : steps.length + 1;
-  const seen = steps.map(() => new Set<number>());
-  const preview = burns && location.hostname === '127.0.0.1' ? new URLSearchParams(location.search).get('scene') : null;
-  let page = preview === 'escharotomy' ? houseFire.indexOf(escharotomy[0]) + 1 :
+  const shots = burns ? houseFire : [...vertigoOpening, ...vertigoHints, ...vertigoFinal];
+  const folder = burns ? 'assets/cases/house-fire/' : 'assets/cases/vertigo/';
+  const end = shots.length;
+  const scene = location.hostname === '127.0.0.1' ? new URLSearchParams(location.search).get('scene') : null;
+  const preview = burns ? scene : null;
+  let page = !burns && scene === 'hit' ? vertigoOpening.length + vertigoHints.length + 1 :
+    !burns && scene === 'hints' ? vertigoOpening.length + 1 :
+    preview === 'escharotomy' ? houseFire.indexOf(escharotomy[0]) + 1 :
     preview === 'fluids' ? airway.length + cyanide.length + 1 :
     preview === 'treatment' ? houseFire.findIndex(shot => shot.zoom) + 1 :
     preview === 'cyanide' ? airway.length + 1 : 0;
@@ -27,36 +29,16 @@ export function openCase(id: Id, title: string, card: HTMLElement) {
   document.body.append(dialog);
   const btn = (key: string) => dialog.querySelector<HTMLButtonElement>('[data-'+key+']')!;
   const panel = dialog.querySelector<HTMLElement>('.shift-panel')!;
-  function closeTo(target: string) {
-    dialog.close();
-    const dest = document.querySelector<HTMLElement>(target);
-    if (!dest) return;
-    dest.focus({preventScroll:true});
-    dest.scrollIntoView({block:'center',behavior:reduced()?'instant':'smooth'});
-  }
-  function bookend() {
-    const opening = page === 0;
-    const handoff = burns
+  function handoff() {
+    const image = burns ? 'assets/shift-intro.webp' : folder + 'handoff.webp';
+    const alt = burns ? 'Illustration of Dr. K and Kale on shift' : 'Illustration of a woman sitting on a gurney, leaning over an emesis bag';
+    const text = burns
       ? 'EMS brings in a 42-year-old man pulled from a house fire. He’s confused, his BP is 82/48, and he can’t clear the copious sooty secretions in his mouth. He has extensive burns, including his face and all the way around his right arm. His right hand is cool with a weak pulse.'
-      : 'A woman has had constant spinning and vomiting for 26 hours. She’s unsteady. A clinician trained in HINTS is examining her with Kale.';
-    panel.innerHTML = `<div class="shift-intro"><img src="assets/shift-intro.webp" alt="Illustration of Dr. K and Kale on shift">
-      <div><small>${opening ? 'HANDOFF' : 'END OF CASE'}</small>
-      <h2>${opening ? title : 'Imagine having this on your next shift.'}</h2>
-      <p>${opening ? handoff : 'Kale connected the eye findings to the left ear, checked the rest of the exam and documented the reasoning.'}</p>
-      ${opening ? `<p class="shift-hint">${burns ? 'The airway and burn teams are already at bedside.' : 'Educational simulation · Adapted app cards · No patient data'}</p>` :
-        '<div class="shift-end"><button data-list>Get launch updates</button><button data-other>Try the other case</button><a href="#/circle">Join the Circle →</a><button data-proof>Meet the AI review team ↓</button></div>'}
+      : 'A 46-year-old woman has had dizziness and nausea for 24 hours. She’s sitting up on the gurney, actively vomiting. She has hypertension and takes hydrochlorothiazide (HCTZ).';
+    panel.innerHTML = `<div class="shift-intro"><img src="${image}" alt="${alt}">
+      <div><small>HANDOFF</small><h2>${title}</h2><p>${text}</p>
+      <p class="shift-hint">${burns ? 'The airway and burn teams are already at bedside.' : 'AI illustration · Fictional patient'}</p>
       </div></div>`;
-    if (!opening) {
-      btn('list').onclick = () => {
-        card.querySelector('details')!.open = true;
-        closeTo('#case-' + id + ' input');
-      };
-      btn('other').onclick = () => {
-        dialog.close();
-        document.querySelector<HTMLButtonElement>('#case-' + (burns?'myvertigoapp':'mymedkitt') + ' [data-open-case]')?.click();
-      };
-      btn('proof').onclick = () => closeTo('#kx-agents button');
-    }
   }
 
   function draw() {
@@ -66,20 +48,24 @@ export function openCase(id: Id, title: string, card: HTMLElement) {
     dialog.querySelector('[data-count]')!.textContent = (page+1) + ' / ' + (end+1);
     btn('back').disabled = page === 0;
     btn('next').disabled = page === end;
-    if (burns && page) {
-      const shot = houseFire[page-1];
+    if (page) {
+      const shot = shots[page-1];
       const refs = [...(shot.ref ? [shot.ref] : []), ...(shot.extraRefs ?? [])];
-      const base = 'assets/cases/house-fire/' + shot.screen;
-      panel.innerHTML = `<div class="shift-intro airway-scene ${shot.zoom ? 'dose-focus' : ''} ${shot.screen ? 'with-screen' : ''}">
+      const base = folder + shot.screen;
+      panel.innerHTML = `<div class="shift-intro airway-scene ${shot.gaze ? 'gaze-scene' : ''} ${shot.zoom ? 'dose-focus' : ''} ${shot.screen ? 'with-screen' : ''}">
         <div class="airway-copy">
           <div class="airway-art ${shot.portrait || ''}" role="img" aria-label="${shot.action}" style="background-position:${shot.pose}"></div>
+          ${shot.gaze ? `<h2>${shot.gaze}</h2>
+            <div class="eye-key"><span>← Patient’s right</span><span>Patient’s left →</span></div>
+            <div class="airway-screen" data-screen="${shot.screen}"><img src="${base}.webp" alt="${shot.alt}"></div>
+            <small>Simulated exam · Horizontal component</small>` : ''}
           <small>${shot.label}</small>
           <p>${shot.line}</p>
           ${shot.note ? `<p class="shift-hint">${shot.note}</p>` : ''}
           ${shot.screen === 'rxdetails' ? '<small class="rx-scroll">Scroll down to read the full card ↓</small>' : ''}
           ${refs.length ? `<div class="shift-refs">${refs.map(key => `<a href="${sources[key][1]}" target="_blank" rel="noopener">${sources[key][0]} ↗</a>`).join('')}</div>` : ''}
         </div>
-        ${shot.screen ? `<div class="airway-screen" data-screen="${shot.screen}"><img src="${base}.webp" alt="${shot.alt}"></div>` : ''}
+        ${shot.screen && !shot.gaze ? `<div class="airway-screen" data-screen="${shot.screen}"><img src="${base}.webp" alt="${shot.alt}"></div>` : ''}
       </div>`;
       if (shot.motion && !reduced() && navigator.onLine) {
         const frame = panel.querySelector('.airway-screen')!;
@@ -89,50 +75,16 @@ export function openCase(id: Id, title: string, card: HTMLElement) {
         clip.disablePictureInPicture = true;
         clip.setAttribute('aria-hidden','true');
         clip.onended = clip.onerror = () => clip.remove();
-        clip.poster = 'assets/cases/house-fire/' + (houseFire[page-2]?.screen || (shot.screen === 'eschome' ? 'parkrate' : shot.screen === 'fluidhome' ? 'cndose' : 'home')) + '.webp';
+        clip.loop = !!shot.gaze;
+        const previous = shots[page-2];
+        clip.poster = !burns ? folder + (shot.gaze || previous?.gaze ? shot.screen : previous?.screen ?? shot.screen) + '.webp'
+          : folder + (previous?.screen || (shot.screen === 'eschome' ? 'parkrate' : shot.screen === 'fluidhome' ? 'cndose' : 'home')) + '.webp';
         clip.src = base + '.mp4';
         frame.append(clip);
         void clip.play().catch(() => clip.remove());
         release = () => { clip.pause(); clip.remove(); };
       }
-    } else if (!page || page === end) bookend();
-    else {
-      const step = steps[page - 1];
-      const selected = seen[page - 1];
-      const exam = step.tool === 'eyes' || step.tool === 'hit';
-      const note = step.tool === 'note';
-      const label = step.tool === 'hints' ? 'Enter the five case findings' : 'Select the case findings';
-      panel.innerHTML = `<div class="shift-stage">
-        <aside><div class="shift-speaker"><span></span><small>KALE &nbsp; / &nbsp; MS4</small></div><p>“${step.voice}”</p>
-        <small>STEP ${page} OF ${steps.length}</small></aside>
-        <article class="shift-paper">
-          <small>${app.name} &nbsp; / &nbsp; Acute vertigo</small>
-          <h2>${step.title}</h2>
-          <div class="shift-tool"></div>
-          ${step.findings.length ? `<div class="shift-items">${step.findings.map((f,i)=>`<button data-item="${i}" aria-pressed="false">${f}</button>`).join('')}</div>` : ''}
-          <div class="shift-answer" aria-live="polite"></div>
-          <div class="shift-refs">${step.refs.map(k=>`<a target="_blank" rel="noopener" href="${sources[k][1]}">${sources[k][0]} ↗</a>`).join('')}</div>
-        </article></div>`;
-      const tool = panel.querySelector<HTMLElement>('.shift-tool')!;
-      const buttons = Array.from(panel.querySelectorAll<HTMLButtonElement>('[data-item]'));
-      const answer = panel.querySelector<HTMLElement>('.shift-answer')!;
-      function update() {
-        buttons.forEach((b,i)=>b.setAttribute('aria-pressed', String(selected.has(i))));
-        const ready = selected.size === buttons.length;
-        answer.textContent = ready ? step.result : label + ' · ' + selected.size + ' of ' + buttons.length;
-        answer.classList.toggle('pending',!ready);
-      }
-      function toggle(i: number) {
-        if (selected.has(i)) selected.delete(i); else selected.add(i);
-        update();
-      }
-      buttons.forEach((b,i)=>b.onclick = () => toggle(i));
-      if (exam) {
-        release = showExam(tool, step.tool === 'hit');
-      }
-      if (note) tool.innerHTML = '<strong>Sample note · Fictional patient</strong>';
-      update();
-    }
+    } else handoff();
     panel.scrollTop = 0;
     panel.focus({preventScroll:true});
   }

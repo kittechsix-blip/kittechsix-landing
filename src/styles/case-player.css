@@ -123,3 +123,19 @@ body:has(.shift-player[open]) {overflow:hidden}
   .airway-copy:has(.rx-scroll) {position:sticky;top:12px}
 }
 .airway-art.closing {background-image:url('../assets/cases/house-fire/closing.webp');background-size:cover}
+
+.airway-art.insight {background-image:url('../assets/cases/vertigo/insight.webp');background-size:cover}
+.airway-scene.gaze-scene {display:block;max-width:840px;text-align:center}
+.gaze-scene .airway-copy {max-width:none}
+.gaze-scene .airway-art {display:none}
+.gaze-scene .airway-screen {width:100%;aspect-ratio:8/3;margin:12px auto 18px;background:#211711}
+.gaze-scene .eye-key {display:flex;justify-content:space-between;color:#ffcc94;font-weight:600;font-size:clamp(14px,2vw,19px)}
+.gaze-scene .shift-refs {justify-content:center}
+.gaze-scene small + small {margin-top:18px}
+.gaze-scene h2 {font-size:clamp(28px,4vw,46px);margin-top:0}
+@media(max-width:760px){
+  .airway-scene:has([data-screen="dictate"]) .airway-copy {display:contents}
+  .airway-scene:has([data-screen="dictate"]) .shift-hint {order:1;margin-top:0}
+  .airway-scene:has([data-screen="dictate"]) .airway-copy > p:first-of-type {margin:0}
+  .airway-scene:has([data-screen="dictate"]) {gap:8px}
+}

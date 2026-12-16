@@ -76,7 +76,7 @@ export const dizzy: Step[] = [
 // Each action ends on a captured screen. Only the reader changes steps.
 type CaseShot = {
   pose: string; action: string; label: string; line: string;
-  extraRefs?: (keyof typeof sources)[]; note?: string; ref?: keyof typeof sources; portrait?: 'attending' | 'closing'; zoom?: boolean;
+  extraRefs?: (keyof typeof sources)[]; note?: string; ref?: keyof typeof sources; portrait?: 'attending' | 'closing' | 'insight'; gaze?: string; zoom?: boolean;
   screen?: string; motion?: boolean; alt?: string;
 };
 const searching = { pose: '100% 0', action: 'Kale taps the tablet', motion: true };
@@ -207,3 +207,88 @@ export const escharotomy: CaseShot[] = [
     line: '“Thanks, Dr. Kit. With this app, it felt like you were right there with me the whole time.”' },
 ];
 export const houseFire = [...airway, ...cyanide, ...fluids, ...escharotomy];
+
+const reading = { pose: '0 0', action: 'Kale studies the tablet', label: 'KALE · MS4' };
+function gateShot(screen: string, line: string, alt: string): CaseShot {
+  return { ...reading, screen, line, alt, motion: screen !== 'start' };
+}
+
+export const vertigoOpening: CaseShot[] = [
+  { ...answering, line: '“Dr. Kit, these are my least favorite patients. This could be anything. I don’t even know where to start.”' },
+  { ...attending, line: '“I hear that a lot, Kale. That’s why I built myVertigo. It gives you a place to start and tells you when to stop. Open it up and read the first gate.”' },
+  gateShot('start', '“Okay, let’s begin the workup.”', 'myVertigoApp home with Begin workup.'),
+  gateShot('gate', '“Screen for central features. What would make me stop here and get help right away?”', 'Screen for Central Features explains when to stop before positional or HINTS testing.'),
+  gateShot('checklist', '“Check everything that applies. I’ll take these one at a time.”', 'The Deadly D’s and Red Flags checklist opens in Head to toe view.'),
+  gateShot('compact', '“I’ll use One screen so I can see the groups together.”', 'One screen view with Definitions off.'),
+  gateShot('double', '“Are you seeing two of anything?” She shakes her head. “Just one.”', 'Diplopia highlighted, unchecked.'),
+  gateShot('vertical', '“Looking straight ahead at rest, I don’t see her eyes beating up or down.”', 'Spontaneous vertical nystagmus at rest, unchecked.'),
+  gateShot('speech', '“Her speech is clear. No slurring.”', 'Dysarthria, unchecked.'),
+  gateShot('voice', '“She says her voice sounds normal. No new persistent hiccups, either.”', 'Dysphonia, unchecked.'),
+  gateShot('swallow', '“Any trouble swallowing?” She says no.', 'Dysphagia, unchecked.'),
+  gateShot('pause', '“Dysmetria… I know that word. What exactly am I checking again?”', 'Kale pauses on Dysmetria. Definitions are still off.'),
+  gateShot('return', '“Wait, there’s a Definitions switch up top.”', 'Kale scrolls back to the Definitions switch.'),
+  gateShot('definitions', '“Let’s turn that on.”', 'Definitions is on. Each finding now has an explanation.'),
+  gateShot('dysmetria', '“Right. Does she miss the target? Finger to nose and heel down the shin are accurate on both sides.”', 'Dysmetria expanded with the finger-nose and heel-shin definition.'),
+  gateShot('weakness', '“No new numbness or tingling. Strength and sensation are symmetric.”', 'Focal weakness or paresthesias, unchecked.'),
+  gateShot('trunk', '“The vomiting has eased. With me beside her, she can sit upright with her arms crossed.”', 'Severe truncal ataxia, unchecked.'),
+  gateShot('walk', '“I stay close for safety. She stands and walks without support.”', 'Unable to walk unaided, unchecked.'),
+  gateShot('head', '“Any new headache, or one that feels different from usual?” She says no.', 'New or changed headache, unchecked.'),
+  gateShot('neck', '“How about new pain in your neck?” No neck pain.', 'New neck pain, unchecked.'),
+  gateShot('clear', '“I’ve checked each finding. None are present, so I’ll tap the green button.”', 'All Clear — No Central Features highlighted. All eleven findings remain unchecked.'),
+  gateShot('timing', '“Now it’s asking about timing.”', 'The green button takes Kale to the timing assessment.'),
+  { ...reading, pose: '0 100%', action: 'Kale sets down his tablet', label: 'KALE SETS DOWN HIS TABLET', line: '“Got it, Dr. Kit. I’m screening for central causes of vertigo. I didn’t find any of those red flags, so I can keep evaluating her.”' },
+  { ...attending, line: '“Exactly, Kale. A new focal deficit or severe truncal ataxia would prompt an urgent stroke evaluation. We still haven’t ruled out stroke. Now pull up a chair and let her tell you what happened.”', ref: 'grace' },
+];
+
+export const vertigoHints: CaseShot[] = [
+  { ...attending, line: '“Kale, I asked her what happens when she sits perfectly still. She said, ‘The room keeps spinning.’ It’s been constant for 24 hours. No particular movement starts it.”' },
+  { ...attending, line: '“That’s acute vestibular syndrome, or AVS. I use HINTS in patients with ongoing AVS and spontaneous nystagmus. Did you see her eyes beating while she looked straight ahead?”', ref: 'grace' },
+  { ...answering, line: '“Yes, even when she was looking right at me. But I have no idea how to do a HINTS exam. It seems so complicated.”' },
+  { ...attending, line: '“It’s easy to misinterpret. I’ll watch you and check the findings with you. Open HINTS+ in myVertigo. It’ll help you make sense of what you’re seeing.”', note: 'HINTS requires training. Kale is examining this patient under direct supervision.', ref: 'grace' },
+  { ...gateShot('topbar', '“There’s HINTS+ in the top bar.”', 'HINTS+ highlighted in the navigation above Timing & Triggers.'), motion: false },
+  gateShot('hints', '“Constant symptoms and spontaneous nystagmus. That fits her presentation.”', 'HINTS+ opens the Acute Vestibular Syndrome exam.'),
+  gateShot('step', '“Step one. Let’s look at her nystagmus.”', 'Kale taps Continue to open Step 1, Nystagmus Assessment.'),
+  gateShot('pattern', '“What pattern did I see? I’ll watch the quick part of each beat.”', 'The app asks which nystagmus pattern Kale saw.'),
+  { ...gateShot('straight', '“Her eyes drift to her left, then snap back to her right. That’s right-beating horizontal nystagmus.”', 'Both eyes drift toward the patient’s left and reset rapidly to her right.'), gaze: 'Straight ahead' },
+  { ...gateShot('gazeright', '“Look a little to your right, please.” The beats get stronger.', 'Looking to her right increases the amplitude of the rightward beats.'), gaze: 'Patient looks right' },
+  { ...gateShot('gazeleft', '“Now a little to your left.” The beats get smaller, but the fast phase is still to her right.', 'Looking to her left weakens the beats without reversing them.'), gaze: 'Patient looks left', ref: 'avs' },
+  gateShot('lateralize', '“Same direction in all three positions. I’ll tap Lateralize.”', 'Kale opens the Lateralize tool from the nystagmus card.'),
+  gateShot('rightbeat', '“The fast phase is toward her right ear. I’ll choose Right-beating.”', 'Kale taps the right-ear option, confirming the initial selection.'),
+  gateShot('affected', '“There it is. In a typical peripheral example, the affected ear is opposite the fast phase.”', 'The app highlights LEFT EAR AFFECTED for this peripheral example.'),
+  gateShot('localize', '“Watch the slow drift toward her left, then the quick reset toward her right.”', 'Five-second myVertigo animation shows the patient’s left ear marked affected and the fast beat to her right.'),
+  { ...answering, portrait: 'insight', pose: '50% 50%', action: 'A light bulb glows above Kale as Dr. Kit smiles behind him.', line: '“Oh, I get it! If this is vestibular neuritis, it’s her left ear. I’ll keep that in mind when I interpret the head impulse test.”', ref: 'avs' },
+  { ...attending, line: '“You’ve got it, Kale. The left side fits that pattern. We still need the rest of the exam. Keep going with HINTS+.”', ref: 'grace' },
+];
+
+export const vertigoFinal: CaseShot[] = [
+  { ...answering, line: '“Dr. Kit, I checked for skew and did the ‘plus’ part, hearing. No vertical correction on alternate cover, and she hears equally well on both sides.”' },
+  { ...answering, line: '“I see why you checked those first. Skew or new hearing loss on one side would send us straight into a stroke workup, including MRI. But how do I interpret the head impulse test? Can your app help?”', ref: 'grace' },
+  { ...attending, line: '“Yes, Kale. Remember which ear you thought might be involved? If this is vestibular neuritis, you predicted the left. Let’s compare what happens when we turn her head each way.”' },
+  { ...gateShot('hitstart', '“I’ll go back to HINTS+ at the top.”', 'HINTS+ highlighted above the lateralization tool.'), motion: false },
+  gateShot('hitbar', '“The exam tools are along the bottom.”', 'Kale taps HINTS+ to return to the exam tools.'),
+  gateShot('findhit', '“I’ll scroll across to HIT.”', 'HIT highlighted in the bottom toolbar.'),
+  gateShot('hitcard', '“What did I see? Let’s open Demonstration.”', 'The HIT findings card with Demonstration highlighted.'),
+  gateShot('hitdemo', '“It asks which ear I suspect.”', 'The findings demonstration offers right and left ear choices.'),
+  gateShot('hitleft', '“Left ear. That’s the side opposite her right-beating nystagmus.”', 'Kale selects Left ear as the suspected affected side.'),
+  gateShot('hitview', '“I’ll watch her eyes as her head turns to her left.”', 'The abnormal HIT demonstration comes into view. The hatched ear is the patient’s left.'),
+  gateShot('hitmotion', '“There! Her eyes move with her head, then jump back to the target.”', 'The app demonstrates a leftward head impulse with a corrective eye movement back to the examiner’s nose.'),
+  gateShot('hitlat', '“Let’s compare the two sides in Lateralize.”', 'Kale returns to Lateralize. Head impulse is the third tab.'),
+  gateShot('hitfocus', '“Her fast phase is to the right. Here’s the predicted response on the left.”', 'The Head impulse tab highlights Test LEFT · affected.'),
+  gateShot('hitaffected', '“There’s the catch-up saccade. Her eyes jump back to her right.”', 'Slowed left impulse showing loss of fixation and a corrective saccade to the patient’s right.'),
+  gateShot('hitcompare', '“What happens if we turn her head to her right?”', 'Kale taps Test RIGHT · compare.'),
+  gateShot('hitright', '“Her eyes stay on target. No catch-up saccade on this side.”', 'Rightward impulse with preserved fixation throughout.'),
+  { ...answering, line: '“I see it, Dr. Kit. She loses focus on my nose only when I turn her head quickly to her left. Then her eyes snap back.”' },
+  { ...attending, line: '“Exactly. I repeated the exam and got the same clear findings. Taken together, they fit left vestibular neuritis. Fill out the HINTS+ calculator so we can document what we saw.”', ref: 'avs' },
+  { ...gateShot('charttop', '“Back to HINTS+.”', 'HINTS+ highlighted above the head impulse comparison.'), motion: false },
+  gateShot('chartbar', '“This time I’ll use the calculator.”', 'The HINTS+ overview opens again.'),
+  gateShot('findcalc', '“There’s HINTS Calc in the bottom row.”', 'The bottom toolbar scrolls to HINTS Calc.'),
+  gateShot('calculator', '“I’ll enter our findings in order.”', 'Kale opens the HINTS Calculator.'),
+  gateShot('calcnyst', '“Horizontal and direction-fixed. The fast phase stayed rightward in every gaze position.”', 'Horizontal, unilateral (direction-fixed) selected.'),
+  gateShot('calcskew', '“No vertical correction when I alternated the cover. Negative skew.”', 'Negative test of skew selected.'),
+  gateShot('calchit', '“Catch-up saccade with the head turn to her left, opposite the fast phase.”', 'Catch-up saccade with impulse toward the affected ear selected.'),
+  gateShot('calchear', '“Hearing was normal on both sides.”', 'Normal bilateral hearing selected.'),
+  { ...gateShot('calcclear', '“Dr. Kit, you repeated the exam. Were all four findings clear?”', 'Clear selected for the trained attending’s independent examination.'), note: 'Dr. Kit confirms all four findings. This answer reflects his exam. An untrained examiner working alone should choose “Not sure.”', ref: 'grace' },
+  { ...gateShot('calcgreen', '“The green result says vestibular neuritis. That fits what we saw at the bedside.”', 'Green peripheral result with the trained-examiner condition and follow-up information.'), note: 'New or concerning findings still warrant reassessment. Normal hearing alone cannot exclude stroke.', ref: 'grace' },
+  { ...gateShot('dictate', '“Here’s the suggested dictation. I’ll add the side and who confirmed it.”', 'The full Dictate in patient’s chart text is highlighted for review.'), note: 'Case detail to add — Right-beating nystagmus. Catch-up saccade on leftward impulse only. Attending repeated the exam. Findings support left vestibular neuritis.' },
+  { ...answering, action: 'Kale looks up at Dr. Kit', line: '“This was great, Dr. Kit. Now when my next dizzy patient comes in, I’ll know where to start, when to stop, and what to look for.”' },
+];

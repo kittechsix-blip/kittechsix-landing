@@ -14,8 +14,8 @@ const cases = {
   },
   myvertigoapp: {
     title: 'Stroke or Inner Ear?',
-    question: '“The spinning hasn’t stopped since yesterday. Which findings would change what I do next?”',
-    scope: 'Red flags · GRACE-3 · HINTS+ · Documentation',
+    question: '“This could be anything. Where do I start?”',
+    scope: 'Opening gate · HINTS+ · Head impulse · Dictation',
     clip: 'vertigo-hints-demo-v4.mp4', poster: 'vertigo-hints-demo-v4.png',
     caption: 'Eye movement demo. This recording uses a left-beating example to show how the app illustrates lateralization.',
   },
@@ -57,7 +57,7 @@ export function mountPickers(root: HTMLElement): void {
   PUBLIC_APPS.forEach(id => {
     const card = root.querySelector<HTMLElement>(`[data-pick-app="${id}"]`)!;
     const get = <T extends HTMLElement = HTMLButtonElement>(sel: string) => card.querySelector<T>(sel)!;
-    get('[data-open-case]').onclick = () => openCase(id, cases[id].title, card);
+    get('[data-open-case]').onclick = () => openCase(id, cases[id].title);
     const dialog = get<HTMLDialogElement>('dialog');
     const video = get<HTMLVideoElement>('video');
     const still = get<HTMLImageElement>('[data-still]');

@@ -170,6 +170,10 @@ export function renderHome(parent: HTMLElement): void {
     root.querySelector<HTMLButtonElement>('#case-mymedkitt [data-open-case]')?.click();
   }
 
+  if (location.hostname === '127.0.0.1' && ['vertigo', 'hints', 'hit'].includes(new URLSearchParams(location.search).get('scene') ?? '')) {
+    root.querySelector<HTMLButtonElement>('#case-myvertigoapp [data-open-case]')?.click();
+  }
+
   // In-page jumps are buttons: a bare "#section" href would be read by the hash router as a route.
   root.querySelectorAll<HTMLButtonElement>('[data-kx-scroll]').forEach((btn) => {
     btn.addEventListener('click', () => {

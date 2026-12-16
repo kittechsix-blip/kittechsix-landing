@@ -116,3 +116,55 @@ test('the final chapter shows indications before technique and closes on the stu
   assert.match(houseFire.at(-1).line,/right there with me the whole time/);
   assert.ok(existsSync('assets/cases/house-fire/closing.webp'));
 });
+
+test('vertigo opening follows One screen through Definitions and stops after the gate',async()=>{
+  const {vertigoOpening: shots}=await import(dir+'/cases/case-data.js');
+  const {existsSync,readFileSync}=await import('node:fs');
+  const sw=readFileSync('src/sw.ts','utf8');
+  const screens=shots.filter(s=>s.screen);
+  assert.deepEqual(screens.map(s=>s.screen), 'start gate checklist compact double vertical speech voice swallow pause return definitions dysmetria weakness trunk walk head neck clear timing'.split(' '));
+  for (const s of screens) {
+    const base='assets/cases/vertigo/'+s.screen;
+    assert.ok(existsSync(base+'.webp') && s.alt && sw.includes(base+'.webp'));
+    if(s.motion) assert.ok(existsSync(base+'.mp4'));
+  }
+  assert.equal(shots.at(-2).pose,'0 100%');
+  assert.equal(shots.at(-1).label,'DR. KIT');
+  assert.match(shots.at(-1).line,/haven’t ruled out stroke/);
+  assert.equal(shots.at(-1).ref,'grace');
+});
+
+test('HINTS+ compares all three gaze positions before localizing the presumed peripheral side',async()=>{
+  const {vertigoHints: shots}=await import(dir+'/cases/case-data.js');
+  const {existsSync,readFileSync}=await import('node:fs');
+  const sw=readFileSync('src/sw.ts','utf8');
+  assert.deepEqual(shots.filter(s=>s.screen).map(s=>s.screen),
+    'topbar hints step pattern straight gazeright gazeleft lateralize rightbeat affected localize'.split(' '));
+  assert.deepEqual(shots.filter(s=>s.gaze).map(s=>s.gaze),['Straight ahead','Patient looks right','Patient looks left']);
+  for(const s of shots.filter(s=>s.screen || s.portrait==='insight')){
+    const base='assets/cases/vertigo/'+(s.screen ?? s.portrait);
+    assert.ok(existsSync(base+'.webp') && sw.includes(base+'.webp'));
+    if(s.motion) assert.ok(existsSync(base+'.mp4') && s.alt);
+  }
+  assert.match(shots.at(-2).line,/If this is vestibular neuritis.*left ear.*head impulse/);
+  assert.equal(shots.at(-1).label,'DR. KIT');
+  assert.match(shots.at(-1).line,/Keep going with HINTS\+/);
+});
+
+test('vertigo compares both impulses before the attending verifies the exam and Kale documents it', async()=>{
+  const {vertigoFinal:shots}=await import(dir+'/cases/case-data.js');
+  const {existsSync,readFileSync}=await import('node:fs');
+  const sw=readFileSync('src/sw.ts','utf8');
+  const media=shots.filter(s=>s.screen);
+  assert.deepEqual(media.map(s=>s.screen), 'hitstart hitbar findhit hitcard hitdemo hitleft hitview hitmotion hitlat hitfocus hitaffected hitcompare hitright charttop chartbar findcalc calculator calcnyst calcskew calchit calchear calcclear calcgreen dictate'.split(' '));
+  for (const s of media) {
+    const path='assets/cases/vertigo/'+s.screen;
+    assert.ok(s.alt && existsSync(path+'.webp') && sw.includes(path+'.webp'),path);
+    if(s.motion)assert.ok(existsSync(path+'.mp4'),path);
+  }
+  assert.match(media.find(s=>s.screen==='hitaffected').alt,/left impulse.*corrective/);
+  assert.match(media.find(s=>s.screen==='hitright').alt,/Rightward.*preserved fixation/);
+  assert.ok(shots.findIndex(s=>s.label==='DR. KIT' && s.line.includes('I repeated the exam'))>0);
+  assert.match(shots.at(-2).note,/leftward impulse only/);
+  assert.equal(shots.at(-1).label,'KALE · MS4');
+});
