@@ -515,7 +515,6 @@ body:has(.kx-case dialog[open]) { overflow:hidden; }
 .kx-agents { background:#15110f; }
 .kx-section .kx-lede { margin-bottom:10px; color:var(--kx-paper); }
 .kx-roles { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(16px,2.4vw,34px); margin:40px 0; }
-.kx-portrait { aspect-ratio:1; background:url('../assets/review-team.webp') no-repeat; background-size:200% 200%; border-radius:15px; }
 .kx-roles h3,.kx-signoff h3 { font:500 clamp(21px,2.2vw,30px)/1.2 var(--font-display); margin:18px 0 12px; }
 .kx-roles strong { display:block; color:var(--kx-cu-hi); margin-bottom:6px; font-weight:600; }
 .kx-roles p { font-size:16px; }
@@ -550,10 +549,7 @@ body:has(.kx-case dialog[open]) { overflow:hidden; }
 }
 @media (max-width:540px) {
   .kx-choices .kx-btn { width:100%; }
-  .kx-roles article { grid-column:1/-1; display:grid; grid-template-columns:86px 1fr; column-gap:16px; }
-  .kx-portrait { grid-row:1/3; align-self:start; }
-  .kx-roles p { grid-column:1/-1; margin-top:10px; }
-  .kx-roles h3 { margin-top:0; }
+  .kx-roles article { grid-column:1/-1; }
   .kx-section { padding-inline:24px; }
   .kx-case-links { flex-wrap:wrap; gap:0 12px; }
   .kx-case-id { gap:8px; }

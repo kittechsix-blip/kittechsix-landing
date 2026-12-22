@@ -5,6 +5,8 @@ import { PUBLIC_APPS, WORK_APPS } from '../data/app-registry.js';
 import { releaseUrl, previewHref } from '../data/release.js';
 import { SOCIAL_ICONS } from './footer.js';
 import { shiftIntro, auditSections } from './home-sections.js';
+import { mountMachines } from './agent-machines.js';
+import { mountAgentLoop } from './agent-loop.js';
 import { pickerMarkup, mountPickers } from './app-picker.js';
 
 // Flagship links go to the on-site preview until each app launches (data/release.ts).
@@ -81,7 +83,15 @@ const logoLayers = `
 
 const plus = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 0h3v4.5H12v3H7.5V12h-3V7.5H0v-3h4.5z" fill="currentColor"/></svg>';
 
+// The home route is redrawn from scratch on every visit, so the last visit's clocks are stopped first.
+let stopAgents: Array<() => void> = [];
+function stopAgentMotion(): void {
+  stopAgents.forEach((stop) => stop());
+  stopAgents = [];
+}
+
 export function renderHome(parent: HTMLElement): void {
+  stopAgentMotion();
   document.body.classList.add('kx-body');
   const root = document.createElement('div');
   root.className = 'kx';
@@ -166,6 +176,8 @@ export function renderHome(parent: HTMLElement): void {
     window.setTimeout(repeatShow, 6500 + showDuration);
   }
   mountPickers(root);
+  const loop = root.querySelector<HTMLElement>('#kx-loop');
+  if (loop) stopAgents = [mountMachines(root), mountAgentLoop(loop)];
   if (location.hostname === '127.0.0.1' && ['airway', 'cyanide', 'treatment', 'fluids', 'escharotomy'].includes(new URLSearchParams(location.search).get('scene') ?? '')) {
     root.querySelector<HTMLButtonElement>('#case-mymedkitt [data-open-case]')?.click();
   }
@@ -190,5 +202,6 @@ export function renderHome(parent: HTMLElement): void {
 
 /** Called when leaving the home route so the dark ground never bleeds into other pages. */
 export function leaveHome(): void {
+  stopAgentMotion();
   document.body.classList.remove('kx-body');
 }

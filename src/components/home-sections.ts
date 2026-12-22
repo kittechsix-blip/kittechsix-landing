@@ -29,12 +29,23 @@ const rounds: Round[] = [
   },
 ];
 
+const machines: Array<[string, string]> = [
+  ['reader', 'Machine for the Researcher: a reading head on two rails moving over an open book.'],
+  ['comparator', 'Machine for the Skeptic: a two-pan balance weighing a line from the app against its source.'],
+  ['stylus', 'Machine for the Tester: a jointed arm tapping a search into a phone.'],
+  ['cardfile', 'Machine for the Librarian: a rotary card file with the changed line raised on one card.'],
+];
+
 const roles = [
   ['Researcher', 'What does the source say?', 'I compare the wording on a clinical card with the cited paper or guideline.'],
   ['Skeptic', 'What might we have missed?', 'I take a second look at flagged claims and check whether the evidence supports a change.'],
-  ['Tester', 'Can I find the answer?', 'I try a question from a published case in myVertigo and check where the relevant result appears.'],
+  ['Tester', 'Can I find the answer?', 'I type a clinical question into the app and check which screen it opens.'],
   ['Librarian', 'Can you trace the claim?', 'I track the wording, source and review date in myMedKitt and flag gaps in the evidence.'],
 ];
+
+export const agentRoles = `<div class="kx-roles">${roles.map(([name, question, answer], i) => `
+      <article><div class="kx-machine"><img src="assets/agents/machines/${machines[i][0]}.webp" alt="${machines[i][1]}" width="640" height="640" loading="lazy" decoding="async"></div>
+      <h3>The ${name}</h3><strong>${question}</strong><p>${answer}</p></article>`).join('')}</div>`;
 
 export const shiftIntro = `
   <div class="kx-intro">
@@ -55,11 +66,11 @@ export const auditSections = `
     <span class="kx-label">Behind the apps &nbsp; / &nbsp; AI review</span>
     <h2 id="kx-agents-h">My Medical Student Agents Have Your Back</h2>
     <p class="kx-lede">Where did that answer come from? What would change it?</p>
-    <p>These illustrated characters represent four jobs in the review process. AI checks selected content each night. Coverage is partial, and the agents can miss things.</p>
-    <div class="kx-roles">${roles.map(([name, question, answer], i) => `
-      <article><div class="kx-portrait" aria-hidden="true" style="background-position:${i%2*100}% ${Math.floor(i/2)*100}%"></div>
-      <h3>The ${name}</h3><strong>${question}</strong><p>${answer}</p></article>`).join('')}</div>
-    <aside class="kx-signoff"><h3>Where I come in</h3><p>A correction with a named source can go live overnight, before I review it. I get the original text, the revision and the source. I can reverse the change. <b>— Dr. K</b></p></aside>
+    <p>Four AI agents do these jobs in the review, and each machine below is a computer rendering that stands for one of them. AI checks selected content each night. Coverage is partial, and the agents can miss things.</p>
+    ${agentRoles}
+    <div id="kx-loop"></div>
+    <p class="kx-more"><a class="kx-btn kx-btn-cu" href="#/agents">How the apps are checked →</a></p>
+    <aside class="kx-signoff"><h3>Where I come in</h3><p>A correction with a named source goes in overnight. I review the next day what was done. I get the original text, the revision and the source, and I can reverse the change. <b>— Dr. K</b></p></aside>
     <button class="kx-text" data-kx-scroll="kx-rounds">See what the agents found ↓</button>
   </div>
 </section>

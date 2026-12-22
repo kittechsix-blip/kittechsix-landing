@@ -25,12 +25,14 @@ import { renderLegalPage } from './components/legal-page.js';
 import { setupScrollAnimations } from './utils/intersection.js';
 import { mountFrameSheen } from './components/frame.js';
 import { syncDock } from './components/dock.js';
+import { renderAgentsPage, leaveAgentsPage } from './components/agents-page.js';
 
 function mount(): HTMLElement | null {
   const app = document.getElementById('app');
   if (!app) return null;
   app.innerHTML = '';
   leaveCircleShell(); // the Circle shell turns the site's dock off for itself; every route starts with it back on
+  leaveAgentsPage();
   return app;
 }
 
@@ -79,6 +81,7 @@ router.on('/circle/challenge', () => page(renderCircleChallenge));
 router.on('/work', () => page(renderDirectory));
 router.on('/work/:id', (params) => page((app) => renderWorkDetail(app, params['id'] ?? '')));
 router.on('/legal', () => page(renderLegalPage));
+router.on('/agents', () => page(renderAgentsPage));
 
 // Unknown hash → the work index, with the address corrected so the URL never lies
 // about what is on screen. Guarded against a redirect loop.
