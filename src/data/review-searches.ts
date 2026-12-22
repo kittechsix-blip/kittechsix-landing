@@ -1,15 +1,14 @@
-// Searches recorded in the Kittech Daily News test of 2026-12-22. `line` and the references are copied from
-// myMedKitt (checked against its released main branch the same day). Change nothing without reading the app.
-
 export type Search = {
   query: string;
+  /** The app has the screen, but this search did not bring it up. */
+  missed?: true;
   found: null | { consult: string; screen: string; line: string; references: Array<[number, string]> };
 };
 
 export const SEARCHES: Search[] = [
-  { query: 'osteonecrosis of the hip workup after normal radiographs', found: {
-    consult: 'Hip Pain Hub', screen: 'AVN Femoral Head — Image + Refer',
-    line: '**MRI is the gold standard** and can detect AVN before plain-film changes; get AP + frog-leg films first, then arrange MRI (ED or urgent outpatient depending on severity).',
+  { query: 'avascular necrosis hip next imaging after normal radiographs', found: {
+    consult: 'Hip Pain Hub', screen: 'Avascular Necrosis of Femoral Head — Risk',
+    line: '**Plain films are often normal early** (before subchondral collapse / the "crescent sign"); **MRI is the most sensitive test**.',
     references: [[6, 'Petek D, Hannouche D, Suva D. Osteonecrosis of the femoral head: pathophysiology and current concepts of treatment. EFORT Open Rev. 2019;4(3):85-97.']],
   } },
   { query: 'HAPE drug dose when descent is delayed', found: {
@@ -20,7 +19,15 @@ export const SEARCHES: Search[] = [
       [6, 'Stream JO, Grissom CK. Update on high-altitude pulmonary edema: pathogenesis, prevention, and treatment. Wilderness Environ Med. 2008;19(4):293-303.'],
     ],
   } },
-  { query: 'perivalvular abscess next step in management', found: {
+  { query: 'syphilis in pregnancy first line treatment', found: {
+    consult: 'Syphilis ED Evaluation', screen: 'Syphilis in Pregnancy — Treatment',
+    line: '**Primary, secondary or early latent:** Benzathine penicillin G (Bicillin L-A) 2.4 million units IM once. Consider an additional dose 1 week later in pregnancy.',
+    references: [
+      [50, 'CDC. Syphilis During Pregnancy. https://www.cdc.gov/std/treatment-guidelines/syphilis-pregnancy.htm'],
+      [51, 'CDC. Latent Syphilis. https://www.cdc.gov/std/treatment-guidelines/latent-syphilis.htm'],
+    ],
+  } },
+  { query: 'perivalvular abscess next step in management', missed: true, found: {
     consult: 'Infectious Endocarditis', screen: 'Unstable / Complicated IE',
     line: 'STAT ECG: new AV block/PR prolongation suggests periannular abscess until proven otherwise',
     references: [

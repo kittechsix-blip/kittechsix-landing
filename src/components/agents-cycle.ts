@@ -1,28 +1,27 @@
 // "Each check builds on the last": five steps in a closed circle. A copper arc travels from step to step and
 // one real correction is walked round with it. Under 1000px the circle becomes a list that returns to step 1.
-import { REPLAYS } from '../data/agent-replays.js';
+import { REPLAYS, readingMs } from '../data/agent-replays.js';
 import { make } from './agent-text.js';
 import { appText, button, el, link, reducedMotion, section, whileVisible } from './agents-shared.js';
 
-const STEP_MS = 7000;
 
 const STEPS: Array<[string, string]> = [
   ['Check', 'An agent compares what a consult says with its source.'],
-  ['Second look', 'Anything it wants to change gets a second review.'],
+  ['Second look', 'A proposed change gets a second look. For some earlier changes the second look and source were not recorded.'],
   ['Change', 'Corrections go in overnight. I review the next day what was done and can reverse any of it.'],
-  ['Record', 'What was checked is written down with its source and date, and filed to the myMedKitt consult’s page in my Obsidian notes.'],
-  ['Next time', 'When that consult comes up again, the audit reads that record first: what was already checked, what to check again, and what still has no source.'],
+  ['Record', 'What was checked is written down with its source and date. When the nightly audit visits a myMedKitt consult, a summary is also written to that consult’s page in my Obsidian notes.'],
+  ['Next time', 'When that consult comes up again, the audit reads the check record first: what was already checked, what to check again, and what still has no source.'],
 ];
 
 function examples(): HTMLElement[][] {
-  const r = REPLAYS.find((x) => x.key === 'glucagon') ?? REPLAYS[0];
+  const r = REPLAYS.find((x) => x.key === 'clevidipine') ?? REPLAYS[0];
   const p = (text: string) => el('p', '', text);
   return [
     [p(`The ${r.consult} line read:`), appText(r.before)],
     [p('The source for the second look:'), el('blockquote', '', `“${r.quote}”`), link('ag-source', `${r.from} ↗`, r.url), el('p', 'ag-limit', r.limit)],
     [p('The line now reads:'), appText(r.after, r.before, 'ins')],
     [p('On the record:'), p(`${r.consult}, ${r.screen}.`), p(`Source: ${r.from}.`)],
-    [p(`The next ${r.consult} audit starts from that record: this line, the change and the source.`)],
+    [p(`The next ${r.consult} audit reads the check record first: this line, the change and the source.`)],
   ];
 }
 
@@ -81,9 +80,9 @@ export function cycleSection(): { el: HTMLElement; stop: () => void } {
     panels.forEach((p, i) => p.classList.toggle('on', i === at));
   }
   function sync(): void {
-    window.clearInterval(timer);
+    window.clearTimeout(timer);
     const run = visible && !held && !reducedMotion();
-    if (run) timer = window.setInterval(() => show((at + 1) % 5), STEP_MS);
+    if (run) timer = window.setTimeout(() => { show((at + 1) % 5); sync(); }, readingMs(STEPS[at][1]));
     pause.hidden = reducedMotion();
     pause.textContent = held ? 'Play' : 'Pause';
   }
@@ -98,5 +97,5 @@ export function cycleSection(): { el: HTMLElement; stop: () => void } {
     circle, el('div', 'ag-cycle-ctl', pause), release);
   show(0);
   const unwatch = whileVisible(circle, (v) => { visible = v; sync(); });
-  return { el: s, stop: () => { unwatch(); window.clearInterval(timer); } };
+  return { el: s, stop: () => { unwatch(); window.clearTimeout(timer); } };
 }

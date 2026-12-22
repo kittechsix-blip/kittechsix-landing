@@ -12,16 +12,15 @@ export type Story = { el: HTMLElement; stop?: () => void };
 
 const LIMITS = 'Coverage is partial, and the agents can miss things.';
 const replay = (key: Replay['key']): Replay => REPLAYS.find((r) => r.key === key) ?? REPLAYS[0];
-const EXAMPLES = (): Replay[] => [replay('torsades'), replay('nmosd'), replay('glucagon')];
 
 /* ---------- where a finding goes ---------- */
 function findingStory(): Story {
   const miss = SEARCHES.find((s) => !s.found);
   const routes: Array<{ label: string; stops: Array<[string, string]>; detail: () => Node[] }> = [
-    { label: 'The source disagrees', stops: [['It gets a second look', 'before the line is rewritten'], ['The correction goes in', 'overnight'], ['I review it', 'the next day, and can reverse it']],
-      detail: () => [el('p', 'ag-say', `An example from the ${replay('glucagon').consult}.`), change(replay('glucagon'))] },
-    { label: 'No source is found', stops: [['The text is left alone', 'nothing in the app changes'], ['It is listed', 'for a second search'], ['It stays open', 'until a source is found']],
-      detail: () => [el('p', 'ag-say', 'The review does not rewrite a line it cannot tie to a source. The line stays as it was, and it is not counted as checked.')] },
+    { label: 'The source disagrees', stops: [['It gets a second look', 'a proposed change is reviewed again'], ['The correction goes in', 'overnight'], ['I review it', 'the next day, and can reverse it']],
+      detail: () => [el('p', 'ag-say', `An example from the ${replay('nmosd').consult} consult.`), change(replay('nmosd')), el('p', 'ag-fine', 'For some earlier changes the second look and source were not recorded.')] },
+    { label: 'No source is found', stops: [['The text is left alone', 'nothing in the app changes'], ['It is listed', 'as no source found'], ['It stays on that list', 'and is not counted as checked']],
+      detail: () => [el('p', 'ag-say', 'The review does not rewrite a line it cannot tie to a source. It is listed as no source found. It stays on that list and is not counted as checked.')] },
     { label: 'The line is in myVertigo', stops: [['The change is written', 'overnight'], ['It waits', 'it is not in the app yet'], ['It is released', 'with the next myVertigo version']],
       detail: () => [el('p', 'ag-say', 'myVertigo goes out as a whole version, so an overnight change waits for the next one. Until then you see the earlier wording.')] },
     { label: 'The app has nothing on it', stops: [['A search finds nothing', 'in the morning test'], ['It goes on the list', 'of gaps'], ['I decide', 'what to write']],
@@ -138,7 +137,7 @@ function testStory(): Story {
       result.replaceChildren(el('p', 'ag-none', 'Nothing found'), el('p', 'ag-screen-name', 'The app has nothing on a dislodged feeding tube.'), el('p', 'ag-from', 'It goes on the list of gaps.'));
       return;
     }
-    result.replaceChildren(el('p', 'kx-lbl', f.consult), el('p', 'ag-screen-name', f.screen), appText(f.line),
+    result.replaceChildren(el('p', 'kx-lbl', SEARCHES[at].missed ? 'The answer is in the app, this search missed it' : 'First result'), el('p', 'kx-lbl', f.consult), el('p', 'ag-screen-name', f.screen), appText(f.line),
       el('p', 'kx-lbl', 'References on this screen'), el('ul', 'ag-refs', ...f.references.map(([num, text]) => el('li', '', `[${num}] ${text}`))));
   }
   function show(i: number): void {
@@ -159,11 +158,12 @@ function testStory(): Story {
     timer = window.setInterval(() => {
       field.textContent = q.slice(0, ++n);
       if (n >= q.length) { window.clearInterval(timer); paint(); }
-    }, 55);
+    }, Math.max(10, Math.floor(900 / q.length)));
   }
   const picks = SEARCHES.map((s, i) => {
-    const b = button(`ag-pick ${s.found ? '' : 'miss'}`, '', () => show(i));
-    b.append(make('i', undefined, s.found ? '✓' : '✕'), make('span', undefined, s.query));
+    const hit = s.found && !s.missed;
+    const b = button(`ag-pick ${hit ? '' : 'miss'}`, '', () => show(i));
+    b.append(make('i', undefined, hit ? '✓' : '✕'), make('span', undefined, s.query));
     return b;
   });
   show(0);
@@ -181,10 +181,10 @@ function testStory(): Story {
   const unwatch = whileVisible(phone, (v) => { if (v) type(); else if (timer) show(at); });
   return {
     el: section('ag-test', 'The morning test', SHOW_REVIEW_FIGURES ? 'Ten questions before breakfast' : 'Questions before breakfast',
-      'Each morning the report searches the app the way you would on shift, and records which screen opens.',
+      'Each morning the report searches the app with bedside questions and records whether the answer comes up.',
       el('div', 'ag-test-grid',
         el('div', 'ag-test-side', ...[score].filter((x): x is HTMLElement => x !== null),
-          el('p', 'ag-say', 'Tap a search to see what it opened. Three answered searches and one miss are shown.'),
+          el('p', 'ag-say', 'Tap a search. Three show the screen that came up first. One missed an answer the app has, and one found nothing.'),
           el('div', 'ag-picks', ...picks),
           el('p', 'ag-fine', `This tests whether the app answers, not whether every line on the screen is right. ${LIMITS}`)),
         phone)),
@@ -196,15 +196,15 @@ function testStory(): Story {
 function reportStory(): Story {
   const night = NIGHTS[NIGHTS.length - 1];
   const count = night.mymedkitt + night.myvertigo;
-  const stories = EXAMPLES().filter((r) => r.night === night.night);
+  const stories = REPLAYS.filter((r) => r.night === night.night);
   const story = (r: Replay): HTMLElement => {
     const said = el('p', 'ag-from', 'Try one. Nothing is sent from this page.');
     said.setAttribute('aria-live', 'polite');
     const set = make('fieldset', 'ag-choice');
     set.append(make('legend', undefined, 'My two choices in the report'));
-    const buttons = (['Leave it', 'Change it back'] as const).map((label, k) => button('ag-choose', label, () => {
+    const buttons = (['Read', 'Change it back'] as const).map((label, k) => button('ag-choose', label, () => {
       buttons.forEach((b, j) => b.setAttribute('aria-pressed', String(j === k)));
-      said.textContent = k === 0 ? 'Tried here: the change stays.' : 'Tried here: the original text would be restored.';
+      said.textContent = k === 0 ? 'Tried here: marked as read. The change stays.' : 'Tried here: the original text would be restored.';
     }));
     buttons.forEach((b) => b.setAttribute('aria-pressed', 'false'));
     set.append(...buttons, said);
@@ -272,7 +272,7 @@ function nightsStory(): Story {
     plot.setAttribute('aria-valuetext', `${longDate(n.night)}: ${n.mymedkitt + n.myvertigo} changes`);
     prev.disabled = sel === 0;
     next.disabled = sel === NIGHTS.length - 1;
-    const ex = EXAMPLES().filter((r) => r.night === n.night);
+    const ex = REPLAYS.filter((r) => r.night === n.night);
     out.replaceChildren(
       el('div', 'ag-night-head', el('h3', '', longDate(n.night)), el('p', 'ag-night-count', `myMedKitt ${n.mymedkitt} · myVertigo ${n.myvertigo}`),
         el('p', '', n.mymedkitt + n.myvertigo === 0 && n.run === 'ran' ? 'The review ran and wrote no change.' : RUN[n.run])),
@@ -301,7 +301,7 @@ function listed(m: MedicineChange): Node[] {
 
 function correctionsStory(): Story & { print: () => void } {
   const all = [
-    ...EXAMPLES().map((r) => ({ date: r.night, consult: r.consult, body: (): Node[] => [change(r), el('blockquote', 'ag-quote', `“${r.quote}”`)] })),
+    ...REPLAYS.map((r) => ({ date: r.night, consult: r.consult, body: (): Node[] => [change(r), el('blockquote', 'ag-quote', `“${r.quote}”`)] })),
     ...MEDICINE_CHANGES.map((m) => ({ date: m.date, consult: m.consultTitle, body: (): Node[] => listed(m) })),
   ].sort((a, b) => b.date.localeCompare(a.date));
   const done = () => document.body.classList.remove('ag-print');

@@ -45,20 +45,16 @@ function sourceCard(r: Replay): HTMLDivElement {
   return box('kx-source', label('The source'), make('blockquote', undefined, `“${r.quote}”`),
     make('p', 'kx-from', r.from), make('p', 'kx-limit', r.limit), link);
 }
-function searchCard(r: Replay): HTMLDivElement {
-  if (!r.search) {
-    return box('kx-nosearch', label('Tester'), make('p', 'kx-big', 'No recorded search for this consult'),
-      make('p', 'kx-from', 'The new wording is on this screen:'), make('p', 'kx-screen-name', r.screen), make('p', 'kx-from', r.consult));
-  }
-  return box('kx-found', label('Searched in myMedKitt'), make('p', 'kx-query', r.search.query), label('First result'),
-    make('p', 'kx-screen-name', r.search.opened), make('p', 'kx-from', `${r.consult}. The corrected line is on ${r.screen}.`));
+function testCard(r: Replay): HTMLDivElement {
+  return box('kx-nosearch', label('Tester'), make('p', 'kx-big', 'No search recorded for this change'),
+    make('p', 'kx-from', 'The new wording is on this screen:'), make('p', 'kx-screen-name', r.screen), make('p', 'kx-from', r.consult));
 }
 function recordCard(r: Replay): HTMLDivElement {
   const list = make('dl');
   const rows: [string, string][] = [['Consult', r.consult], ['Screen', r.screen], ['Old wording', 'Saved'], ['New wording', 'Saved'], ['Source', r.from]];
   rows.forEach(([k, v], i) => {
     const row = box('kx-row', make('dt', undefined, k), make('dd', undefined, v));
-    row.style.animationDelay = `${0.3 + i * 0.55}s`;
+    row.style.animationDelay = `${i * 0.12}s`;
     list.append(row);
   });
   return box('kx-record-card', label('The record'), list);
@@ -68,15 +64,11 @@ const from = <T extends HTMLElement>(el: T, step: number): T => { el.dataset.fro
 
 /* ---------- 1. Four cursors on one screen ---------- */
 export function cursorScene(r: Replay): Scene {
-  const typed = make('span', 'kx-typed');
-  const hint = make('span', 'kx-hint', 'Search');
-  const caret = make('i', 'kx-caret');
-  const search = box('kx-search', hint, typed, caret);
-  const bar = box('kx-appbar', make('span', undefined, `myMedKitt · ${r.consult}`), search);
+  const bar = box('kx-appbar', make('span', undefined, `myMedKitt · ${r.consult}`));
   const next = from(box('kx-next', label('Now in the app'), newLine(r)), 2);
   const line = box('kx-linecol', make('h4', undefined, r.screen), label('Before'), oldLine(r), next);
   const source = at(sourceCard(r), 1, 2);
-  const found = at(searchCard(r), 3);
+  const found = at(testCard(r), 3);
   const record = at(recordCard(r), 4);
   const waiting = at(box('kx-waiting', make('p', undefined, 'The four agents start here.')), 0);
   const slot = box('kx-slot', waiting, source, found, record);
@@ -106,7 +98,7 @@ export function cursorScene(r: Replay): Scene {
     const targets = [
       () => rect(source.querySelector('blockquote') as Element),
       () => rect(next),
-      () => rect(search),
+      () => rect(found.querySelector('.kx-screen-name') as Element),
       () => rect(record),
     ];
     cursors.forEach((c, i) => {
@@ -135,14 +127,7 @@ export function cursorScene(r: Replay): Scene {
       board.classList.toggle('kx-struck', s >= 2);
       layout();
     },
-    progress(ms, s) {
-      const q = r.search?.query ?? '';
-      const k = s < 3 ? 0 : s > 3 ? 1 : clamp((ms - 900) / 3400);
-      typed.textContent = q.slice(0, Math.round(k * q.length));
-      hint.hidden = k > 0;
-      caret.hidden = !(s === 3 && k < 1);
-      found.classList.toggle('kx-wait', s === 3 && k < 1);
-    },
+    progress() { /* the cursors move by CSS */ },
   };
 }
 
@@ -199,7 +184,7 @@ export function ringScene(r: Replay): Scene {
     section(null, make('p', 'kx-where', `myMedKitt · ${r.consult}`), make('h4', undefined, r.screen), label('Before'), oldLine(r)),
     section('1 · Researcher reads the source', sourceCard(r)),
     section('2 · Skeptic checks the claim', label('Now in the app'), newLine(r)),
-    section(r.search ? '3 · Tester tries the search' : '3 · Tester', searchCard(r)),
+    section('3 · Tester finds the new line', testCard(r)),
     section('4 · Librarian files the record', recordCard(r)),
   ];
   const page = box('kx-page', ...sections);
@@ -263,7 +248,7 @@ export function armScene(r: Replay): Scene {
     at(box('kx-panel', label('Before'), oldLine(r), make('p', 'kx-from', `${r.consult}. ${r.screen}.`)), 0),
     at(box('kx-panel', sourceCard(r)), 1),
     at(box('kx-panel kx-struck', label('Before'), oldLine(r), label('Now in the app'), newLine(r)), 2),
-    at(box('kx-panel', searchCard(r)), 3),
+    at(box('kx-panel', testCard(r)), 3),
     at(box('kx-panel', recordCard(r)), 4),
   ];
   const el = box('kx-scene kx-scene-arm', box('kx-arm', view, box('kx-arm-read', ...panels)));
@@ -287,7 +272,7 @@ export function armScene(r: Replay): Scene {
     progress(ms, s) {
       if (!frames) return;
       const a = POSE[Math.max(0, s - 1)], b = POSE[s];
-      const k = clamp(ms / 2000);
+      const k = clamp(ms / 800);
       draw(Math.round(a + (b - a) * k * k * (3 - 2 * k)));
     },
   };
@@ -298,7 +283,7 @@ export function screenScene(r: Replay): Scene {
   const screen = (name: string, ...kids: Node[]) =>
     box('kx-screen', box('kx-screen-bar', make('i'), make('span', undefined, `${name}’s screen`)), box('kx-screen-body', ...kids));
   const idle = (step: number) => { const p = make('p', 'kx-idle', 'Waiting'); p.dataset.only = [0, 1, 2, 3, 4].filter((i) => i < step).join(' '); return p; };
-  const tested = from(searchCard(r), 3);
+  const tested = from(testCard(r), 3);
   const screens = [
     screen('Researcher', idle(1), from(sourceCard(r), 1)),
     screen('Skeptic', make('p', 'kx-screen-name', r.screen), label('Before'), oldLine(r), from(box('kx-next', label('Now in the app'), newLine(r)), 2)),

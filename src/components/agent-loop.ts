@@ -1,7 +1,7 @@
 // "Watch them work": four recorded corrections, one after another, forever. One clock (requestAnimationFrame,
 // no timers) that runs only while the player is on screen, the tab is visible, nobody has pressed Pause and
 // the visitor has not asked for reduced motion.
-import { REPLAYS, STEP_MS, STEP_NAMES } from '../data/agent-replays.js';
+import { REPLAYS, STEP_NAMES, readingMs } from '../data/agent-replays.js';
 import { SCENES } from './agent-scenes.js';
 import { make } from './agent-text.js';
 
@@ -15,7 +15,7 @@ export function mountAgentLoop(host: HTMLElement): () => void {
 
   const root = make('div', 'kx-loop');
   const heading = make('h3', undefined, 'Watch them work');
-  const lede = make('p', 'kx-loop-lede', 'Four recorded corrections from myMedKitt. Each takes about 45 seconds, then the next one starts.');
+  const lede = make('p', 'kx-loop-lede', 'Four recorded corrections from myMedKitt. Each takes about 15 seconds. Pause to read the full lines.');
 
   const tabs = make('div', 'kx-loop-tabs');
   tabs.setAttribute('role', 'group');
@@ -26,7 +26,7 @@ export function mountAgentLoop(host: HTMLElement): () => void {
   const say = make('p', 'kx-loop-say');
   const meter = make('div', 'kx-loop-meter');
   meter.setAttribute('aria-hidden', 'true');
-  const fills = STEP_MS.map(() => { const seg = make('i'); const fill = make('b'); seg.append(fill); meter.append(seg); return fill; });
+  const fills = STEP_NAMES.map(() => { const seg = make('i'); const fill = make('b'); seg.append(fill); meter.append(seg); return fill; });
   caption.append(who, say, meter);
 
   const controls = make('div', 'kx-loop-controls');
@@ -40,6 +40,10 @@ export function mountAgentLoop(host: HTMLElement): () => void {
   stage.append(...scenes.map((s) => s.el));
 
   const note = make('p', 'kx-loop-note', 'These are replays of recorded corrections, not a live view. A change goes in overnight, and I review the next day what was done.');
+
+  const times = REPLAYS.map((r) => r.captions.map(readingMs));
+  const stepMs = (i = step): number => times[scene][i];
+  const lastStep = STEP_NAMES.length - 1;
 
   let scene = 0, step = 0, elapsed = 0, held = false, visible = false, raf = 0, last = 0;
   const running = () => visible && !held && !reduced.matches && !document.hidden;
@@ -65,12 +69,12 @@ export function mountAgentLoop(host: HTMLElement): () => void {
     current.el.dataset.step = String(step);
     current.el.querySelectorAll<HTMLElement>('[data-from]').forEach((e) => e.classList.toggle('kx-off', step < Number(e.dataset.from)));
     current.el.querySelectorAll<HTMLElement>('[data-only]').forEach((e) => e.classList.toggle('kx-off', !e.dataset.only?.split(' ').includes(String(step))));
-    const name = step === 3 && !REPLAYS[scene].search ? 'Tester: no recorded search' : STEP_NAMES[step];
+    const name = STEP_NAMES[step];
     who.textContent = `Step ${step + 1} of ${STEP_NAMES.length} · ${name}`;
     say.textContent = REPLAYS[scene].captions[step];
     if (visible) { current.load?.(); scenes[(scene + 1) % scenes.length].load?.(); }
     current.show(step);
-    current.progress(running() ? elapsed : STEP_MS[step], step);
+    current.progress(running() ? elapsed : stepMs(), step);
     paint();
     pause.hidden = reduced.matches;
     pause.textContent = held ? 'Play' : 'Pause';
@@ -78,16 +82,16 @@ export function mountAgentLoop(host: HTMLElement): () => void {
   }
   function paint(): void {
     fills.forEach((f, i) => {
-      const done = i < step ? 1 : i > step ? 0 : running() || held ? elapsed / STEP_MS[i] : 1;
+      const done = i < step ? 1 : i > step ? 0 : running() || held ? elapsed / stepMs(i) : 1;
       f.style.transform = `scaleX(${Math.min(1, done)})`;
     });
   }
   function tick(now: number): void {
     elapsed += last ? Math.min(100, now - last) : 0;
     last = now;
-    if (elapsed >= STEP_MS[step]) {
+    if (elapsed >= stepMs()) {
       elapsed = 0;
-      step = (step + 1) % STEP_MS.length;
+      step = (step + 1) % STEP_NAMES.length;
       if (step === 0) scene = (scene + 1) % scenes.length;
       render();
     } else {
@@ -111,8 +115,8 @@ export function mountAgentLoop(host: HTMLElement): () => void {
     render();
   }
 
-  back.addEventListener('click', () => (step > 0 ? go(scene, step - 1) : go(scene - 1, STEP_MS.length - 1)));
-  forward.addEventListener('click', () => (step < STEP_MS.length - 1 ? go(scene, step + 1) : go(scene + 1, 0)));
+  back.addEventListener('click', () => (step > 0 ? go(scene, step - 1) : go(scene - 1, lastStep)));
+  forward.addEventListener('click', () => (step < lastStep ? go(scene, step + 1) : go(scene + 1, 0)));
   pause.addEventListener('click', () => { held = !held; sync(); render(); });
 
   root.append(heading, lede, tabs, caption, controls, stage, note);
