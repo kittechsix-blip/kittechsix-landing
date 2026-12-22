@@ -19,14 +19,6 @@ export const SEARCHES: Search[] = [
       [6, 'Stream JO, Grissom CK. Update on high-altitude pulmonary edema: pathogenesis, prevention, and treatment. Wilderness Environ Med. 2008;19(4):293-303.'],
     ],
   } },
-  { query: 'syphilis in pregnancy first line treatment', found: {
-    consult: 'Syphilis ED Evaluation', screen: 'Syphilis in Pregnancy — Treatment',
-    line: '**Primary, secondary or early latent:** Benzathine penicillin G (Bicillin L-A) 2.4 million units IM once. Consider an additional dose 1 week later in pregnancy.',
-    references: [
-      [50, 'CDC. Syphilis During Pregnancy. https://www.cdc.gov/std/treatment-guidelines/syphilis-pregnancy.htm'],
-      [51, 'CDC. Latent Syphilis. https://www.cdc.gov/std/treatment-guidelines/latent-syphilis.htm'],
-    ],
-  } },
   { query: 'perivalvular abscess next step in management', missed: true, found: {
     consult: 'Infectious Endocarditis', screen: 'Unstable / Complicated IE',
     line: 'STAT ECG: new AV block/PR prolongation suggests periannular abscess until proven otherwise',

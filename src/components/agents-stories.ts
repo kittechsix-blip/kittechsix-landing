@@ -24,7 +24,7 @@ function findingStory(): Story {
     { label: 'The line is in myVertigo', stops: [['The change is written', 'overnight'], ['It waits', 'it is not in the app yet'], ['It is released', 'with the next myVertigo version']],
       detail: () => [el('p', 'ag-say', 'myVertigo goes out as a whole version, so an overnight change waits for the next one. Until then you see the earlier wording.')] },
     { label: 'The app has nothing on it', stops: [['A search finds nothing', 'in the morning test'], ['It goes on the list', 'of gaps'], ['I decide', 'what to write']],
-      detail: () => [el('p', 'ag-say', 'A search that found nothing:'), el('p', 'ag-query', miss?.query ?? '')] },
+      detail: () => [el('p', 'ag-say', 'A search that found nothing at the 5 AM test on December 22. A consult was added later that day:'), el('p', 'ag-query', miss?.query ?? '')] },
   ];
   const detail = el('div', 'ag-paper ag-finding-detail');
   detail.setAttribute('aria-live', 'polite');
@@ -134,7 +134,7 @@ function testStory(): Story {
   function paint(): void {
     const f = SEARCHES[at].found;
     if (!f) {
-      result.replaceChildren(el('p', 'ag-none', 'Nothing found'), el('p', 'ag-screen-name', 'The app has nothing on a dislodged feeding tube.'), el('p', 'ag-from', 'It goes on the list of gaps.'));
+      result.replaceChildren(el('p', 'ag-none', 'Nothing found'), el('p', 'ag-screen-name', 'At the 5 AM test on December 22 the app had nothing on a dislodged feeding tube.'), el('p', 'ag-from', 'A consult was added later that day.'));
       return;
     }
     result.replaceChildren(el('p', 'kx-lbl', SEARCHES[at].missed ? 'The answer is in the app, this search missed it' : 'First result'), el('p', 'kx-lbl', f.consult), el('p', 'ag-screen-name', f.screen), appText(f.line),
@@ -168,6 +168,7 @@ function testStory(): Story {
   });
   show(0);
   typed = false;
+  const typedLine = `The same morning, ${t.typed} searches typed the way they are at the bedside: ${t.typedPassed || 'none'} passed (${t.typedSlow} slow, ${t.typedMissed} missed).`;
   const score = SHOW_REVIEW_FIGURES
     ? el('div', 'ag-score',
       el('p', 'ag-score-head', `${longDate(t.asOf)}: ${t.boardStyle} board-style questions. ${t.answered} answered · ${t.notFound} not found · ${t.notTestable} not testable by search.`),
@@ -176,7 +177,8 @@ function testStory(): Story {
         const li = el('li', kind, kind === 'yes' ? '✓' : kind === 'no' ? '✕' : '–');
         li.setAttribute('aria-hidden', 'true');
         return li;
-      })))
+      })),
+      el('p', 'ag-say', typedLine))
     : null;
   const unwatch = whileVisible(phone, (v) => { if (v) type(); else if (timer) show(at); });
   return {
@@ -184,7 +186,7 @@ function testStory(): Story {
       'Each morning the report searches the app with bedside questions and records whether the answer comes up.',
       el('div', 'ag-test-grid',
         el('div', 'ag-test-side', ...[score].filter((x): x is HTMLElement => x !== null),
-          el('p', 'ag-say', 'Tap a search. Three show the screen that came up first. One missed an answer the app has, and one found nothing.'),
+          el('p', 'ag-say', 'Tap a search. Two show the screen that came up first. One missed an answer the app has, and one found nothing.'),
           el('div', 'ag-picks', ...picks),
           el('p', 'ag-fine', `This tests whether the app answers, not whether every line on the screen is right. ${LIMITS}`)),
         phone)),
@@ -225,7 +227,7 @@ function reportStory(): Story {
     el('p', 'ag-dateline', el('span', '', 'Private morning report'), el('span', '', `${longDate(t.asOf)}, 2026`), el('span', '', '5 AM Central')),
     el('h3', 'ag-headline', SHOW_REVIEW_FIGURES ? `${count} changes written overnight` : 'What changed overnight'),
     el('p', 'ag-standfirst', 'Two of the changes are printed here with the text before and after. I read them the next day and can reverse any of them.'),
-    SHOW_REVIEW_FIGURES ? el('p', 'ag-from', `Morning questions: ${t.answered} of ${t.boardStyle} answered by the app, ${t.notFound} not found, ${t.notTestable} not testable by search. ${t.vertigoCases} vertigo cases: ${t.vertigoAgrees} agrees, ${t.vertigoPartly} agrees partly.`) : null,
+    SHOW_REVIEW_FIGURES ? el('p', 'ag-from', `Morning questions: ${t.answered} of ${t.boardStyle} answered by the app, ${t.notFound} not found, ${t.notTestable} not testable by search. Bedside-typed searches: ${t.typedPassed} of ${t.typed} passed, ${t.typedSlow} slow, ${t.typedMissed} missed. ${t.vertigoCases} vertigo cases: ${t.vertigoAgrees} agrees, ${t.vertigoPartly} agrees partly.`) : null,
     open, inside);
   return { el: section('ag-report', 'What is on my desk at 5 AM', 'I read what changed the next morning',
     'The AI review starts at 9 PM Central. Kittech Daily News is ready at 5 AM and lists what changed.', paper) };

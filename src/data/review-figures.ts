@@ -15,4 +15,4 @@ export const NIGHTS: Night[] = [
 
 export const CHANGES = { asOf: '2026-12-21', written: 642, nights: 15, myMedKitt: 582, consults: 163, myVertigo: 60 };
 
-export const MORNING_TEST = { asOf: '2026-12-22', boardStyle: 10, answered: 8, notFound: 1, notTestable: 1, vertigoCases: 2, vertigoAgrees: 1, vertigoPartly: 1 };
+export const MORNING_TEST = { asOf: '2026-12-22', boardStyle: 10, answered: 8, notFound: 1, notTestable: 1, typed: 4, typedPassed: 0, typedSlow: 2, typedMissed: 2, vertigoCases: 2, vertigoAgrees: 1, vertigoPartly: 1 };

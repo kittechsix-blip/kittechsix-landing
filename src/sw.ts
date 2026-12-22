@@ -2,7 +2,7 @@
 
 // Bump this whenever the shell or navigation changes so returning visitors
 // receive the current site instead of a stale service-worker cache.
-const CACHE_NAME = 'kittechsix-v115-agents-at-work';
+const CACHE_NAME = 'kittechsix-v116-agents-at-work';
 
 const ASSETS_TO_CACHE = [
   '/assets/cases/vertigo/hitstart.webp',
